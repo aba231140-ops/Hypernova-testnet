@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react";
-import { supabase } from "../src/supabase";
+import { supabase } from "./supabase";
 
 export default function AdminPortal() {
   const [loading, setLoading] = useState(true);
