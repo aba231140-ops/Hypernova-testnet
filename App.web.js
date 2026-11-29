@@ -881,6 +881,9 @@ if (tab === "Missions") {
     if (tab === "Publicités") {
   return <AdvertiserPortal />;
     }
+if (tab === "Administration") {
+  return <AdminPortal />;
+    }
 
     return panel(
       "PROFIL & SÉCURITÉ",
