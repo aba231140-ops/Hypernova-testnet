@@ -152,7 +152,8 @@ const tabs = [
   "XP",
   "Missions",
   "Publicités",
-  "Profil"
+  "Profil",
+  "Administration"
 ];
 
 function shortAddress(address) {
