@@ -916,8 +916,17 @@ if (tab === "Missions") {
   return <AdvertiserPortal />;
     }
 if (tab === "Administration") {
+  if (!isHypernovaAdmin) {
+    return panel(
+      "ACCÈS REFUSÉ",
+      <Text style={s.warning}>
+        Accès réservé à l'administrateur HYPERNOVA.
+      </Text>
+    );
+  }
+
   return <AdminPortal />;
-    }
+}
 
     return panel(
       "PROFIL & SÉCURITÉ",
