@@ -591,6 +591,39 @@ async function loadXP() {
     loadXP();
   }
 }, [tab]);
+  useEffect(() => {
+  let active = true;
+
+  async function checkAdmin() {
+    try {
+      const { data: userData } =
+        await supabase.auth.getUser();
+
+      if (!userData?.user) {
+        if (active) setIsHypernovaAdmin(false);
+        return;
+      }
+
+      const { data, error } =
+        await supabase.rpc("is_hypernova_admin");
+
+      if (error) throw error;
+
+      if (active) {
+        setIsHypernovaAdmin(data === true);
+      }
+    } catch (error) {
+      console.error("Vérification admin :", error);
+      if (active) setIsHypernovaAdmin(false);
+    }
+  }
+
+  checkAdmin();
+
+  return () => {
+    active = false;
+  };
+}, [address, isConnected, profileData]);
 
   async function changeNetwork(id) {
     try {
