@@ -7,7 +7,8 @@ import {
   AppKit as AppKitModal,
   AppKitProvider,
   useAccount,
-  useAppKit
+useAppKit,
+useProvider
 } from "@reown/appkit-react-native";
 
 import { appKit, HYPERNOVA_NETWORKS } from "./src/AppKitConfig";
