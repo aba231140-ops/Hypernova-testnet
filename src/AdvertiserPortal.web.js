@@ -55,7 +55,7 @@ export default function AdvertiserPortal() {
         await supabase
           .from("advertisers")
           .select("*")
-          .eq("id", user.id)
+          .eq("user_id", user.id)
           .maybeSingle();
 
       if (profileError) throw profileError;
