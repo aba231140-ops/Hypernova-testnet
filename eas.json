@@ -1,3 +1,4 @@
+
 {
   "cli": {
     "version": ">= 16.0.0"
@@ -7,11 +8,17 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_REOWN_PROJECT_ID": "ecfeaa9c82c0133139a187f7460da049"
       }
     },
     "production": {
       "android": {
         "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_REOWN_PROJECT_ID": "ecfeaa9c82c0133139a187f7460da049"
       }
     }
   }
