@@ -1,0 +1,228 @@
+
+import React, { useEffect, useState } from "react";
+import { supabase } from "../src/supabase";
+
+export default function AdminPortal() {
+  const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [error, setError] = useState("");
+  const [advertisers, setAdvertisers] = useState([]);
+  const [campaigns, setCampaigns] = useState([]);
+  const [payments, setPayments] = useState([]);
+
+  async function loadAdminData() {
+    setLoading(true);
+    setError("");
+
+    try {
+      const { data: admin, error: adminError } =
+        await supabase.rpc("is_hypernova_admin");
+
+      if (adminError) throw adminError;
+
+      if (admin !== true) {
+        setIsAdmin(false);
+        setLoading(false);
+        return;
+      }
+
+      setIsAdmin(true);
+
+      const results = await Promise.all([
+        supabase
+          .from("advertisers")
+          .select("*")
+          .order("created_at", { ascending: false }),
+
+        supabase
+          .from("partner_campaigns")
+          .select("*")
+          .order("created_at", { ascending: false }),
+
+        supabase
+          .from("partner_payments")
+          .select("*")
+          .order("created_at", { ascending: false }),
+      ]);
+
+      for (const result of results) {
+        if (result.error) throw result.error;
+      }
+
+      setAdvertisers(results[0].data || []);
+      setCampaigns(results[1].data || []);
+      setPayments(results[2].data || []);
+    } catch (err) {
+      setError(err.message || "Erreur de chargement");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function updateStatus(table, id, status) {
+    const idColumn =
+      table === "advertisers" ? "id" : "id";
+
+    const { error } = await supabase
+      .from(table)
+      .update({ status })
+      .eq(idColumn, id);
+
+    if (error) {
+      alert("Erreur : " + error.message);
+      return;
+    }
+
+    alert("Statut mis à jour avec succès.");
+    await loadAdminData();
+  }
+
+  useEffect(() => {
+    loadAdminData();
+  }, []);
+
+  if (loading) {
+    return <div style={styles.page}>Chargement de l'administration...</div>;
+  }
+
+  if (!isAdmin) {
+    return (
+      <div style={styles.page}>
+        <h2>HYPERNOVA ADMIN</h2>
+        <p>Accès administrateur refusé.</p>
+        {error && <p style={styles.error}>{error}</p>}
+      </div>
+    );
+  }
+
+  return (
+    <div style={styles.page}>
+      <h1>HYPERNOVA ADMIN</h1>
+      <p>Gestion des annonceurs et des campagnes.</p>
+
+      {error && <p style={styles.error}>{error}</p>}
+
+      <button style={styles.button} onClick={loadAdminData}>
+        Actualiser les données
+      </button>
+
+      <h2>Annonceurs ({advertisers.length})</h2>
+      {advertisers.map((item) => (
+        <div key={item.id} style={styles.card}>
+          <strong>{item.company_name}</strong>
+          <p>{item.contact_email}</p>
+          <p>Statut : {item.status}</p>
+
+          {item.status === "pending" && (
+            <>
+              <button
+                style={styles.approve}
+                onClick={() =>
+                  updateStatus("advertisers", item.id, "approved")
+                }
+              >
+                Approuver
+              </button>
+              <button
+                style={styles.reject}
+                onClick={() =>
+                  updateStatus("advertisers", item.id, "rejected")
+                }
+              >
+                Refuser
+              </button>
+            </>
+          )}
+        </div>
+      ))}
+
+      <h2>Campagnes ({campaigns.length})</h2>
+      {campaigns.map((item) => (
+        <div key={item.id} style={styles.card}>
+          <strong>{item.title}</strong>
+          <p>{item.description}</p>
+          <p>Budget : {item.budget} {item.currency}</p>
+          <p>Statut : {item.status}</p>
+
+          {item.status === "pending_review" && (
+            <>
+              <button
+                style={styles.approve}
+                onClick={() =>
+                  updateStatus("partner_campaigns", item.id, "approved")
+                }
+              >
+                Approuver
+              </button>
+              <button
+                style={styles.reject}
+                onClick={() =>
+                  updateStatus("partner_campaigns", item.id, "rejected")
+                }
+              >
+                Refuser
+              </button>
+            </>
+          )}
+        </div>
+      ))}
+
+      <h2>Paiements ({payments.length})</h2>
+      {payments.map((item) => (
+        <div key={item.id} style={styles.card}>
+          <p>Campagne : {item.campaign_id}</p>
+          <p>Montant : {item.amount} {item.currency}</p>
+          <p>Reçu : {item.received_amount ?? "Non renseigné"}</p>
+          <p>Statut : {item.status}</p>
+          <p>Référence : {item.payment_reference || item.payment_provider || "Non renseignée"}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const styles = {
+  page: {
+    background: "#080b16",
+    color: "#ffffff",
+    minHeight: "100vh",
+    padding: 20,
+    fontFamily: "Arial, sans-serif",
+  },
+  card: {
+    background: "#141b2d",
+    border: "1px solid #263653",
+    borderRadius: 10,
+    padding: 15,
+    marginBottom: 12,
+  },
+  button: {
+    background: "#2563eb",
+    color: "white",
+    padding: 12,
+    border: 0,
+    borderRadius: 7,
+    marginBottom: 15,
+  },
+  approve: {
+    background: "#15803d",
+    color: "white",
+    padding: 10,
+    border: 0,
+    borderRadius: 6,
+    marginRight: 8,
+    marginBottom: 5,
+  },
+  reject: {
+    background: "#b91c1c",
+    color: "white",
+    padding: 10,
+    border: 0,
+    borderRadius: 6,
+    marginBottom: 5,
+  },
+  error: {
+    color: "#f87171",
+  },
+};
+      
