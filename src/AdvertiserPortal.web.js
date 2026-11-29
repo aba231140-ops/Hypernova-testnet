@@ -197,7 +197,7 @@ export default function AdvertiserPortal() {
       setUrl("");
       setBudget("");
 
-      await loadCampaigns(userId);
+      await loadCampaigns(advertiser.id);
 
       setMessage(
         "Campagne envoyée. Elle attend la validation de l'administrateur."
