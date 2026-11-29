@@ -1012,7 +1012,9 @@ if (tab === "Administration") {
         showsHorizontalScrollIndicator={false}
         style={s.nav}
       >
-        {tabs.map(item => (
+        {tabs
+  .filter(item => item !== "Administration" || isHypernovaAdmin)
+  .map(item => (
           <TouchableOpacity
             key={item}
             onPress={() => setTab(item)}
