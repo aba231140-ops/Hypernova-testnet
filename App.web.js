@@ -877,25 +877,7 @@ if (tab === "Missions") {
 }
 
     if (tab === "Publicités") {
-      return panel(
-        "HYPERNOVA ADS & REVENUE",
-        <>
-          <Text style={s.muted}>
-            Publicités partenaires et demandes de campagnes
-            sponsorisées.
-          </Text>
-
-          <Text style={s.warning}>
-            Les campagnes nécessiteront une validation manuelle.
-            Aucun revenu n'est simulé.
-          </Text>
-
-          <Text style={s.muted}>
-            Les revenus publicitaires restent séparés
-            des fonds des utilisateurs.
-          </Text>
-        </>
-      );
+  return <AdvertiserPortal />;
     }
 
     return panel(
