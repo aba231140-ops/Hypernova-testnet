@@ -120,7 +120,6 @@ export default function AdvertiserPortal() {
       const { data, error } = await supabase
         .from("advertisers")
         .insert({
-  id: userId,
   user_id: userId,
   company_name: company.trim(),
   contact_email: email.trim() || null,
