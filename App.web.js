@@ -193,6 +193,7 @@ function AppContent() {
   const { disconnect } = useDisconnect();
 
   const [tab, setTab] = useState("Accueil");
+  const [isHypernovaAdmin, setIsHypernovaAdmin] = useState(false);
   const [balance, setBalance] = useState("—");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
