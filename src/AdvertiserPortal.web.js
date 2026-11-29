@@ -180,7 +180,7 @@ export default function AdvertiserPortal() {
       const { error } = await supabase
         .from("partner_campaigns")
         .insert({
-          advertiser_id: userId,
+          advertiser_id: advertiser.id,
           title: title.trim(),
           description: description.trim(),
           destination_url: validUrl.href,
