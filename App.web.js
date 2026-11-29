@@ -583,7 +583,7 @@ async function loadXP() {
     loadBalance();
   }, [address, isConnected, chainId]);
   useEffect(() => {
-  if (tab === "XP") {
+  if (tab === "XP" || tab === "Missions") {
     loadXP();
   }
 }, [tab]);
