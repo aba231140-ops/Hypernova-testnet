@@ -63,7 +63,7 @@ export default function AdvertiserPortal() {
       setAdvertiser(profile);
 
       if (profile) {
-        await loadCampaigns(user.id);
+        await loadCampaigns(profile.id);
       }
     } catch (error) {
       setMessage(
