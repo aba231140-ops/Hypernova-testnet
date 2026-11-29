@@ -774,7 +774,57 @@ async function loadXP() {
       );
     }
 
-    if (tab === "XP") {
+    
+if (tab === "Missions") {
+  const todayDakar = new Date().toLocaleDateString("fr-CA", {
+    timeZone: "Africa/Dakar"
+  });
+
+  const dailyClaimed = xpHistory.some(item =>
+    item.activity_key === "daily_login" &&
+    item.created_at &&
+    new Date(item.created_at).toLocaleDateString("fr-CA", {
+      timeZone: "Africa/Dakar"
+    }) === todayDakar
+  );
+
+  return panel(
+    "MISSIONS HYPERNOVA",
+    <>
+      <Text style={s.muted}>TON SOLDE TOTAL</Text>
+
+      <Text style={s.big}>
+        {xpLoading ? "Chargement..." : xpTotal + " XP"}
+      </Text>
+
+      <Text style={s.panelTitle}>
+        MISSION QUOTIDIENNE
+      </Text>
+
+      <Text style={s.white}>
+        Se connecter chaque jour à HYPERNOVA
+      </Text>
+
+      <Text style={s.muted}>
+        Récompense : 5 XP
+      </Text>
+
+      <Text style={dailyClaimed ? s.white : s.warning}>
+        {dailyClaimed ? "MISSION RÉCLAMÉE AUJOURD'HUI" : "MISSION EN ATTENTE DE VALIDATION"}
+      </Text>
+
+      <Text style={s.muted}>
+        La récompense est attribuée lors de la synchronisation du profil.
+      </Text>
+
+      {action("ACTUALISER MES XP", loadXP, true, xpLoading)}
+
+      {xpError ? (
+        <Text style={s.warning}>{xpError}</Text>
+      ) : null}
+    </>
+  );
+}if (tab === "XP") {
   return panel(
     "HYPERNOVA XP",
     <>
