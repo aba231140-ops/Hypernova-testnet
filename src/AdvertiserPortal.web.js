@@ -409,7 +409,7 @@ export default function AdvertiserPortal() {
 
           <TouchableOpacity
             style={st.refresh}
-            onPress={() => loadCampaigns(userId)}
+            onPress={() => loadCampaigns(advertiser.id)}
           >
             <Text style={st.buttonText}>ACTUALISER</Text>
           </TouchableOpacity>
