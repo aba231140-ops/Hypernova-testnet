@@ -148,6 +148,7 @@ const tabs = [
   "Explorer",
   "Faucet",
   "XP",
+  "Missions",
   "Publicités",
   "Profil"
 ];
