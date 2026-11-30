@@ -258,7 +258,60 @@ const [paymentBusy, setPaymentBusy] = useState(false);
         </div>
       ))}
 
-      <h2>Paiements ({payments.length})</h2>
+      <h2>Paiements ({payments.length})</h2><h2>Créer un dossier de paiement</h2>
+
+<form onSubmit={createPayment} style={styles.card}>
+  <label>Campagne approuvée</label>
+  <select
+    value={selectedCampaignId}
+    onChange={(e) => setSelectedCampaignId(e.target.value)}
+    required
+  >
+    <option value="">Choisir une campagne</option>
+    {campaigns
+      .filter((item) => item.status === "approved")
+      .map((item) => (
+        <option key={item.id} value={item.id}>
+          {item.id}
+        </option>
+      ))}
+  </select>
+
+  <label>Montant à payer</label>
+  <input
+    type="number"
+    min="0.01"
+    step="0.01"
+    value={paymentAmount}
+    onChange={(e) => setPaymentAmount(e.target.value)}
+    required
+  />
+
+  <label>Devise</label>
+  <input
+    value={paymentCurrency}
+    onChange={(e) => setPaymentCurrency(e.target.value)}
+    required
+  />
+
+  <label>Moyen de paiement</label>
+  <input
+    value={paymentProvider}
+    onChange={(e) => setPaymentProvider(e.target.value)}
+    placeholder="Mobile Money ou USDT"
+  />
+
+  <label>Référence de paiement (facultatif)</label>
+  <input
+    value={paymentReference}
+    onChange={(e) => setPaymentReference(e.target.value)}
+    placeholder="Référence ou justificatif"
+  />
+
+  <button type="submit" disabled={paymentBusy}>
+    {paymentBusy ? "Création..." : "Créer le dossier de paiement"}
+  </button>
+</form>
       {payments.map((item) => (
         <div key={item.id} style={styles.card}>
           <p>Campagne : {item.campaign_id}</p>
