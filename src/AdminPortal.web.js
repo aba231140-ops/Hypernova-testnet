@@ -182,6 +182,60 @@ async function createPayment(event) {
   }
 }
   
+async function createTestPayment(event) {
+  event.preventDefault();
+
+  if (!selectedCampaignId) {
+    alert("Sélectionne une campagne approuvée.");
+    return;
+  }
+
+  const amount = Number(paymentAmount);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert("Saisis un montant supérieur à zéro.");
+    return;
+  }
+
+  if (!paymentCurrency.trim()) {
+    alert("Saisis la devise du paiement.");
+    return;
+  }
+
+  setPaymentBusy(true);
+
+  try {
+    const { error } = await supabase.rpc(
+      "admin_create_test_partner_payment",
+      {
+        p_campaign_id: selectedCampaignId,
+        p_amount: amount,
+        p_currency: paymentCurrency.trim().toUpperCase(),
+        p_payment_provider: "TEST",
+        p_payment_reference: "HYPERNOVA-TEST",
+      }
+    );
+
+    if (error) throw error;
+
+    alert("Paiement fictif créé avec succès.");
+
+    setSelectedCampaignId("");
+    setPaymentAmount("");
+    setPaymentCurrency("USD");
+    setPaymentProvider("");
+    setPaymentReference("");
+
+    await loadAdminData();
+
+  } catch (err) {
+    alert("Erreur : " + (err.message || "Erreur inconnue"));
+  } finally {
+    setPaymentBusy(false);
+  }
+}
+  
+  
   
 
   
