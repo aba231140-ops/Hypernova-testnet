@@ -398,7 +398,10 @@ async function confirmPayment(item) {
           <p>Campagne : {item.campaign_id}</p>
           <p>Montant : {item.amount} {item.currency}</p>
           <p>Reçu : {item.received_amount ?? "Non renseigné"}</p>
-          <p>Statut : {item.status}</p>
+          <p>
+  Type : {item.is_test ? "PAIEMENT FICTIF — TEST" : "PAIEMENT RÉEL"}
+</p>
+<p>Statut : {item.status}</p>
           <p>
             Référence : {item.payment_reference || item.payment_provider || "Non renseignée"}
           </p>
