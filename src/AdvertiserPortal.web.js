@@ -361,6 +361,26 @@ export default function AdvertiserPortal() {
                 ))}
               </View>
 
+<Text style={st.section}>MODALITÉS DE PAIEMENT</Text>
+
+<Text style={st.notice}>
+  • Soumission de campagne gratuite.
+
+  {"\n"}• Chaque campagne est examinée et approuvée manuellement par HYPERNOVA.
+
+  {"\n"}• Après approbation, le tarif définitif est communiqué selon la formule choisie : Standard, Premium ou Partenaire.
+
+  {"\n"}• Paiement par Mobile Money ou USDT, selon les moyens officiellement disponibles.
+
+  {"\n"}• L'annonceur transmet sa référence ou son justificatif. HYPERNOVA vérifie la réception effective des fonds.
+
+  {"\n"}• La campagne est publiée uniquement après confirmation du paiement et validation finale.
+
+  {"\n"}• Le statut du paiement et sa date de réception sont consultables dans le portail annonceur.
+
+  {"\n"}Important : ne payez jamais à un numéro ou une adresse qui n'a pas été officiellement communiqué par HYPERNOVA.
+</Text>
+       
               {button("SOUMETTRE MA CAMPAGNE", submitCampaign)}
             </>
           ) : (
