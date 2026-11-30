@@ -161,7 +161,8 @@ setPaymentStats(
     }
   }
   
-async function createTestPayment(event) {
+
+async function createPayment(event) {
   event.preventDefault();
 
   if (!selectedCampaignId) {
@@ -184,20 +185,22 @@ async function createTestPayment(event) {
   setPaymentBusy(true);
 
   try {
-    const { error } = await supabase.rpc(
-      "admin_create_test_partner_payment",
+    const { data: paymentId, error } = await supabase.rpc(
+      "admin_create_partner_payment",
       {
         p_campaign_id: selectedCampaignId,
         p_amount: amount,
         p_currency: paymentCurrency.trim().toUpperCase(),
-        p_payment_provider: "TEST",
-        p_payment_reference: "HYPERNOVA-TEST",
+        p_payment_provider: paymentProvider.trim() || null,
+        p_payment_reference: paymentReference.trim() || null,
       }
     );
 
     if (error) throw error;
 
-    alert("Dossier de paiement fictif créé (is_test = true).");
+    if (!paymentId) {
+      throw new Error("Identifiant du paiement introuvable.");
+    }
 
     setSelectedCampaignId("");
     setPaymentAmount("");
@@ -206,12 +209,31 @@ async function createTestPayment(event) {
     setPaymentReference("");
 
     await loadAdminData();
+
+    const { data: emailData, error: emailError } =
+      await supabase.functions.invoke("super-handler", {
+        body: { payment_id: paymentId },
+      });
+
+    if (emailError || emailData?.error || !emailData?.success) {
+      console.error("Erreur notification :", emailError || emailData);
+
+      alert(
+        "Dossier de paiement créé avec succès, mais l'e-mail n'a pas pu être envoyé. Vérifie Resend."
+      );
+    } else {
+      alert(
+        "Dossier de paiement créé. Notification e-mail envoyée à l'annonceur."
+      );
+    }
+
   } catch (err) {
     alert("Erreur : " + (err.message || "Erreur inconnue"));
   } finally {
     setPaymentBusy(false);
   }
 }
+  
   
 
   
