@@ -65,108 +65,112 @@ const [paymentBusy, setPaymentBusy] = useState(false);
     }
   }
 
+  
   async function updateStatus(table, id, status) {
-    const idColumn =
-      table === "advertisers" ? "id" : "id";
-
     const { error } = await supabase
       .from(table)
       .update({ status })
-      .eq(idColumn, id);
+      .eq("id", id);
 
     if (error) {
       alert("Erreur : " + error.message);
       return;
     }
-    async function createPayment(event) {
-  event.preventDefault();
-
-  if (!selectedCampaignId) {
-    alert("Sélectionne une campagne approuvée.");
-    return;
-  }
-
-  const amount = Number(paymentAmount);
-
-  if (!Number.isFinite(amount) || amount <= 0) {
-    alert("Saisis un montant supérieur à zéro.");
-    return;
-  }
-
-  if (!paymentCurrency.trim()) {
-    alert("Saisis la devise du paiement.");
-    return;
-  }
-
-  setPaymentBusy(true);
-
-  try {
-    const { error } = await supabase.rpc(
-      "admin_create_partner_payment",
-      {
-        p_campaign_id: selectedCampaignId,
-        p_amount: amount,
-        p_currency: paymentCurrency.trim().toUpperCase(),
-        p_payment_provider: paymentProvider.trim() || null,
-        p_payment_reference: paymentReference.trim() || null,
-      }
-    );
-
-    if (error) throw error;
-
-    alert("Dossier de paiement créé avec le statut pending.");
-
-    setSelectedCampaignId("");
-    setPaymentAmount("");
-    setPaymentCurrency("USD");
-    setPaymentProvider("");
-    setPaymentReference("");
-
-    await loadAdminData();
-  } catch (err) {
-    alert("Erreur : " + (err.message || "Erreur inconnue"));
-  } finally {
-    setPaymentBusy(false);
-  }
-    }
 
     alert("Statut mis à jour avec succès.");
     await loadAdminData();
   }
+
+  async function createPayment(event) {
+    event.preventDefault();
+
+    if (!selectedCampaignId) {
+      alert("Sélectionne une campagne approuvée.");
+      return;
+    }
+
+    const amount = Number(paymentAmount);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      alert("Saisis un montant supérieur à zéro.");
+      return;
+    }
+
+    if (!paymentCurrency.trim()) {
+      alert("Saisis la devise du paiement.");
+      return;
+    }
+
+    setPaymentBusy(true);
+
+    try {
+      const { error } = await supabase.rpc(
+        "admin_create_partner_payment",
+        {
+          p_campaign_id: selectedCampaignId,
+          p_amount: amount,
+          p_currency: paymentCurrency.trim().toUpperCase(),
+          p_payment_provider: paymentProvider.trim() || null,
+          p_payment_reference: paymentReference.trim() || null,
+        }
+      );
+
+      if (error) throw error;
+
+      alert("Dossier de paiement créé avec le statut pending.");
+
+      setSelectedCampaignId("");
+      setPaymentAmount("");
+      setPaymentCurrency("USD");
+      setPaymentProvider("");
+      setPaymentReference("");
+
+      await loadAdminData();
+    } catch (err) {
+      alert("Erreur : " + (err.message || "Erreur inconnue"));
+    } finally {
+      setPaymentBusy(false);
+    }
+  }
+
   async function confirmPayment(item) {
-  const confirmed = window.confirm(
-    "Confirmer que le paiement de " +
-      item.amount +
-      " " +
-      item.currency +
-      " a bien été reçu ?"
-  );
+    const confirmed = window.confirm(
+      "Confirmer que le paiement de " +
+        item.amount +
+        " " +
+        item.currency +
+        " a bien été reçu ?"
+    );
 
-  if (!confirmed) return;
+    if (!confirmed) return;
 
-  setPaymentBusy(true);
+    setPaymentBusy(true);
 
-  try {
-    const { error } = await supabase
-      .from("partner_payments")
-      .update({
-        status: "paid",
-        received_amount: item.amount,
-        paid_at: new Date().toISOString(),
-      })
-      .eq("id", item.id)
-      .eq("status", "pending");
+    try {
+      const { data, error } = await supabase
+        .from("partner_payments")
+        .update({
+          status: "paid",
+          received_amount: item.amount,
+          paid_at: new Date().toISOString(),
+        })
+        .eq("id", item.id)
+        .eq("status", "pending")
+        .select("id")
+        .maybeSingle();
 
-    if (error) throw error;
+      if (error) throw error;
+      if (!data) throw new Error("Paiement introuvable ou déjà traité.");
 
-    alert("Paiement marqué comme reçu.");
-    await loadAdminData();
-  } catch (err) {
-    alert("Erreur : " + (err.message || "Erreur inconnue"));
-  } finally {
-    setPaymentBusy(false);
+      alert("Paiement marqué comme reçu.");
+      await loadAdminData();
+    } catch (err) {
+      alert("Erreur : " + (err.message || "Erreur inconnue"));
+    } finally {
+      setPaymentBusy(false);
+    }
   }
-  }
+  
 
   useEffect(() => {
     loadAdminData();
