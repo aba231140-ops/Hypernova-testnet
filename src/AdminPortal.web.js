@@ -380,6 +380,13 @@ async function confirmPayment(item) {
         <button type="submit" disabled={paymentBusy}>
           {paymentBusy ? "Création..." : "Créer le dossier de paiement"}
         </button>
+            </form>
+
+      <form onSubmit={createTestPayment} style={styles.card}>
+        <p>MODE TEST — Aucun argent réel ne sera reçu.</p>
+        <button type="submit" disabled={paymentBusy}>
+          {paymentBusy ? "Création..." : "Créer un paiement fictif"}
+        </button>
       </form>
 
       <h2>Paiements ({payments.length})</h2>
