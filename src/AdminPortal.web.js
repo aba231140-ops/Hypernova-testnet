@@ -133,43 +133,55 @@ const [paymentBusy, setPaymentBusy] = useState(false);
     }
   }
 
-  async function confirmPayment(item) {
-    const confirmed = window.confirm(
-      "Confirmer que le paiement de " +
-        item.amount +
-        " " +
-        item.currency +
-        " a bien été reçu ?"
+  
+async function confirmPayment(item) {
+  const isTest = item.is_test === true;
+
+  const message = isTest
+    ? "ATTENTION : ceci est un paiement fictif de test. Aucun argent ne sera reçu. Confirmer le test ?"
+    : "Confirmer que le paiement réel de " +
+      item.amount +
+      " " +
+      item.currency +
+      " a bien été reçu et vérifié ?";
+
+  const confirmed = window.confirm(message);
+
+  if (!confirmed) return;
+
+  setPaymentBusy(true);
+
+  try {
+    const { data, error } = await supabase
+      .from("partner_payments")
+      .update({
+        status: "paid",
+        received_amount: item.amount,
+        paid_at: new Date().toISOString(),
+      })
+      .eq("id", item.id)
+      .eq("status", "pending")
+      .eq("is_test", isTest)
+      .select("id")
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) throw new Error("Paiement introuvable ou déjà traité.");
+
+    alert(
+      isTest
+        ? "Paiement fictif confirmé. Aucun revenu réel enregistré."
+        : "Paiement réel marqué comme reçu."
     );
 
-    if (!confirmed) return;
-
-    setPaymentBusy(true);
-
-    try {
-      const { data, error } = await supabase
-        .from("partner_payments")
-        .update({
-          status: "paid",
-          received_amount: item.amount,
-          paid_at: new Date().toISOString(),
-        })
-        .eq("id", item.id)
-        .eq("status", "pending")
-        .select("id")
-        .maybeSingle();
-
-      if (error) throw error;
-      if (!data) throw new Error("Paiement introuvable ou déjà traité.");
-
-      alert("Paiement marqué comme reçu.");
-      await loadAdminData();
-    } catch (err) {
-      alert("Erreur : " + (err.message || "Erreur inconnue"));
-    } finally {
-      setPaymentBusy(false);
-    }
+    await loadAdminData();
+  } catch (err) {
+    alert("Erreur : " + (err.message || "Erreur inconnue"));
+  } finally {
+    setPaymentBusy(false);
   }
+}
+  
   
 
   useEffect(() => {
