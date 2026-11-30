@@ -26,35 +26,6 @@ const [paymentBusy, setPaymentBusy] = useState(false);
     setError("");
 
     try {
-      const { data: admin, error: adminError } =
-        await supabase.rpc("is_hypernova_admin");
-
-      if (adminError) throw adminError;
-
-      if (admin !== true) {
-        setIsAdmin(false);
-        setLoading(false);
-        return;
-      }
-
-      setIsAdmin(true);
-
-      const results = await Promise.all([
-        supabase
-          .from("advertisers")
-          .select("*")
-          .order("created_at", { ascending: false }),
-
-        supabase
-          .from("partner_campaigns")
-          .select("*")
-          .order("created_at", { ascending: false }),
-
-        supabase
-          .from("partner_payments")
-          .select("*")
-          .order("created_at", { ascending: false }),
-      ]);
 
       for (const result of results) {
         if (result.error) throw result.error;
