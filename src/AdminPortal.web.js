@@ -317,10 +317,29 @@ const [paymentBusy, setPaymentBusy] = useState(false);
           <p>Campagne : {item.campaign_id}</p>
           <p>Montant : {item.amount} {item.currency}</p>
           <p>Reçu : {item.received_amount ?? "Non renseigné"}</p>
-          <p>Statut : {item.status}</p>
-          <p>Référence : {item.payment_reference || item.payment_provider || "Non renseignée"}</p>
-        </div>
-      ))}
+          {payments.map((item) => (
+  <div key={item.id} style={styles.card}>
+    <p>Campagne : {item.campaign_id}</p>
+    <p>Montant : {item.amount} {item.currency}</p>
+    <p>Reçu : {item.received_amount ?? "Non renseigné"}</p>
+    <p>Statut : {item.status}</p>
+    <p>Référence : {item.payment_reference || item.payment_provider || "Non renseignée"}</p>
+    <p>
+      Reçu le : {item.paid_at
+        ? new Date(item.paid_at).toLocaleString("fr-FR")
+        : "Non reçu"}
+    </p>
+
+    {item.status === "pending" && (
+      <button
+        onClick={() => confirmPayment(item)}
+        disabled={paymentBusy}
+      >
+        Confirmer la réception
+      </button>
+    )}
+  </div>
+))}
     </div>
   );
 }
