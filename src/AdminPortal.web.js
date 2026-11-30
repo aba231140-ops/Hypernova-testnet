@@ -78,6 +78,57 @@ const [paymentBusy, setPaymentBusy] = useState(false);
       alert("Erreur : " + error.message);
       return;
     }
+    async function createPayment(event) {
+  event.preventDefault();
+
+  if (!selectedCampaignId) {
+    alert("Sélectionne une campagne approuvée.");
+    return;
+  }
+
+  const amount = Number(paymentAmount);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert("Saisis un montant supérieur à zéro.");
+    return;
+  }
+
+  if (!paymentCurrency.trim()) {
+    alert("Saisis la devise du paiement.");
+    return;
+  }
+
+  setPaymentBusy(true);
+
+  try {
+    const { error } = await supabase.rpc(
+      "admin_create_partner_payment",
+      {
+        p_campaign_id: selectedCampaignId,
+        p_amount: amount,
+        p_currency: paymentCurrency.trim().toUpperCase(),
+        p_payment_provider: paymentProvider.trim() || null,
+        p_payment_reference: paymentReference.trim() || null,
+      }
+    );
+
+    if (error) throw error;
+
+    alert("Dossier de paiement créé avec le statut pending.");
+
+    setSelectedCampaignId("");
+    setPaymentAmount("");
+    setPaymentCurrency("USD");
+    setPaymentProvider("");
+    setPaymentReference("");
+
+    await loadAdminData();
+  } catch (err) {
+    alert("Erreur : " + (err.message || "Erreur inconnue"));
+  } finally {
+    setPaymentBusy(false);
+  }
+    }
 
     alert("Statut mis à jour avec succès.");
     await loadAdminData();
