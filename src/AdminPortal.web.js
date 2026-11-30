@@ -63,6 +63,18 @@ const [paymentBusy, setPaymentBusy] = useState(false);
       setAdvertisers(results[0].data || []);
       setCampaigns(results[1].data || []);
       setPayments(results[2].data || []);
+      const { data: stats, error: statsError } =
+  await supabase.rpc("get_hypernova_payment_stats");
+
+if (statsError) throw statsError;
+
+setPaymentStats(
+  stats?.[0] || {
+    real_revenue: 0,
+    test_payments_count: 0,
+    real_pending_count: 0,
+  }
+);
     } catch (err) {
       setError(err.message || "Erreur de chargement");
     } finally {
