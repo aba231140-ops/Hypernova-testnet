@@ -290,9 +290,24 @@ async function confirmPayment(item) {
 
       {error && <p style={styles.error}>{error}</p>}
 
-      <button style={styles.button} onClick={loadAdminData}>
-        Actualiser les données
-      </button>
+      <div style={styles.card}>
+  <h2>Revenus réels reçus</h2>
+
+  {Object.entries(paymentStats.real_revenue_by_currency || {}).length === 0 ? (
+    <p>Aucun revenu réel enregistré.</p>
+  ) : (
+    Object.entries(paymentStats.real_revenue_by_currency || {}).map(
+      ([currency, total]) => (
+        <p key={currency}>
+          {Number(total).toLocaleString("fr-FR")} {currency}
+        </p>
+      )
+    )
+  )}
+
+  <p>Paiements fictifs : {paymentStats.test_payments_count}</p>
+  <p>Paiements réels en attente : {paymentStats.real_pending_count}</p>
+</div>
 
       <h2>Annonceurs ({advertisers.length})</h2>
       {advertisers.map((item) => (
