@@ -262,8 +262,7 @@ const [paymentBusy, setPaymentBusy] = useState(false);
         </div>
       ))}
 
-      <h2>
-      <h2>Créer un dossier de paiement</h2>
+            <h2>Créer un dossier de paiement</h2>
 
       <form onSubmit={createPayment} style={styles.card}>
         <label>Campagne approuvée</label>
