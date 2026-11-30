@@ -262,88 +262,93 @@ const [paymentBusy, setPaymentBusy] = useState(false);
         </div>
       ))}
 
-      <h2>Paiements ({payments.length})</h2><h2>Créer un dossier de paiement</h2>
+      <h2>
+      <h2>Créer un dossier de paiement</h2>
 
-<form onSubmit={createPayment} style={styles.card}>
-  <label>Campagne approuvée</label>
-  <select
-    value={selectedCampaignId}
-    onChange={(e) => setSelectedCampaignId(e.target.value)}
-    required
-  >
-    <option value="">Choisir une campagne</option>
-    {campaigns
-      .filter((item) => item.status === "approved")
-      .map((item) => (
-        <option key={item.id} value={item.id}>
-          {item.id}
-        </option>
-      ))}
-  </select>
+      <form onSubmit={createPayment} style={styles.card}>
+        <label>Campagne approuvée</label>
+        <select
+          value={selectedCampaignId}
+          onChange={(e) => setSelectedCampaignId(e.target.value)}
+          required
+        >
+          <option value="">Choisir une campagne</option>
+          {campaigns
+            .filter((item) => item.status === "approved")
+            .map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.title || item.id}
+              </option>
+            ))}
+        </select>
 
-  <label>Montant à payer</label>
-  <input
-    type="number"
-    min="0.01"
-    step="0.01"
-    value={paymentAmount}
-    onChange={(e) => setPaymentAmount(e.target.value)}
-    required
-  />
+        <label>Montant à payer</label>
+        <input
+          type="number"
+          min="0.01"
+          step="0.01"
+          value={paymentAmount}
+          onChange={(e) => setPaymentAmount(e.target.value)}
+          required
+        />
 
-  <label>Devise</label>
-  <input
-    value={paymentCurrency}
-    onChange={(e) => setPaymentCurrency(e.target.value)}
-    required
-  />
+        <label>Devise</label>
+        <input
+          value={paymentCurrency}
+          onChange={(e) => setPaymentCurrency(e.target.value)}
+          required
+        />
 
-  <label>Moyen de paiement</label>
-  <input
-    value={paymentProvider}
-    onChange={(e) => setPaymentProvider(e.target.value)}
-    placeholder="Mobile Money ou USDT"
-  />
+        <label>Moyen de paiement</label>
+        <input
+          value={paymentProvider}
+          onChange={(e) => setPaymentProvider(e.target.value)}
+          placeholder="Mobile Money ou USDT"
+        />
 
-  <label>Référence de paiement (facultatif)</label>
-  <input
-    value={paymentReference}
-    onChange={(e) => setPaymentReference(e.target.value)}
-    placeholder="Référence ou justificatif"
-  />
+        <label>Référence de paiement</label>
+        <input
+          value={paymentReference}
+          onChange={(e) => setPaymentReference(e.target.value)}
+          placeholder="Référence facultative"
+        />
 
-  <button type="submit" disabled={paymentBusy}>
-    {paymentBusy ? "Création..." : "Créer le dossier de paiement"}
-  </button>
-</form>
+        <button type="submit" disabled={paymentBusy}>
+          {paymentBusy ? "Création..." : "Créer le dossier de paiement"}
+        </button>
+      </form>
+
+      <h2>Paiements ({payments.length})</h2>
+
+      {payments.length === 0 && <p>Aucun paiement enregistré.</p>}
+
       {payments.map((item) => (
         <div key={item.id} style={styles.card}>
           <p>Campagne : {item.campaign_id}</p>
           <p>Montant : {item.amount} {item.currency}</p>
           <p>Reçu : {item.received_amount ?? "Non renseigné"}</p>
-          {payments.map((item) => (
-  <div key={item.id} style={styles.card}>
-    <p>Campagne : {item.campaign_id}</p>
-    <p>Montant : {item.amount} {item.currency}</p>
-    <p>Reçu : {item.received_amount ?? "Non renseigné"}</p>
-    <p>Statut : {item.status}</p>
-    <p>Référence : {item.payment_reference || item.payment_provider || "Non renseignée"}</p>
-    <p>
-      Reçu le : {item.paid_at
-        ? new Date(item.paid_at).toLocaleString("fr-FR")
-        : "Non reçu"}
-    </p>
+          <p>Statut : {item.status}</p>
+          <p>
+            Référence : {item.payment_reference || item.payment_provider || "Non renseignée"}
+          </p>
+          <p>
+            Reçu le : {item.paid_at
+              ? new Date(item.paid_at).toLocaleString("fr-FR")
+              : "Non reçu"}
+          </p>
 
-    {item.status === "pending" && (
-      <button
-        onClick={() => confirmPayment(item)}
-        disabled={paymentBusy}
-      >
-        Confirmer la réception
-      </button>
-    )}
-  </div>
-))}
+          {item.status === "pending" && (
+            <button
+              style={styles.approve}
+              onClick={() => confirmPayment(item)}
+              disabled={paymentBusy}
+            >
+              Confirmer la réception
+            </button>
+          )}
+        </div>
+      ))}
+            
     </div>
   );
 }
