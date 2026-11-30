@@ -21,48 +21,69 @@ const [paymentProvider, setPaymentProvider] = useState("");
 const [paymentReference, setPaymentReference] = useState("");
 const [paymentBusy, setPaymentBusy] = useState(false);
 
-  async function loadAdminData() {
-    setLoading(true);
-    setError("");
+  
+async function loadAdminData() {
+  setLoading(true);
+  setError("");
 
-    try {
+  try {
+    const { data: admin, error: adminError } =
+      await supabase.rpc("is_hypernova_admin");
 
-      for (const result of results) {
-        if (result.error) throw result.error;
-      }
+    if (adminError) throw adminError;
 
-      setAdvertisers(results[0].data || []);
-      setCampaigns(results[1].data || []);
-      setPayments(results[2].data || []);
-      const { data: stats, error: statsError } =
-  await supabase.rpc("get_hypernova_payment_stats");
-
-if (statsError) throw statsError;
-
-setPaymentStats(
-  stats || {
-    real_revenue_by_currency: {},
-    test_payments_count: 0,
-    real_pending_count: 0,
-  }
-);
-  await supabase.rpc("get_hypernova_payment_stats");
-
-if (statsError) throw statsError;
-
-setPaymentStats(
-  stats || {
-    real_revenue_by_currency: {},
-    test_payments_count: 0,
-    real_pending_count: 0,
-  }
-);
-    } catch (err) {
-      setError(err.message || "Erreur de chargement");
-    } finally {
-      setLoading(false);
+    if (admin !== true) {
+      setIsAdmin(false);
+      return;
     }
+
+    setIsAdmin(true);
+
+    const results = await Promise.all([
+      supabase
+        .from("advertisers")
+        .select("*")
+        .order("created_at", { ascending: false }),
+
+      supabase
+        .from("partner_campaigns")
+        .select("*")
+        .order("created_at", { ascending: false }),
+
+      supabase
+        .from("partner_payments")
+        .select("*")
+        .order("created_at", { ascending: false }),
+    ]);
+
+    for (const result of results) {
+      if (result.error) throw result.error;
+    }
+
+    setAdvertisers(results[0].data || []);
+    setCampaigns(results[1].data || []);
+    setPayments(results[2].data || []);
+
+    const { data: stats, error: statsError } =
+      await supabase.rpc("get_hypernova_payment_stats");
+
+    if (statsError) throw statsError;
+
+    setPaymentStats(
+      stats || {
+        real_revenue_by_currency: {},
+        test_payments_count: 0,
+        real_pending_count: 0,
+      }
+    );
+
+  } catch (err) {
+    setError(err.message || "Erreur de chargement");
+  } finally {
+    setLoading(false);
   }
+}
+  
 
   
   async function updateStatus(table, id, status) {
