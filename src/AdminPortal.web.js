@@ -10,7 +10,7 @@ export default function AdminPortal() {
   const [campaigns, setCampaigns] = useState([]);
   const [payments, setPayments] = useState([]);
   const [paymentStats, setPaymentStats] = useState({
-  real_revenue: 0,
+  real_revenue_by_currency: {},
   test_payments_count: 0,
   real_pending_count: 0,
 });
