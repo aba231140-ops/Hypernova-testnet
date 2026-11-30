@@ -69,6 +69,17 @@ const [paymentBusy, setPaymentBusy] = useState(false);
 if (statsError) throw statsError;
 
 setPaymentStats(
+  stats || {
+    real_revenue_by_currency: {},
+    test_payments_count: 0,
+    real_pending_count: 0,
+  }
+);
+  await supabase.rpc("get_hypernova_payment_stats");
+
+if (statsError) throw statsError;
+
+setPaymentStats(
   stats?.[0] || {
     real_revenue: 0,
     test_payments_count: 0,
