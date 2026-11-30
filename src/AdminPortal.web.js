@@ -133,6 +133,40 @@ const [paymentBusy, setPaymentBusy] = useState(false);
     alert("Statut mis à jour avec succès.");
     await loadAdminData();
   }
+  async function confirmPayment(item) {
+  const confirmed = window.confirm(
+    "Confirmer que le paiement de " +
+      item.amount +
+      " " +
+      item.currency +
+      " a bien été reçu ?"
+  );
+
+  if (!confirmed) return;
+
+  setPaymentBusy(true);
+
+  try {
+    const { error } = await supabase
+      .from("partner_payments")
+      .update({
+        status: "paid",
+        received_amount: item.amount,
+        paid_at: new Date().toISOString(),
+      })
+      .eq("id", item.id)
+      .eq("status", "pending");
+
+    if (error) throw error;
+
+    alert("Paiement marqué comme reçu.");
+    await loadAdminData();
+  } catch (err) {
+    alert("Erreur : " + (err.message || "Erreur inconnue"));
+  } finally {
+    setPaymentBusy(false);
+  }
+  }
 
   useEffect(() => {
     loadAdminData();
