@@ -80,8 +80,8 @@ setPaymentStats(
 if (statsError) throw statsError;
 
 setPaymentStats(
-  stats?.[0] || {
-    real_revenue: 0,
+  stats || {
+    real_revenue_by_currency: {},
     test_payments_count: 0,
     real_pending_count: 0,
   }
