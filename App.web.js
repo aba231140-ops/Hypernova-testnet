@@ -926,7 +926,7 @@ if (tab === "Administration") {
     );
   }
 
-  return <AdminPortal />;
+  return <HypernovaControlCenter />;
 }
 
     return panel(
