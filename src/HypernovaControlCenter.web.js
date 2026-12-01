@@ -2,7 +2,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import AdminPortal from "./AdminPortal.web";
-import HypernovaControlCenter from "./src/HypernovaControlCenter.web";
 
 const MODULES = [
   { id: "command", label: "HYPERNOVA COMMAND" },
