@@ -782,4 +782,70 @@ const css = `
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: cente
+  
+align-items: center;
+  gap: 12px;
+  color: #9ab2ca;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .hn-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .hn-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid #18314b;
+    padding: 12px;
+  }
+
+  .hn-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hn-content {
+    padding: 16px;
+  }
+
+  .hn-hero {
+    padding: 18px;
+  }
+
+  .hn-orb {
+    width: 65px;
+    height: 65px;
+    flex-basis: 65px;
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 420px) {
+  .hn-topbar {
+    padding: 12px;
+  }
+
+  .hn-heading h1 {
+    font-size: 19px;
+  }
+
+  .hn-hero h2 {
+    font-size: 17px;
+  }
+
+  .hn-orb {
+    display: none;
+  }
+
+  .hn-nav {
+    grid-template-columns: 1fr;
+  }
+
+  .hn-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+`;
+           
