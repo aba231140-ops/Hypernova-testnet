@@ -145,6 +145,8 @@ const { address, isConnected, chainId, chain } = useAccount();
         <Text style={s.success}>● Portefeuille connecté</Text>
         <Text selectable style={s.address}>{address}</Text>
         <Text style={s.muted}>{networkName} · Chain ID {chainId || "—"}</Text>
+    <Text style={s.muted}>Sécurise ton wallet email depuis les options officielles Reown.</Text>
+<Action title="GÉRER / SÉCURISER MON WALLET" onPress={() => open({ view: "Account" })} secondary />
         <Action title="DÉCONNECTER" onPress={disconnectWallet} secondary />
       </> : <>
         <Text style={s.muted}>Connexion non custodiale avec les portefeuilles EVM compatibles Reown.</Text>
