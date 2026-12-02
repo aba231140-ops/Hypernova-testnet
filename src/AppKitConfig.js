@@ -61,7 +61,8 @@ export const appKit = createAppKit({
   features: {
   swaps: false,
   onramp: false,
-  socials: ['email']
+  email: true,
+  socials: []
 },
   themeMode: "dark"
 });
