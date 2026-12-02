@@ -13,14 +13,14 @@
         "EXPO_PUBLIC_REOWN_PROJECT_ID": "ecfeaa9c82c0133139a187f7460da049"
       }
     },
-    
-"production": {
-  "node": "22.16.0",
-  "android": {
-    "buildType": "app-bundle"
-  },
-  "env": {
-    "EXPO_PUBLIC_REOWN_PROJECT_ID": "ecfeaa9c82c0133139a187f7460da049"
+    "production": {
+      "node": "22.16.0",
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_REOWN_PROJECT_ID": "ecfeaa9c82c0133139a187f7460da049"
+      }
+    }
   }
 }
-    
