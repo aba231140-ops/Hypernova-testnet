@@ -6,12 +6,13 @@ export default function useWalletGuardian({
   chainId,
   isConnected
 }) {
-  const previous = useRef({
+    const previous = useRef({
     address: address || null,
     chainId: chainId || null
   });
 
   const [events, setEvents] = useState([]);
+  const [pendingAlerts, setPendingAlerts] = useState([]);
 
   useEffect(() => {
     const old = previous.current;
