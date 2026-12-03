@@ -58,11 +58,10 @@ export const appKit = createAppKit({
   defaultNetwork: HYPERNOVA_NETWORKS[0],
   adapters: [new EthersAdapter()],
   storage,
-  features: {
-  swaps: false,
-  onramp: false,
-  socials: ['email']
-},
-},
+    features: {
+    swaps: false,
+    onramp: false,
+    socials: ['email']
+  },
   themeMode: "dark"
 });
