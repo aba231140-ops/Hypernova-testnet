@@ -44,14 +44,59 @@ export default function useWalletGuardian({
     };
 
     if (event) {
-      setEvents(current => [
-        {
-          id: Date.now(),
-          message: event,
-          date: new Date().toLocaleString()
-        },
-        ...current
-      ].slice(0, 20));
+  const alert = {
+    id: Date.now(),
+    message: event,
+    date: new Date().toLocaleString()
+  };
+
+  setEvents(current => [
+    alert,
+    ...current
+  ].slice(0, 20));
+
+  const alertType =
+    event === "Portefeuille déconnecté"
+      ? "wallet_disconnected"
+      : event === "Changement de portefeuille détecté"
+      ? "wallet_changed"
+      : "network_changed";
+
+  const severity =
+    alertType === "wallet_changed"
+      ? "high"
+      : alertType === "wallet_disconnected"
+      ? "medium"
+      : "low";
+
+  const walletAddress = old.address || nextAddress;
+  const eventChainId = old.chainId || nextChainId;
+
+  if (walletAddress && eventChainId) {
+    (async () => {
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser();
+
+      const userId = userData?.user?.id;
+
+      if (userError || !userId) return;
+
+      const { error } = await supabase
+        .from("security_alerts")
+        .insert({
+          user_id: userId,
+          wallet_address: walletAddress,
+          chain_id: eventChainId,
+          alert_type: alertType,
+          description: event,
+          severity
+        });
+
+      if (error) {
+        console.error("Erreur Wallet Guardian :", error);
+      }
+    })();
+  }
     }
   }, [address, chainId]);
 
