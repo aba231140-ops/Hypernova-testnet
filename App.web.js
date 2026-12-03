@@ -695,6 +695,15 @@ async function loadXP() {
                   <Text style={s.muted}>
                     {activeNetwork.name}
                   </Text>
+      <Text style={s.muted}>
+  Surveillance : {walletGuardian.status}
+</Text>
+
+{walletGuardian.events.map(event => (
+  <Text key={event.id} style={s.warning}>
+    ⚠ {event.message} — {event.date}
+  </Text>
+))}
 
                   {action(
                     "DÉCONNECTER",
