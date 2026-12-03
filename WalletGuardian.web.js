@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export default function WalletGuardian({
+export default function useWalletGuardian({
   address,
   chainId,
   isConnected
