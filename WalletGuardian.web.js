@@ -1,5 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
+import { supabase } from "./src/supabase";
 
 export default function useWalletGuardian({
   address,
