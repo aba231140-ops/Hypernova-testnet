@@ -218,6 +218,7 @@ const [xpError, setXpError] = useState("");
   const chainId = Number(network.chainId || 11155111);
   const activeNetwork =
     networks.find(n => n.id === chainId) || networks[0];
+  const walletGuardian = useWalletGuardian({ address, chainId, isConnected });
 
   async function loadBalance() {
     if (!isConnected || !address) {
