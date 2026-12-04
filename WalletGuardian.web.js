@@ -39,9 +39,9 @@ export default function useWalletGuardian({
     }
 
     previous.current = {
-      address: nextAddress,
-      chainId: nextChainId
-    };
+  address: nextAddress,
+  chainId: nextChainId ?? old.chainId
+};
 
     if (event) {
   const alert = {
