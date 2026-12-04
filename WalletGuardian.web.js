@@ -14,6 +14,44 @@ export default function useWalletGuardian({
   });
 
   const [events, setEvents] = useState([]);
+  useEffect(() => {
+  let active = true;
+
+  async function loadAlerts() {
+    const { data: userData, error: userError } =
+      await supabase.auth.getUser();
+
+    const userId = userData?.user?.id;
+
+    if (userError || !userId) return;
+
+    const { data, error } = await supabase
+      .from("security_alerts")
+      .select("id, description, alert_type, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(20);
+
+    if (error) {
+      console.error("Chargement des alertes impossible :", error);
+      return;
+    }
+
+    if (active && data) {
+      setEvents(data.map(item => ({
+        id: item.id,
+        message: item.description || item.alert_type,
+        date: new Date(item.created_at).toLocaleString()
+      })));
+    }
+  }
+
+  loadAlerts();
+
+  return () => {
+    active = false;
+  };
+}, []);
 
   async function recordAlert(event, alertType, severity, walletAddress, eventChainId) {
     const alert = {
