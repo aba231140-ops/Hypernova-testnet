@@ -14,44 +14,56 @@ export default function useWalletGuardian({
   });
 
   const [events, setEvents] = useState([]);
-  useEffect(() => {
-  let active = true;
+    useEffect(() => {
+    let active = true;
 
-  async function loadAlerts() {
-    const { data: userData, error: userError } =
-      await supabase.auth.getUser();
+    async function loadAlerts() {
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
 
-    const userId = userData?.user?.id;
+      if (sessionError) {
+        console.error("Session Wallet Guardian :", sessionError);
+        return;
+      }
 
-    if (userError || !userId) return;
+      const userId = sessionData?.session?.user?.id;
+      if (!userId || !active) return;
 
-    const { data, error } = await supabase
-      .from("security_alerts")
-      .select("id, description, alert_type, created_at")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(20);
+      const { data, error } = await supabase
+        .from("security_alerts")
+        .select("id, description, alert_type, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(20);
 
-    if (error) {
-      console.error("Chargement des alertes impossible :", error);
-      return;
+      if (error) {
+        console.error("Chargement des alertes impossible :", error);
+        return;
+      }
+
+      if (active && data) {
+        setEvents(data.map(item => ({
+          id: item.id,
+          message: item.description || item.alert_type,
+          date: new Date(item.created_at).toLocaleString()
+        })));
+      }
     }
 
-    if (active && data) {
-      setEvents(data.map(item => ({
-        id: item.id,
-        message: item.description || item.alert_type,
-        date: new Date(item.created_at).toLocaleString()
-      })));
-    }
-  }
+    loadAlerts();
 
-  loadAlerts();
+    const { data: authListener } =
+      supabase.auth.onAuthStateChange((event, session) => {
+        if (session?.user?.id) {
+          loadAlerts();
+        }
+      });
 
-  return () => {
-    active = false;
-  };
-}, []);
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
 
   async function recordAlert(event, alertType, severity, walletAddress, eventChainId) {
     const alert = {
