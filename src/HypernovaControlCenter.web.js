@@ -828,6 +828,54 @@ const css = `
   color: #718ba5;
   margin-top: 12px;
 }
+.hn-alert-list {
+  display: grid;
+  gap: 10px;
+}
+
+.hn-alert-item {
+  padding: 14px;
+  border: 1px solid #234b68;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #102239, #091525);
+}
+
+.hn-alert-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  color: #eaf5ff;
+  font-size: 12px;
+}
+
+.hn-alert-title span {
+  color: #f1d39a;
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.hn-alert-item p {
+  color: #8fa8c1;
+  font-size: 10px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.hn-alert-item small {
+  display: block;
+  color: #718ba5;
+  font-size: 9px;
+  margin-top: 8px;
+}
+
+.hn-alert-empty {
+  padding: 18px;
+  border: 1px dashed #234b68;
+  border-radius: 10px;
+  color: #8fa8c1;
+  font-size: 11px;
+}
 
 .hn-warning {
   background: #302719;
