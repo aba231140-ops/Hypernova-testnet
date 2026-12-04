@@ -1,0 +1,709 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { supabase } from "./supabase";
+import AdminPortal from "./AdminPortal.web";
+
+const MODULES = [
+  { id: "command", icon: "⌘", label: "COMMAND CENTER", desc: "Vue générale" },
+  { id: "master", icon: "◈", label: "MASTER CONTROL", desc: "Gestion du système" },
+  { id: "security", icon: "⬡", label: "SECURITY CENTER", desc: "Surveillance" },
+  { id: "partners", icon: "◇", label: "PARTNERS & PAYMENTS", desc: "Partenaires et revenus" }
+];
+
+const TABLES = [
+  { key: "users", table: "profiles", label: "Utilisateurs" },
+  { key: "wallets", table: "wallets", label: "Wallets" },
+  { key: "xp", table: "xp_transactions", label: "Transactions XP" },
+  { key: "alerts", table: "security_alerts", label: "Alertes sécurité" },
+  { key: "advertisers", table: "advertisers", label: "Annonceurs" },
+  { key: "campaigns", table: "partner_campaigns", label: "Campagnes" },
+  { key: "payments", table: "partner_payments", label: "Paiements" }
+];
+
+const ECOSYSTEM = [
+  { icon: "◈", title: "MULTI-WALLET", desc: "Gestion des portefeuilles et réseaux EVM.", status: "MODULE À SUPERVISER" },
+  { icon: "⇄", title: "DEX & TRADING", desc: "Swap, Spot, Futures et marchés.", status: "DÉVELOPPEMENT PROGRESSIF" },
+  { icon: "⬡", title: "STAKING", desc: "Dépôts, récompenses et retraits.", status: "FEUILLE DE ROUTE" },
+  { icon: "✧", title: "XP & MISSIONS", desc: "Progression, missions et récompenses.", status: "SUIVI XP" },
+  { icon: "⌕", title: "EXPLORER", desc: "Exploration des réseaux et activités.", status: "MODULE À SUPERVISER" },
+  { icon: "◉", title: "HYPERNOVA AI", desc: "Wallet Guardian et analyse de sécurité.", status: "DÉVELOPPEMENT PROGRESSIF" },
+  { icon: "▤", title: "PUBLICITÉS", desc: "Partenaires, campagnes et revenus.", status: "GESTION PARTENAIRES" },
+  { icon: "⚙", title: "SYSTEM SETTINGS", desc: "Paramètres et configuration générale.", status: "GESTION À DÉVELOPPER" }
+];
+
+function Metric({ icon, label, value, detail }) {
+  return (
+    <div className="hn-metric">
+      <div className="hn-metric-top">
+        <span className="hn-metric-icon">{icon}</span>
+        <span className="hn-live-dot" />
+      </div>
+      <div className="hn-metric-label">{label}</div>
+      <div className="hn-metric-value">{value}</div>
+      <div className="hn-metric-detail">{detail}</div>
+    </div>
+  );
+}
+
+function ModuleCard({ item }) {
+  return (
+    <div className="hn-module">
+      <div className="hn-module-icon">{item.icon}</div>
+      <div className="hn-module-title">{item.title}</div>
+      <div className="hn-module-desc">{item.desc}</div>
+      <div className="hn-module-status">{item.status}</div>
+    </div>
+  );
+}
+
+export default function HypernovaControlCenter() {
+  const [authorized, setAuthorized] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [active, setActive] = useState("command");
+  const [counts, setCounts] = useState({});
+  const [securityAlerts, setSecurityAlerts] = useState([]);
+  const [errors, setErrors] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [updatedAt, setUpdatedAt] = useState("");
+
+  const loadControlCenter = useCallback(async () => {
+    setLoading(true);
+    setErrors([]);
+
+    try {
+      const { data: admin, error: adminError } =
+        await supabase.rpc("is_hypernova_admin");
+
+      if (adminError) throw adminError;
+
+      if (admin !== true) {
+        setAuthorized(false);
+        setCounts({});
+        return;
+      }
+
+      setAuthorized(true);
+      const { data: alertsData, error: alertsError } = await supabase
+  .from("security_alerts")
+  .select("id, wallet_address, chain_id, alert_type, description, severity, created_at")
+  .order("created_at", { ascending: false })
+  .limit(20);
+
+setSecurityAlerts(alertsData || []);
+
+      const results = await Promise.all(
+        TABLES.map(async item => {
+          const { count, error } = await supabase
+            .from(item.table)
+            .select("*", { count: "exact", head: true });
+
+          if (error) {
+            return {
+              key: item.key,
+              value: "—",
+              error: item.label + " : " + error.message
+            };
+          }
+
+          return {
+            key: item.key,
+            value: count ?? 0
+          };
+        })
+      );
+
+      const nextCounts = {};
+      const nextErrors = [];
+      if (alertsError) {
+  nextErrors.push("Alertes sécurité : " + alertsError.message);
+      }
+
+      results.forEach(item => {
+        nextCounts[item.key] = item.value;
+        if (item.error) nextErrors.push(item.error);
+      });
+
+      setCounts(nextCounts);
+      setErrors(nextErrors);
+      setUpdatedAt(new Date().toLocaleString("fr-FR"));
+    } catch (error) {
+      setAuthorized(false);
+      setErrors([error.message || "Erreur de vérification."]);
+    } finally {
+      setChecking(false);
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadControlCenter();
+  }, [loadControlCenter]);
+
+  const metric = key => counts[key] ?? "—";
+  const activeModule = MODULES.find(item => item.id === active);
+
+  if (checking) {
+    return (
+      <main className="hn-page">
+        <div className="hn-loading">
+          <div className="hn-logo">HYPERNOVA</div>
+          <p>INITIALISATION DU CENTRE DE COMMANDE...</p>
+        </div>
+        <style>{css}</style>
+      </main>
+    );
+  }
+
+  if (!authorized) {
+    return (
+      <main className="hn-page">
+        <div className="hn-access">
+          <div className="hn-logo">HYPERNOVA</div>
+          <h2>ACCESS DENIED</h2>
+          <p>Accès réservé à l'administrateur autorisé.</p>
+          {errors.map((error, index) => (
+            <p className="hn-error" key={index}>{error}</p>
+          ))}
+        </div>
+        <style>{css}</style>
+      </main>
+    );
+  }
+
+  return (
+    <main className="hn-page">
+      <style>{css}</style>
+
+      <header className="hn-topbar">
+        <div>
+          <div className="hn-logo">HYPERNOVA<span>.</span></div>
+          <div className="hn-top-subtitle">ADMINISTRATOR CONTROL SYSTEM</div>
+        </div>
+
+        <div className="hn-admin-status">
+          <span className="hn-live-dot" />
+          ADMIN ONLINE
+        </div>
+      </header>
+
+      <div className="hn-layout">
+        <aside className="hn-sidebar">
+          <div className="hn-sidebar-label">NAVIGATION PRINCIPALE</div>
+
+          <nav className="hn-nav">
+            {MODULES.map(item => (
+              <button
+                key={item.id}
+                onClick={() => setActive(item.id)}
+                className={`hn-nav-item ${active === item.id ? "active" : ""}`}
+              >
+                <span className="hn-nav-icon">{item.icon}</span>
+                <span className="hn-nav-text">
+                  <strong>{item.label}</strong>
+                  <small>{item.desc}</small>
+                </span>
+                {active === item.id && (
+                  <span className="hn-nav-arrow">›</span>
+                )}
+              </button>
+            ))}
+          </nav>
+
+          <div className="hn-sidebar-bottom">
+            <div className="hn-sidebar-label">SYSTEM STATUS</div>
+            <div className="hn-system-status">
+              <span className="hn-live-dot" />
+              ADMIN SESSION ACTIVE
+            </div>
+            <div className="hn-last-update">
+              Dernière mise à jour
+              <br />
+              {updatedAt || "En attente"}
+            </div>
+          </div>
+        </aside>
+
+        <section className="hn-content">
+          <div className="hn-heading">
+            <div>
+              <div className="hn-eyebrow">HYPERNOVA / ADMINISTRATION</div>
+              <h1>{activeModule?.label}</h1>
+              <p>Centre de supervision et de gestion de l'écosystème HYPERNOVA.</p>
+            </div>
+
+            <button
+              className="hn-refresh"
+              onClick={loadControlCenter}
+              disabled={loading}
+            >
+              {loading ? "ACTUALISATION..." : "↻ ACTUALISER"}
+            </button>
+          </div>
+
+          {errors.length > 0 && (
+            <div className="hn-warning">
+              <strong>ATTENTION : certaines données sont indisponibles.</strong>
+              {errors.map((error, index) => (
+                <p key={index}>{error}</p>
+              ))}
+            </div>
+          )}
+
+          {active === "command" && (
+            <>
+              <div className="hn-hero">
+                <div className="hn-hero-content">
+                  <div className="hn-hero-eyebrow">CENTRAL COMMAND SYSTEM</div>
+                  <h2>WELCOME TO MISSION CONTROL</h2>
+                  <p>
+                    Supervision centrale des activités et des services
+                    de votre écosystème.
+                  </p>
+                </div>
+                <div className="hn-orb">H</div>
+              </div>
+
+              <div className="hn-section-heading">
+                <h2>APERÇU DE L'ÉCOSYSTÈME</h2>
+                <span>DONNÉES DISPONIBLES</span>
+              </div>
+
+              <div className="hn-metrics">
+                <Metric icon="◎" label="UTILISATEURS" value={metric("users")} detail="Profils enregistrés" />
+                <Metric icon="◈" label="WALLETS" value={metric("wallets")} detail="Portefeuilles enregistrés" />
+                <Metric icon="✧" label="XP TRANSACTIONS" value={metric("xp")} detail="Historique des XP" />
+                <Metric icon="⬡" label="SECURITY ALERTS" value={metric("alerts")} detail="Alertes enregistrées" />
+                <Metric icon="◇" label="ANNONCEURS" value={metric("advertisers")} detail="Dossiers annonceurs" />
+                <Metric icon="▤" label="CAMPAGNES" value={metric("campaigns")} detail="Campagnes partenaires" />
+                <Metric icon="＄" label="PAIEMENTS" value={metric("payments")} detail="Dossiers de paiement" />
+              </div>
+
+              <div className="hn-section-heading">
+                <h2>MODULES DE L'ÉCOSYSTÈME</h2>
+                <span>ARCHITECTURE HYPERNOVA</span>
+              </div>
+
+              <div className="hn-modules">
+                {ECOSYSTEM.map(item => (
+                  <ModuleCard key={item.title} item={item} />
+                ))}
+              </div>
+            </>
+          )}
+
+          {active === "master" && (
+            <>
+              <div className="hn-section-heading">
+                <h2>MASTER CONTROL</h2>
+                <span>SUPERVISION GÉNÉRALE</span>
+              </div>
+
+              <div className="hn-metrics">
+                <Metric icon="◎" label="UTILISATEURS" value={metric("users")} detail="Profils enregistrés" />
+                <Metric icon="◈" label="WALLETS" value={metric("wallets")} detail="Portefeuilles" />
+                <Metric icon="✧" label="XP" value={metric("xp")} detail="Transactions XP" />
+                <Metric icon="◇" label="ANNONCEURS" value={metric("advertisers")} detail="Partenaires" />
+                <Metric icon="▤" label="CAMPAGNES" value={metric("campaigns")} detail="Campagnes" />
+                <Metric icon="＄" label="PAIEMENTS" value={metric("payments")} detail="Paiements" />
+              </div>
+
+              <div className="hn-info-panel">
+                <h3>GESTION DU SYSTÈME</h3>
+                <p>
+                  Cette interface présente les données disponibles.
+                  Les commandes sensibles, modifications de comptes
+                  et opérations financières nécessitent des contrôles
+                  serveur dédiés avant activation.
+                </p>
+              </div>
+            </>
+          )}
+
+          {active === "security" && (
+            <>
+            <div className="hn-section-heading">
+  <h2>HISTORIQUE DES ALERTES</h2>
+  <span>20 DERNIÈRES ALERTES</span>
+</div>
+
+<div className="hn-alert-list">
+  {securityAlerts.length === 0 ? (
+    <div className="hn-alert-empty">Aucune alerte enregistrée.</div>
+  ) : (
+    securityAlerts.map(alert => (
+      <div className="hn-alert-item" key={alert.id}>
+        <div className="hn-alert-title">
+          <strong>{alert.description || alert.alert_type || "Alerte sécurité"}</strong>
+          <span>{alert.severity || "low"}</span>
+        </div>
+        <p>Portefeuille : {alert.wallet_address || "—"}</p>
+        <p>Chain ID : {alert.chain_id ?? "—"}</p>
+        <small>
+          {alert.created_at
+            ? new Date(alert.created_at).toLocaleString("fr-FR")
+            : "Date inconnue"}
+        </small>
+      </div>
+    ))
+  )}
+</div>
+              <div className="hn-section-heading">
+                <h2>SECURITY CENTER</h2>
+                <span>SURVEILLANCE</span>
+              </div>
+
+              <div className="hn-metrics">
+                <Metric icon="⬡" label="ALERTES ENREGISTRÉES" value={metric("alerts")} detail="Table security_alerts" />
+                <Metric icon="◈" label="WALLETS ENREGISTRÉS" value={metric("wallets")} detail="Portefeuilles connus" />
+                <Metric icon="◎" label="UTILISATEURS" value={metric("users")} detail="Profils enregistrés" />
+              </div>
+
+              <div className="hn-info-panel">
+                <h3>HYPERNOVA AI / WALLET GUARDIAN</h3>
+                <p>
+                  Le module prévu surveillera les mouvements suspects,
+                  analysera les activités de trading et préparera des ordres
+                  qui ne seront soumis qu'après validation de l'utilisateur.
+                </p>
+                <p className="hn-muted">
+                  La surveillance automatique et l'analyse avancée
+                  restent à développer. Le compteur actuel ne distingue
+                  pas les alertes actives, résolues ou critiques.
+                </p>
+              </div>
+            </>
+          )}
+
+          {active === "partners" && (
+            <>
+              <div className="hn-section-heading">
+                <h2>PARTNERS & PAYMENTS</h2>
+                <span>GESTION DES PARTENAIRES</span>
+              </div>
+
+              <div className="hn-metrics">
+                <Metric icon="◇" label="ANNONCEURS" value={metric("advertisers")} detail="Dossiers annonceurs" />
+                <Metric icon="▤" label="CAMPAGNES" value={metric("campaigns")} detail="Campagnes enregistrées" />
+                <Metric icon="＄" label="PAIEMENTS" value={metric("payments")} detail="Dossiers de paiement" />
+              </div>
+
+              <div className="hn-partner-portal">
+                <AdminPortal />
+              </div>
+            </>
+          )}
+
+          <footer className="hn-footer">
+            HYPERNOVA CONTROL CENTER · ADMINISTRATOR ACCESS
+          </footer>
+        </section>
+      </div>
+    </main>
+  );
+}
+
+const css = `
+* {
+  box-sizing: border-box;
+}
+
+.hn-page {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 75% 5%, #103b5b55, transparent 40%), #030812;
+  color: #eaf5ff;
+  font-family: Arial, sans-serif;
+}
+
+.hn-topbar {
+  min-height: 82px;
+  padding: 16px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: linear-gradient(90deg, #071321, #0b1c30, #071321);
+  border-bottom: 1px solid #087da5;
+  box-shadow: 0 5px 25px #00bfff15;
+}
+
+.hn-logo {
+  color: #00d5ff;
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 5px;
+  text-shadow: 0 0 18px #00bfff77;
+}
+
+.hn-logo span { color: white; }
+
+.hn-top-subtitle {
+  color: #7799b7;
+  font-size: 9px;
+  letter-spacing: 3px;
+  margin-top: 6px;
+}
+
+.hn-admin-status {
+  color: #75e6b4;
+  font-size: 10px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #245b4c;
+  border-radius: 20px;
+  padding: 10px 15px;
+  background: #10271f;
+}
+
+.hn-live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #35e6a1;
+  box-shadow: 0 0 12px #35e6a1;
+}
+
+.hn-layout {
+  display: grid;
+  grid-template-columns: 255px minmax(0, 1fr);
+  min-height: calc(100vh - 82px);
+}
+
+.hn-sidebar {
+  padding: 25px 14px;
+  background: linear-gradient(180deg, #081625, #050d19);
+  border-right: 1px solid #17415d;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hn-sidebar-label {
+  color: #6386a5;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  padding: 10px;
+}
+
+.hn-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hn-nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  padding: 15px 11px;
+  border-radius: 10px;
+  border: 1px solid #142b40;
+  background: #0a1726;
+  color: #91a8c1;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.hn-nav-item:hover {
+  border-color: #087fa8;
+  background: #102b42;
+}
+
+.hn-nav-item.active {
+  color: white;
+  background: linear-gradient(100deg, #10486a, #10243b);
+  border-color: #00bce8;
+  box-shadow: 0 0 20px #00bfff22;
+}
+
+.hn-nav-icon {
+  color: #00d5ff;
+  font-size: 21px;
+  width: 27px;
+  text-align: center;
+}
+
+.hn-nav-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 9px;
+}
+
+.hn-nav-text small {
+  color: #7894af;
+  font-size: 9px;
+}
+
+.hn-nav-arrow {
+  margin-left: auto;
+  color: #00d5ff;
+  font-size: 23px;
+}
+
+.hn-sidebar-bottom {
+  margin-top: auto;
+  padding-top: 25px;
+  border-top: 1px solid #183149;
+}
+
+.hn-system-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8be4c0;
+  font-size: 9px;
+  padding: 10px;
+}
+
+.hn-last-update {
+  color: #71859e;
+  font-size: 10px;
+  line-height: 1.8;
+  padding: 10px;
+}
+
+.hn-content {
+  min-width: 0;
+  padding: 30px;
+  background-image:
+    linear-gradient(#16405a12 1px, transparent 1px),
+    linear-gradient(90deg, #16405a12 1px, transparent 1px);
+  background-size: 35px 35px;
+}
+
+.hn-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.hn-eyebrow {
+  color: #00d5ff;
+  font-size: 9px;
+  letter-spacing: 3px;
+  font-weight: 900;
+}
+
+.hn-heading h1 {
+  font-size: 26px;
+  margin: 10px 0;
+  letter-spacing: 2px;
+}
+
+.hn-heading p {
+  color: #8197b0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.hn-refresh {
+  color: #00d5ff;
+  background: linear-gradient(120deg, #10334c, #0b1c30);
+  border: 1px solid #087fa8;
+  border-radius: 8px;
+  padding: 12px 17px;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.hn-refresh:hover {
+  box-shadow: 0 0 18px #00bfff33;
+}
+
+.hn-refresh:disabled { opacity: 0.5; }
+
+.hn-hero {
+  position: relative;
+  min-height: 205px;
+  padding: 32px;
+  border-radius: 16px;
+  border: 1px solid #087da5;
+  background:
+    radial-gradient(circle at 85% 50%, #087ba455, transparent 35%),
+    linear-gradient(115deg, #102b48, #071526 75%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 35px #001c3344;
+}
+
+.hn-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hn-hero-eyebrow {
+  color: #00d5ff;
+  font-size: 10px;
+  letter-spacing: 4px;
+  font-weight: 900;
+}
+
+.hn-hero h2 {
+  font-size: 27px;
+  letter-spacing: 2px;
+  margin: 15px 0;
+  text-shadow: 0 0 20px #00bfff33;
+}
+
+.hn-hero p {
+  color: #a0b6ce;
+  font-size: 12px;
+  line-height: 1.8;
+  max-width: 450px;
+}
+
+.hn-orb {
+  width: 115px;
+  height: 115px;
+  flex: 0 0 115px;
+  border: 1px solid #00d5ff;
+  border-radius: 50%;
+  color: #00d5ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52px;
+  font-weight: 900;
+  box-shadow: 0 0 40px #00bfff55, inset 0 0 30px #00bfff33;
+  text-shadow: 0 0 20px #00d5ff;
+}
+
+.hn-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 30px 0 17px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #193750;
+}
+
+.hn-section-heading h2 {
+  color: #eaf5ff;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.hn-section-heading span {
+  color: #63819f;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.hn-metrics {
+  display: 
