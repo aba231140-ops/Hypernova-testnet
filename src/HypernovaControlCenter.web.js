@@ -348,7 +348,7 @@ setSecurityAlerts(alertsData || []);
   {filteredSecurityAlerts.length === 0 ? (
     <div className="hn-alert-empty">Aucune alerte enregistrée.</div>
   ) : (
-    securityAlerts.map(alert => (
+    filteredSecurityAlerts.map(alert => (
       <div className="hn-alert-item" key={alert.id}>
         <div className="hn-alert-title">
           <strong>{alert.description || alert.alert_type || "Alerte sécurité"}</strong>
