@@ -31,9 +31,9 @@ export default function useWalletGuardian({
     ) {
       event = "Changement de portefeuille détecté";
     } else if (
-      old.chainId &&
-      nextChainId &&
-      old.chainId !== nextChainId
+      old.chainId != null &&
+nextChainId != null &&
+Number(old.chainId) !== Number(nextChainId)
     ) {
       event = "Changement de réseau détecté";
     }
