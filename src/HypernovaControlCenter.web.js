@@ -324,6 +324,19 @@ setSecurityAlerts(alertsData || []);
   <h2>HISTORIQUE DES ALERTES</h2>
   <span>20 DERNIÈRES ALERTES</span>
 </div>
+            <div className="hn-metrics">
+  {["LOW", "MEDIUM", "HIGH", "CRITICAL"].map(level => (
+    <Metric
+      key={level}
+      icon="⬡"
+      label={level}
+      value={securityAlerts.filter(
+        alert => (alert.severity || "LOW").toUpperCase() === level
+      ).length}
+      detail="Alertes enregistrées"
+    />
+  ))}
+</div>
 
 <div className="hn-alert-list">
   {securityAlerts.length === 0 ? (
