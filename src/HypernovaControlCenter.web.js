@@ -343,6 +343,26 @@ setSecurityAlerts(alertsData || []);
     />
   ))}
 </div>
+                                                                    <div style={{
+  display: "flex",
+  flexWrap: "wrap",
+  gap: "8px",
+  margin: "18px 0"
+}}>
+  {["ALL", "LOW", "MEDIUM", "HIGH", "CRITICAL"].map(level => (
+    <button
+      key={level}
+      onClick={() => setSecurityFilter(level)}
+      className="hn-refresh"
+      style={{
+        borderColor: securityFilter === level ? "#00d5ff" : "#214663",
+        background: securityFilter === level ? "#10486a" : "#0b1c30"
+      }}
+    >
+      {level === "ALL" ? "TOUTES" : level}
+    </button>
+  ))}
+</div>
 
 <div className="hn-alert-list">
   {filteredSecurityAlerts.length === 0 ? (
