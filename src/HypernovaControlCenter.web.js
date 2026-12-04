@@ -404,10 +404,9 @@ setSecurityAlerts(alertsData || []);
                   qui ne seront soumis qu'après validation de l'utilisateur.
                 </p>
                 <p className="hn-muted">
-                  La surveillance automatique et l'analyse avancée
-                  restent à développer. Le compteur actuel ne distingue
-                  pas les alertes actives, résolues ou critiques.
-                </p>
+  Les compteurs distinguent les niveaux de gravité.
+  Le suivi des alertes actives et résolues reste à développer.
+</p>
               </div>
             </>
           )}
