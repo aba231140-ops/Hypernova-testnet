@@ -113,6 +113,9 @@ setSecurityAlerts(alertsData || []);
 
       const nextCounts = {};
       const nextErrors = [];
+      if (alertsError) {
+  nextErrors.push("Alertes sécurité : " + alertsError.message);
+      }
 
       results.forEach(item => {
         nextCounts[item.key] = item.value;
