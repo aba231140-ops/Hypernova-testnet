@@ -320,6 +320,32 @@ setSecurityAlerts(alertsData || []);
 
           {active === "security" && (
             <>
+            <div className="hn-section-heading">
+  <h2>HISTORIQUE DES ALERTES</h2>
+  <span>20 DERNIÈRES ALERTES</span>
+</div>
+
+<div className="hn-alert-list">
+  {securityAlerts.length === 0 ? (
+    <div className="hn-alert-empty">Aucune alerte enregistrée.</div>
+  ) : (
+    securityAlerts.map(alert => (
+      <div className="hn-alert-item" key={alert.id}>
+        <div className="hn-alert-title">
+          <strong>{alert.description || alert.alert_type || "Alerte sécurité"}</strong>
+          <span>{alert.severity || "low"}</span>
+        </div>
+        <p>Portefeuille : {alert.wallet_address || "—"}</p>
+        <p>Chain ID : {alert.chain_id ?? "—"}</p>
+        <small>
+          {alert.created_at
+            ? new Date(alert.created_at).toLocaleString("fr-FR")
+            : "Date inconnue"}
+        </small>
+      </div>
+    ))
+  )}
+</div>
               <div className="hn-section-heading">
                 <h2>SECURITY CENTER</h2>
                 <span>SURVEILLANCE</span>
