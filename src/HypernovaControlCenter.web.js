@@ -140,6 +140,11 @@ setSecurityAlerts(alertsData || []);
   }, [loadControlCenter]);
 
   const metric = key => counts[key] ?? "—";
+  const filteredSecurityAlerts = securityFilter === "ALL"
+  ? securityAlerts
+  : securityAlerts.filter(
+      alert => (alert.severity || "LOW").toUpperCase() === securityFilter
+    );
   const activeModule = MODULES.find(item => item.id === active);
 
   if (checking) {
