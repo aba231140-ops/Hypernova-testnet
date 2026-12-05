@@ -705,9 +705,18 @@ async function loadXP() {
 </Text>
 
 {walletGuardian.events.map(event => (
-  <Text key={event.id} style={s.warning}>
-    ⚠ {event.message} — {event.date}
-  </Text>
+  <View key={event.id}>
+    <Text style={s.warning}>
+      ⚠ {event.message} — {event.date}
+    </Text>
+
+    {event.status === "RESOLVED" && (
+      <Text style={s.success}>
+        ✓ ALERTE RÉSOLUE
+        {event.resolvedDate ? " — " + event.resolvedDate : ""}
+      </Text>
+    )}
+  </View>
 ))}
 
                   {action(
