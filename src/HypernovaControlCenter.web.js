@@ -460,6 +460,39 @@ const activeModule = MODULES.find(item => item.id === active);
     </button>
   ))}
 </div>
+  <div style={{
+  margin: "18px 0",
+  padding: "14px",
+  border: "1px solid #234b68",
+  borderRadius: "10px",
+  background: "#0b1c30"
+}}>
+  <label style={{
+    display: "block",
+    color: "#00d5ff",
+    fontSize: "10px",
+    fontWeight: "900",
+    marginBottom: "9px"
+  }}>
+    RECHERCHER PAR ADRESSE DE PORTEFEUILLE
+  </label>
+
+  <input
+    type="text"
+    value={walletSearch}
+    onChange={event => setWalletSearch(event.target.value)}
+    placeholder="Saisir une adresse ou une partie de l'adresse..."
+    style={{
+      width: "100%",
+      padding: "12px",
+      borderRadius: "7px",
+      border: "1px solid #087fa8",
+      background: "#071321",
+      color: "#eaf5ff",
+      outline: "none"
+    }}
+  />
+</div>
 
 <div className="hn-alert-list">
   {filteredSecurityAlerts.length === 0 ? (
