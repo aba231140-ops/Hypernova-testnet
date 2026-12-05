@@ -144,6 +144,21 @@ setSecurityAlerts(alertsData || []);
 
   const metric = key => counts[key] ?? "—";
   const filteredSecurityAlerts = securityAlerts.filter(alert => {
+  const isResolved =
+    (alert.status || "ACTIVE").toUpperCase() === "RESOLVED";
+
+  if (isResolved && alert.resolved_at) {
+    const resolvedAt = new Date(alert.resolved_at).getTime();
+    const sevenDays = 7 * 24 * 60 * 60 * 1000;
+
+    if (
+      Number.isFinite(resolvedAt) &&
+      Date.now() - resolvedAt >= sevenDays
+    ) {
+      return false;
+    }
+  }
+
   const severityMatches =
     securityFilter === "ALL" ||
     (alert.severity || "LOW").toUpperCase() === securityFilter;
