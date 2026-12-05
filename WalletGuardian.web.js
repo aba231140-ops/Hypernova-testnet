@@ -40,13 +40,33 @@ export default function useWalletGuardian({
         return;
       }
 
-      if (active && data) {
-        setEvents(data.map(item => ({
-          id: item.id,
-          message: item.description || item.alert_type,
-          date: new Date(item.created_at).toLocaleString()
-        })));
-      }
+      const now = Date.now();
+const sevenDays = 7 * 24 * 60 * 60 * 1000;
+
+const visibleAlerts = data.filter(item => {
+  if ((item.status || "ACTIVE").toUpperCase() !== "RESOLVED") {
+    return true;
+  }
+
+  if (!item.resolved_at) return true;
+
+  const resolvedAt = new Date(item.resolved_at).getTime();
+
+  return Number.isFinite(resolvedAt) &&
+    now - resolvedAt < sevenDays;
+});
+
+if (active && visibleAlerts) {
+  setEvents(visibleAlerts.map(item => ({
+    id: item.id,
+    message: item.description || item.alert_type,
+    date: new Date(item.created_at).toLocaleString("fr-FR"),
+    status: (item.status || "ACTIVE").toUpperCase(),
+    resolvedDate: item.resolved_at
+      ? new Date(item.resolved_at).toLocaleString("fr-FR")
+      : null
+  })));
+}
     }
 
     loadAlerts();
