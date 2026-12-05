@@ -29,11 +29,11 @@ export default function useWalletGuardian({
       if (!userId || !active) return;
 
       const { data, error } = await supabase
-        .from("security_alerts")
-        .select("id, description, alert_type, created_at")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false })
-        .limit(20);
+  .from("security_alerts")
+  .select("id, description, alert_type, created_at, status, resolved_at")
+  .eq("user_id", userId)
+  .order("created_at", { ascending: false })
+  .limit(50);
 
       if (error) {
         console.error("Chargement des alertes impossible :", error);
