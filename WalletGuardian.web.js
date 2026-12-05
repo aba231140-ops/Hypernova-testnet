@@ -90,10 +90,13 @@ walletAddress: item.wallet_address
 
   async function recordAlert(event, alertType, severity, walletAddress, eventChainId) {
     const alert = {
-      id: Date.now(),
-      message: event,
-      date: new Date().toLocaleString()
-    };
+  id: Date.now(),
+  message: event,
+  date: new Date().toLocaleString(),
+  status: "ACTIVE",
+  alertType,
+  walletAddress
+};
 
     setEvents(current => [alert, ...current].slice(0, 20));
 
