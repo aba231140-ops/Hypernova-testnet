@@ -224,13 +224,17 @@ walletAddress: item.wallet_address
     };
 
     if (event) {
-      recordAlert(
-        event,
-        alertType,
-        severity,
-        old.address || nextAddress,
-        nextChainId || old.chainId
-      );
+  const recordPromise = recordAlert(
+    event,
+    alertType,
+    severity,
+    old.address || nextAddress,
+    nextChainId || old.chainId
+  );
+
+  if (alertType === "wallet_disconnected") {
+    pendingDisconnectInsert.current = recordPromise;
+  }
     }
   }, [address, chainId]);
 
