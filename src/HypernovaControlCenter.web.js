@@ -495,6 +495,29 @@ const activeModule = MODULES.find(item => item.id === active);
 ))
   )}
 </div>
+  {selectedAlert && (
+  <div className="hn-alert-item" style={{ marginTop: "16px" }}>
+    <div className="hn-alert-title">
+      <strong>◈ DÉTAILS DE L’ALERTE</strong>
+    </div>
+
+    <p>Portefeuille : {selectedAlert.wallet_address || "—"}</p>
+    <p>Type : {selectedAlert.alert_type || "—"}</p>
+    <p>Description : {selectedAlert.description || "—"}</p>
+    <p>Gravité : {selectedAlert.severity || "—"}</p>
+    <p>Chain ID : {selectedAlert.chain_id ?? "—"}</p>
+    <p>Statut : {selectedAlert.status || "—"}</p>
+    <p>Créée le : {selectedAlert.created_at ? new Date(selectedAlert.created_at).toLocaleString("fr-FR") : "—"}</p>
+    <p>Résolue le : {selectedAlert.resolved_at ? new Date(selectedAlert.resolved_at).toLocaleString("fr-FR") : "Non résolue"}</p>
+
+    <button
+      className="hn-refresh"
+      onClick={() => setSelectedAlert(null)}
+    >
+      FERMER LES DÉTAILS
+    </button>
+  </div>
+)}
               <div className="hn-section-heading">
                 <h2>SECURITY CENTER</h2>
                 <span>SURVEILLANCE</span>
