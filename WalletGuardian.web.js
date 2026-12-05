@@ -13,6 +13,8 @@ export default function useWalletGuardian({
   });
 
   const [events, setEvents] = useState([]);
+  const pendingDisconnectInsert = useRef(Promise.resolve());
+const previousConnection = useRef(Boolean(isConnected));
     useEffect(() => {
     let active = true;
 
