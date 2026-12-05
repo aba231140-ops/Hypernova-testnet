@@ -165,11 +165,16 @@ setSecurityAlerts(alertsData || []);
     (alert.severity || "LOW").toUpperCase() === securityFilter;
 
   const statusMatches =
-    statusFilter === "ALL" ||
-    (alert.status || "ACTIVE").toUpperCase() === statusFilter;
+  statusFilter === "ALL" ||
+  (alert.status || "ACTIVE").toUpperCase() === statusFilter;
 
-  return severityMatches && statusMatches;
-});
+const search = walletSearch.trim().toLowerCase();
+
+const walletMatches =
+  !search ||
+  (alert.wallet_address || "").toLowerCase().includes(search);
+
+return severityMatches && statusMatches && walletMatches;
 
 const resolveSecurityAlert = async (alertId) => {
   setResolvingId(alertId);
