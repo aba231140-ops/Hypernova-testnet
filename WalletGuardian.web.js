@@ -66,7 +66,9 @@ if (active && visibleAlerts) {
     status: (item.status || "ACTIVE").toUpperCase(),
     resolvedDate: item.resolved_at
       ? new Date(item.resolved_at).toLocaleString("fr-FR")
-      : null
+      : null,
+    alertType: item.alert_type,
+walletAddress: item.wallet_address
   })));
 }
     }
