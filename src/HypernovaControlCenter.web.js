@@ -87,7 +87,7 @@ const [errors, setErrors] = useState([]);
       setAuthorized(true);
       const { data: alertsData, error: alertsError } = await supabase
   .from("security_alerts")
-  .select("id, wallet_address, chain_id, alert_type, description, severity, status, created_at")
+  .select("id, wallet_address, chain_id, alert_type, description, severity, status, created_at, resolved_at")
   .order("created_at", { ascending: false })
   .limit(20);
 
