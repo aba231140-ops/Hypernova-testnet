@@ -446,9 +446,13 @@ const activeModule = MODULES.find(item => item.id === active);
     filteredSecurityAlerts.map(alert => (
       <div className="hn-alert-item" key={alert.id}>
         <div className="hn-alert-title">
-          <strong>{alert.description || alert.alert_type || "Alerte sécurité"}</strong>
-          <span>{alert.severity || "low"}</span>
-        </div>
+  <strong>
+    {alert.description || alert.alert_type || "Alerte sécurité"}
+  </strong>
+  <span>
+    {alert.severity || "low"} · {(alert.status || "ACTIVE").toUpperCase()}
+  </span>
+</div>
         <p>Portefeuille : {alert.wallet_address || "—"}</p>
         <p>Chain ID : {alert.chain_id ?? "—"}</p>
         <small>
