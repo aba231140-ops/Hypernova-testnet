@@ -995,6 +995,13 @@ if (tab === "Administration") {
     syncingProfile
   )
 ) : null}
+{isConnected
+  ? action(
+      "GÉRER LA SAUVEGARDE DU PORTEFEUILLE",
+      () => open({ view: "Account" }),
+      true
+    )
+  : null}
 
         {isConnected
           ? action("DÉCONNECTER", disconnectWallet, true)
