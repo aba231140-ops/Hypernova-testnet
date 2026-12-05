@@ -414,6 +414,30 @@ const activeModule = MODULES.find(item => item.id === active);
     </button>
   ))}
 </div>
+  <div style={{
+  display: "flex",
+  flexWrap: "wrap",
+  gap: "8px",
+  margin: "10px 0 18px"
+}}>
+  {["ALL", "ACTIVE", "RESOLVED"].map(status => (
+    <button
+      key={status}
+      onClick={() => setStatusFilter(status)}
+      className="hn-refresh"
+      style={{
+        borderColor: statusFilter === status ? "#00d5ff" : "#214663",
+        background: statusFilter === status ? "#10486a" : "#0b1c30"
+      }}
+    >
+      {status === "ALL"
+        ? "TOUS LES STATUTS"
+        : status === "ACTIVE"
+        ? "ACTIVES"
+        : "RÉSOLUES"}
+    </button>
+  ))}
+</div>
 
 <div className="hn-alert-list">
   {filteredSecurityAlerts.length === 0 ? (
