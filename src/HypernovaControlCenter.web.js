@@ -457,11 +457,19 @@ const activeModule = MODULES.find(item => item.id === active);
     <p>Portefeuille : {alert.wallet_address || "—"}</p>
     <p>Chain ID : {alert.chain_id ?? "—"}</p>
 
-    <small>
-      {alert.created_at
+        <small>
+      Créée le : {alert.created_at
         ? new Date(alert.created_at).toLocaleString("fr-FR")
         : "Date inconnue"}
     </small>
+
+    {(alert.status || "ACTIVE").toUpperCase() === "RESOLVED" && (
+      <small style={{ display: "block", marginTop: "6px" }}>
+        Résolue le : {alert.resolved_at
+          ? new Date(alert.resolved_at).toLocaleString("fr-FR")
+          : "Date non disponible"}
+      </small>
+    )}
 
     {(alert.status || "ACTIVE").toUpperCase() === "ACTIVE" && (
       <button
