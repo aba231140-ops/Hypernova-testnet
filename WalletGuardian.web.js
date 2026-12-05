@@ -32,7 +32,7 @@ const previousConnection = useRef(Boolean(isConnected));
 
       const { data, error } = await supabase
   .from("security_alerts")
-  .select("id, description, alert_type, created_at, status, resolved_at")
+  .select("id, wallet_address, description, alert_type, created_at, status, resolved_at")
   .eq("user_id", userId)
   .order("created_at", { ascending: false })
   .limit(50);
