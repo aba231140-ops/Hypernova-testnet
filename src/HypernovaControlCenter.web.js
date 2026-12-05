@@ -174,7 +174,7 @@ const walletMatches =
   !search ||
   (alert.wallet_address || "").toLowerCase().includes(search);
 
-return severityMatches && statusMatches && walletMatches;
+return severityMatches && statusMatches && walletMatches;});
 
 const resolveSecurityAlert = async (alertId) => {
   setResolvingId(alertId);
