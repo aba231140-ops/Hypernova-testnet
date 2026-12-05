@@ -142,12 +142,43 @@ setSecurityAlerts(alertsData || []);
   }, [loadControlCenter]);
 
   const metric = key => counts[key] ?? "—";
-  const filteredSecurityAlerts = securityFilter === "ALL"
-  ? securityAlerts
-  : securityAlerts.filter(
-      alert => (alert.severity || "LOW").toUpperCase() === securityFilter
+  const filteredSecurityAlerts = securityAlerts.filter(alert => {
+  const severityMatches =
+    securityFilter === "ALL" ||
+    (alert.severity || "LOW").toUpperCase() === securityFilter;
+
+  const statusMatches =
+    statusFilter === "ALL" ||
+    (alert.status || "ACTIVE").toUpperCase() === statusFilter;
+
+  return severityMatches && statusMatches;
+});
+
+const resolveSecurityAlert = async (alertId) => {
+  setResolvingId(alertId);
+  setErrors([]);
+
+  const { error } = await supabase
+    .from("security_alerts")
+    .update({ status: "RESOLVED" })
+    .eq("id", alertId);
+
+  if (error) {
+    setErrors(["Impossible de résoudre cette alerte : " + error.message]);
+  } else {
+    setSecurityAlerts(current =>
+      current.map(alert =>
+        alert.id === alertId
+          ? { ...alert, status: "RESOLVED" }
+          : alert
+      )
     );
-  const activeModule = MODULES.find(item => item.id === active);
+  }
+
+  setResolvingId(null);
+};
+
+const activeModule = MODULES.find(item => item.id === active);
 
   if (checking) {
     return (
