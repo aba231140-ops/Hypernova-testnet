@@ -446,6 +446,13 @@ const activeModule = MODULES.find(item => item.id === active);
   ) : (
     filteredSecurityAlerts.map(alert => (
   <div className="hn-alert-item" key={alert.id}>
+    <button
+  className="hn-refresh"
+  style={{ marginBottom: "12px" }}
+  onClick={() => setSelectedAlert(alert)}
+>
+  ◈ VOIR DÉTAILS
+</button>
     <div className="hn-alert-title">
       <strong>
         {alert.description || alert.alert_type || "Alerte sécurité"}
