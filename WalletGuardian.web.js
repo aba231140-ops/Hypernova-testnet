@@ -189,6 +189,9 @@ walletAddress: item.wallet_address
     const old = previous.current;
     const nextAddress = address || null;
     const nextChainId = chainId || null;
+    if (!old.address && nextAddress) {
+  resolveWalletDisconnect(nextAddress);
+    }
 
     let event = null;
     let alertType = null;
