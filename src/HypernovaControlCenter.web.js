@@ -360,10 +360,28 @@ const activeModule = MODULES.find(item => item.id === active);
           {active === "security" && (
             <>
             <div className="hn-section-heading">
-  <h2>HISTORIQUE DES ALERTES</h2>
+  <h2>GESTION DES ALERTES</h2>
   <span>20 DERNIÈRES ALERTES</span>
 </div>
-            <div className="hn-metrics">
+
+<div className="hn-metrics">
+  <Metric
+    icon="●"
+    label="ACTIVES"
+    value={securityAlerts.filter(
+      alert => (alert.status || "ACTIVE").toUpperCase() === "ACTIVE"
+    ).length}
+    detail="Alertes à traiter"
+  />
+
+  <Metric
+    icon="✓"
+    label="RÉSOLUES"
+    value={securityAlerts.filter(
+      alert => (alert.status || "ACTIVE").toUpperCase() === "RESOLVED"
+    ).length}
+    detail="Historique conservé"
+  />
   {["LOW", "MEDIUM", "HIGH", "CRITICAL"].map(level => (
     <Metric
       key={level}
