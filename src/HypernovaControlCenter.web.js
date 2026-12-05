@@ -444,36 +444,39 @@ const activeModule = MODULES.find(item => item.id === active);
     <div className="hn-alert-empty">Aucune alerte enregistrée.</div>
   ) : (
     filteredSecurityAlerts.map(alert => (
-      <div className="hn-alert-item" key={alert.id}>
-        <div className="hn-alert-title">
-  <strong>
-    {alert.description || alert.alert_type || "Alerte sécurité"}
-  </strong>
-  <span>
-    {alert.severity || "low"} · {(alert.status || "ACTIVE").toUpperCase()}
-  </span>
-</div>
-        <p>Portefeuille : {alert.wallet_address || "—"}</p>
-        <p>Chain ID : {alert.chain_id ?? "—"}</p>
-        <small>
-          {alert.created_at
-            ? new Date(alert.created_at).toLocaleString("fr-FR")
-            : "Date inconnue"}
-        </small>
-      </div>
-{(alert.status || "ACTIVE").toUpperCase() === "ACTIVE" && (
-  <button
-    className="hn-refresh"
-    style={{ marginTop: "12px" }}
-    onClick={() => resolveSecurityAlert(alert.id)}
-    disabled={resolvingId === alert.id}
-  >
-    {resolvingId === alert.id
-      ? "ENREGISTREMENT..."
-      : "✓ MARQUER COMME RÉSOLUE"}
-  </button>
-)}
-    ))
+  <div className="hn-alert-item" key={alert.id}>
+    <div className="hn-alert-title">
+      <strong>
+        {alert.description || alert.alert_type || "Alerte sécurité"}
+      </strong>
+      <span>
+        {alert.severity || "low"} · {(alert.status || "ACTIVE").toUpperCase()}
+      </span>
+    </div>
+
+    <p>Portefeuille : {alert.wallet_address || "—"}</p>
+    <p>Chain ID : {alert.chain_id ?? "—"}</p>
+
+    <small>
+      {alert.created_at
+        ? new Date(alert.created_at).toLocaleString("fr-FR")
+        : "Date inconnue"}
+    </small>
+
+    {(alert.status || "ACTIVE").toUpperCase() === "ACTIVE" && (
+      <button
+        className="hn-refresh"
+        style={{ marginTop: "12px" }}
+        onClick={() => resolveSecurityAlert(alert.id)}
+        disabled={resolvingId === alert.id}
+      >
+        {resolvingId === alert.id
+          ? "ENREGISTREMENT..."
+          : "✓ MARQUER COMME RÉSOLUE"}
+      </button>
+    )}
+  </div>
+))
   )}
 </div>
               <div className="hn-section-heading">
