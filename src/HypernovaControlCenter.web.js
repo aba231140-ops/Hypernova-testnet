@@ -496,7 +496,9 @@ const activeModule = MODULES.find(item => item.id === active);
                 </p>
                 <p className="hn-muted">
   Les compteurs distinguent les niveaux de gravité.
-  Le suivi des alertes actives et résolues reste à développer.
+  Les alertes sont classées par gravité et par statut.
+L'administrateur peut marquer une alerte comme résolue.
+L'historique des alertes est conservé.
 </p>
               </div>
             </>
