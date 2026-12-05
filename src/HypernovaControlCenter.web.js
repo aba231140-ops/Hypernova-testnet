@@ -461,6 +461,18 @@ const activeModule = MODULES.find(item => item.id === active);
             : "Date inconnue"}
         </small>
       </div>
+{(alert.status || "ACTIVE").toUpperCase() === "ACTIVE" && (
+  <button
+    className="hn-refresh"
+    style={{ marginTop: "12px" }}
+    onClick={() => resolveSecurityAlert(alert.id)}
+    disabled={resolvingId === alert.id}
+  >
+    {resolvingId === alert.id
+      ? "ENREGISTREMENT..."
+      : "✓ MARQUER COMME RÉSOLUE"}
+  </button>
+)}
     ))
   )}
 </div>
