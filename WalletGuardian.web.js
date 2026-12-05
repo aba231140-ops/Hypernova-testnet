@@ -122,6 +122,65 @@ walletAddress: item.wallet_address
       console.error("Erreur Wallet Guardian :", error);
     }
   }
+  async function resolveWalletDisconnect(walletAddress) {
+  await pendingDisconnectInsert.current;
+
+  const { data: resolvedCount, error } = await supabase.rpc(
+    "resolve_my_wallet_disconnect",
+    { p_wallet_address: walletAddress }
+  );
+
+  if (error) {
+    console.error("Résolution automatique impossible :", error);
+    return;
+  }
+
+  if (!resolvedCount) return;
+
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
+
+  const userId = userData?.user?.id;
+
+  if (userError || !userId) return;
+
+  const { data, error: alertsError } = await supabase
+    .from("security_alerts")
+    .select("id, wallet_address, description, alert_type, created_at, status, resolved_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (alertsError || !data) return;
+
+  const now = Date.now();
+  const sevenDays = 7 * 24 * 60 * 60 * 1000;
+
+  const visibleAlerts = data.filter(item => {
+    if ((item.status || "ACTIVE").toUpperCase() !== "RESOLVED") {
+      return true;
+    }
+
+    if (!item.resolved_at) return true;
+
+    const resolvedAt = new Date(item.resolved_at).getTime();
+
+    return Number.isFinite(resolvedAt) &&
+      now - resolvedAt < sevenDays;
+  });
+
+  setEvents(visibleAlerts.map(item => ({
+    id: item.id,
+    message: item.description || item.alert_type,
+    date: new Date(item.created_at).toLocaleString("fr-FR"),
+    status: (item.status || "ACTIVE").toUpperCase(),
+    resolvedDate: item.resolved_at
+      ? new Date(item.resolved_at).toLocaleString("fr-FR")
+      : null,
+    alertType: item.alert_type,
+    walletAddress: item.wallet_address
+  })));
+  }
 
   useEffect(() => {
     const old = previous.current;
