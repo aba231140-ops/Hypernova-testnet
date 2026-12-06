@@ -752,6 +752,11 @@ async function loadXP() {
     setXpLoading(false);
   }
   }
+  useEffect(() => {
+  if (profileData) {
+    setDisplayNameInput(profileData.display_name || "");
+  }
+}, [profileData]);
   
     useEffect(() => {
   if (isConnected && address) {
