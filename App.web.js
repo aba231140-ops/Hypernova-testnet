@@ -202,6 +202,8 @@ function AppContent() {
   const [supabaseStatus, setSupabaseStatus] = useState("Test non effectué");
 const [testingSupabase, setTestingSupabase] = useState(false);
   const [profileData, setProfileData] = useState(null);
+  const [displayNameInput, setDisplayNameInput] = useState("");
+const [savingProfile, setSavingProfile] = useState(false);
 const [profileStatus, setProfileStatus] = useState(
   "Connecte ton wallet pour créer ton profil."
 );
