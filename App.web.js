@@ -1079,7 +1079,13 @@ if (tab === "Administration") {
       () => open({ view: "Account" }),
       true
     )
-  : null}
+  : null)
+ {action(
+  recoveringWallet ? "VÉRIFICATION EN COURS..." : "RÉCUPÉRER MON PORTEFEUILLE",
+  verifyRecoveredWallet,
+  true,
+  recoveringWallet
+)}
 
         {isConnected
           ? action("DÉCONNECTER", disconnectWallet, true)
