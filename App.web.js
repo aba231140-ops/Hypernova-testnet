@@ -633,6 +633,18 @@ const signature = await walletProvider.request({
       );
       return;
     }
+    const { data: recoveredProfile, error: profileError } =
+  await supabase
+    .from("profiles")
+    .select("id, username, display_name")
+    .eq("id", userId)
+    .maybeSingle();
+
+if (profileError) throw profileError;
+
+if (recoveredProfile) {
+  setProfileData(recoveredProfile);
+}
 
     setRecoveryStatus(
       "Portefeuille retrouvé : " +
