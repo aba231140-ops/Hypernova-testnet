@@ -1213,6 +1213,69 @@ if (tab === "Administration") {
   () => selectRecoveryMethod("choose"),
   true
 )}
+{recoveryMethod === "choose" ? (
+  <View style={{
+    backgroundColor: "#182333",
+    padding: 15,
+    borderRadius: 12,
+    marginVertical: 12
+  }}>
+    <Text style={s.subtitle}>
+      CHOISIR LA MÉTHODE DE RÉCUPÉRATION
+    </Text>
+
+    {action(
+      "RÉCUPÉRATION METAMASK",
+      () => selectRecoveryMethod("metamask"),
+      true
+    )}
+
+    {action(
+      "RÉCUPÉRATION REOWN E-MAIL",
+      () => selectRecoveryMethod("reown"),
+      true
+    )}
+  </View>
+) : null}
+
+{recoveryMethod === "metamask" ? (
+  <View>
+    <Text style={s.muted}>
+      Ouvre l'application officielle MetaMask sur ton appareil.
+      Choisis Importer un portefeuille et restaure-le avec ta
+      phrase de récupération directement dans MetaMask.
+      Ne saisis jamais cette phrase dans HYPERNOVA.
+    </Text>
+
+    {action(
+      "RETOUR",
+      () => selectRecoveryMethod("choose"),
+      true
+    )}
+  </View>
+) : null}
+
+{recoveryMethod === "reown" ? (
+  <View>
+    <Text style={s.muted}>
+      Ouvre Reown et utilise le même compte e-mail que celui
+      associé à ton portefeuille. La récupération dépend du
+      mécanisme de sauvegarde disponible pour ce portefeuille.
+    </Text>
+
+    {action(
+      "OUVRIR REOWN",
+      () => open(),
+      true
+    )}
+
+    {action(
+      "RETOUR",
+      () => selectRecoveryMethod("choose"),
+      true
+    )}
+  </View>
+) : null}
 
         {isConnected
           ? action("DÉCONNECTER", disconnectWallet, true)
