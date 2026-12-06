@@ -664,6 +664,44 @@ if (recoveredProfile) {
     setRecoveringWallet(false);
   }
   }
+  async function saveProfileName() {
+  const name = displayNameInput.trim();
+
+  if (!name) {
+    setProfileStatus("Entre un nom d'utilisateur.");
+    return;
+  }
+
+  if (!profileData?.id) {
+    setProfileStatus("Synchronise d'abord ton profil.");
+    return;
+  }
+
+  setSavingProfile(true);
+
+  try {
+    const { data, error } = await supabase
+      .from("profiles")
+      .update({ display_name: name })
+      .eq("id", profileData.id)
+      .select("id, username, display_name")
+      .single();
+
+    if (error) throw error;
+
+    setProfileData(data);
+    setDisplayNameInput(data.display_name || "");
+
+    setProfileStatus("Nom d'utilisateur enregistré.");
+
+  } catch (error) {
+    setProfileStatus(
+      error.message || "Impossible d'enregistrer le nom."
+    );
+  } finally {
+    setSavingProfile(false);
+  }
+  }
 
 async function loadXP() {
   
