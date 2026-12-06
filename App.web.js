@@ -1209,10 +1209,9 @@ if (tab === "Administration") {
     )
   : null}
  {action(
-  recoveringWallet ? "VÉRIFICATION EN COURS..." : "RÉCUPÉRER MON PORTEFEUILLE",
-  verifyRecoveredWallet,
-  true,
-  recoveringWallet
+  "RÉCUPÉRER MON PORTEFEUILLE",
+  () => selectRecoveryMethod("choose"),
+  true
 )}
 
         {isConnected
