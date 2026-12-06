@@ -1273,10 +1273,10 @@ if (tab === "Administration") {
     </Text>
 
     {action(
-      "OUVRIR REOWN",
-      () => open(),
-      true
-    )}
+  "OUVRIR REOWN",
+  () => Linking.openURL("https://secure.reown.com/dashboard"),
+  true
+)}
 
     {action(
       "RETOUR",
