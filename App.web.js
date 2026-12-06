@@ -1246,6 +1246,14 @@ if (tab === "Administration") {
       phrase de récupération directement dans MetaMask.
       Ne saisis jamais cette phrase dans HYPERNOVA.
     </Text>
+ {action(
+  recoveringWallet
+    ? "VÉRIFICATION EN COURS..."
+    : "VÉRIFIER ET SYNCHRONISER MON PORTEFEUILLE",
+  verifyRecoveredWallet,
+  true,
+  recoveringWallet
+)}
 
     {action(
       "RETOUR",
