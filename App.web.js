@@ -869,6 +869,17 @@ async function loadXP() {
   }
 
   function renderContent() {
+        if (tab === "Dépôt") {
+      return (
+        <DepositPortal
+          address={address}
+          isConnected={isConnected}
+          activeNetwork={activeNetwork}
+          networks={networks}
+          onSelectNetwork={changeNetwork}
+        />
+      );
+        }
     if (tab === "Accueil") {
       return (
         <>
