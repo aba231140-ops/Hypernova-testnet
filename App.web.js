@@ -19,7 +19,8 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator
+  ActivityIndicator,
+  Linking
 } from "react-native";
 import { supabase } from "./src/supabase";
 import AdvertiserPortal from "./src/AdvertiserPortal.web";
