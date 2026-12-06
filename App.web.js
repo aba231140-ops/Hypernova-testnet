@@ -534,6 +534,10 @@ const signature = await walletProvider.request({
     setSyncingProfile(false);
   }
 }
+  function selectRecoveryMethod(method) {
+  setRecoveryMethod(method);
+  setRecoveryStatus("");
+  }
   async function verifyRecoveredWallet() {
   if (recoveringWallet) return;
 
