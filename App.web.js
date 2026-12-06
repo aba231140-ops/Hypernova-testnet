@@ -210,6 +210,7 @@ const [profileStatus, setProfileStatus] = useState(
 );
 const [syncingProfile, setSyncingProfile] = useState(false);
   const [recoveringWallet, setRecoveringWallet] = useState(false);
+  const [recoveryMethod, setRecoveryMethod] = useState("");
 const [recoveryStatus, setRecoveryStatus] = useState("");
   const [xpTotal, setXpTotal] = useState(0);
 const [xpHistory, setXpHistory] = useState([]);
