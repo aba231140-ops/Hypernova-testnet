@@ -531,45 +531,82 @@ const signature = await walletProvider.request({
   }
 }
   async function verifyRecoveredWallet() {
+  if (recoveringWallet) return;
+
   setRecoveringWallet(true);
   setRecoveryStatus("");
 
   try {
     if (!isConnected || !address) {
       setRecoveryStatus(
-        "Connectez-vous avec le même compte Reown pour vérifier votre portefeuille."
+        "Connectez votre portefeuille Reown pour continuer."
       );
       await open();
       return;
     }
 
     if (!walletProvider) {
-      setRecoveryStatus("Portefeuille non disponible.");
-      return;
+      throw new Error("Fournisseur Reown indisponible.");
     }
 
     const provider = new BrowserProvider(walletProvider);
     const signer = await provider.getSigner();
+
     const signerAddress = getAddress(await signer.getAddress());
     const normalizedAddress = getAddress(address);
 
-    if (signerAddress !== normalizedAddress) {
-      setRecoveryStatus("L'adresse du portefeuille ne correspond pas.");
-      return;
+    if (signerAddress.toLowerCase() !== normalizedAddress.toLowerCase()) {
+      throw new Error("L'adresse du portefeuille ne correspond pas.");
     }
 
-    const message =
-      `HYPERNOVA - Vérification de récupération\n` +
-      `Adresse : ${normalizedAddress}\n` +
-      `Date : ${new Date().toISOString()}`;
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
 
-    const signature = await signer.signMessage(message);
+    const nonce = Array.from(
+      bytes,
+      b => b.toString(16).padStart(2, "0")
+    ).join("");
+
+    const domain = "hypernova-testnet.vercel.app";
+    const uri = "https://hypernova-testnet.vercel.app/";
+    const issuedAt = new Date().toISOString();
+
+    const message =
+      domain +
+      " wants you to sign in with your Ethereum account:\n" +
+      signerAddress +
+      "\n\n" +
+      "Vérification de récupération HYPERNOVA. Cette signature ne déclenche aucune transaction.\n\n" +
+      "URI: " + uri + "\n" +
+      "Version: 1\n" +
+      "Chain ID: " + chainId + "\n" +
+      "Nonce: " + nonce + "\n" +
+      "Issued At: " + issuedAt;
+
+    setRecoveryStatus(
+      "Confirme le message dans ton wallet. Aucune transaction ne sera envoyée."
+    );
+
+    const messageHex =
+      "0x" +
+      Array.from(new TextEncoder().encode(message))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+
+    const signature = await walletProvider.request({
+      method: "personal_sign",
+      params: [messageHex, signerAddress]
+    });
+
+    if (!signature) {
+      throw new Error("Aucune signature reçue.");
+    }
 
     const { data: authData, error: authError } =
       await supabase.auth.signInWithWeb3({
         chain: "ethereum",
         message,
-        signature,
+        signature
       });
 
     if (authError) throw authError;
@@ -577,27 +614,34 @@ const signature = await walletProvider.request({
     const userId = authData?.user?.id;
 
     if (!userId) {
-      throw new Error("Identité utilisateur introuvable.");
+      throw new Error("Identité Supabase introuvable.");
     }
 
-    const { data: savedWallet, error: walletError } = await supabase
-      .from("wallets")
-      .select("id, address, chain_id, verified")
-      .eq("user_id", userId)
-      .eq("address", normalizedAddress)
-      .maybeSingle();
+    const { data: savedWallet, error: walletError } =
+      await supabase
+        .from("wallets")
+        .select("id, address, chain_id, verified")
+        .eq("user_id", userId)
+        .ilike("address", normalizedAddress)
+        .maybeSingle();
 
     if (walletError) throw walletError;
 
-    if (savedWallet) {
+    if (!savedWallet) {
       setRecoveryStatus(
-        `Portefeuille retrouvé dans votre compte HYPERNOVA : ${savedWallet.address}. La clé privée n'a pas été récupérée par cette vérification.`
+        "Authentification réussie, mais aucun portefeuille correspondant n'a été retrouvé dans ce compte HYPERNOVA."
       );
-    } else {
-      setRecoveryStatus(
-        "Aucun portefeuille correspondant n'a été trouvé dans votre compte HYPERNOVA."
-      );
+      return;
     }
+
+    setRecoveryStatus(
+      "Portefeuille retrouvé : " +
+      savedWallet.address +
+      ". Réseau enregistré : " +
+      savedWallet.chain_id +
+      ". Cette vérification ne récupère pas la clé privée."
+    );
+
   } catch (error) {
     setRecoveryStatus(
       error?.message || "La vérification du portefeuille a échoué."
