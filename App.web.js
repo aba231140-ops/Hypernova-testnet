@@ -1090,6 +1090,11 @@ if (tab === "Administration") {
         {isConnected
           ? action("DÉCONNECTER", disconnectWallet, true)
           : action("CONNECTER MON WALLET", () => open())}
+ {recoveryStatus ? (
+  <Text style={s.muted}>
+    {recoveryStatus}
+  </Text>
+) : null}
 <Text style={s.muted}>
   Supabase : {supabaseStatus}
 </Text>
