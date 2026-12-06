@@ -1155,6 +1155,27 @@ if (tab === "Administration") {
         <Text style={s.muted}>
           Identifiant : {profileData?.username || "—"}
         </Text>
+          <TextInput
+  style={{
+    backgroundColor: "#182333",
+    color: "#FFFFFF",
+    padding: 12,
+    borderRadius: 8,
+    marginVertical: 10
+  }}
+  placeholder="Choisis ton nom d'utilisateur"
+  placeholderTextColor="#AAAAAA"
+  value={displayNameInput}
+  onChangeText={setDisplayNameInput}
+  maxLength={30}
+/>
+
+{action(
+  savingProfile ? "ENREGISTREMENT..." : "ENREGISTRER MON NOM",
+  saveProfileName,
+  true,
+  savingProfile
+)}
 
         <Text style={s.muted}>
           Statut : {profileStatus}
