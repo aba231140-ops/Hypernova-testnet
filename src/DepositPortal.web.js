@@ -1,166 +1,450 @@
 
-import React, { useState } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet
-} from "react-native";
+import React, { useCallback, useEffect, useState } from "react";
+import { supabase } from "./supabase";
 
 export default function DepositPortal({
   address,
   isConnected,
   activeNetwork,
-  networks,
-  onSelectNetwork
+  networks = [],
+  onSelectNetwork,
 }) {
-  const [status, setStatus] = useState("");
+  const [deposits, setDeposits] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
-  async function copyAddress() {
+  const chainId = Number(activeNetwork?.id || activeNetwork?.chainId);
+
+  const explorerUrl =
+    activeNetwork?.blockExplorers?.default?.url ||
+    activeNetwork?.explorerUrl ||
+    "";
+
+  const loadDeposits = useCallback(async () => {
+    if (!isConnected || !address || !chainId) {
+      setDeposits([]);
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const { data, error: queryError } = await supabase
+        .from("wallet_deposits")
+        .select(
+          "id, wallet_address, chain_id, transaction_hash, block_number, from_address, to_address, asset_type, token_symbol, amount_raw, token_decimals, confirmations, status, block_timestamp, created_at"
+        )
+        .eq("wallet_address", address.toLowerCase())
+        .eq("chain_id", chainId)
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+      if (queryError) throw queryError;
+      setDeposits(data || []);
+    } catch (err) {
+      setError(
+        "Impossible de charger les dépôts : " +
+          (err.message || "erreur inconnue")
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [address, chainId, isConnected]);
+
+  useEffect(() => {
+    loadDeposits();
+  }, [loadDeposits]);
+
+  const scanDeposits = async () => {
+    if (!isConnected || !address || !chainId) {
+      setError("Connecte ton portefeuille et sélectionne un réseau.");
+      return;
+    }
+
+    setScanning(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const { data, error: functionError } =
+        await supabase.functions.invoke("super-worker", {
+          body: {
+            wallet_address: address,
+            chain_id: chainId,
+          },
+        });
+
+      if (functionError) throw functionError;
+      if (data?.error) throw new Error(data.error);
+
+      setMessage(
+        data?.message ||
+          "Analyse terminée. Actualisation de l'historique..."
+      );
+
+      await loadDeposits();
+    } catch (err) {
+      setError(
+        "Échec de l'analyse : " +
+          (err.message || "erreur inconnue")
+      );
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  const copyAddress = async () => {
+    if (!address) return;
+
     try {
       await navigator.clipboard.writeText(address);
-      setStatus("Adresse copiée avec succès.");
-    } catch (error) {
-      setStatus("Sélectionne l'adresse pour la copier.");
+      setMessage("Adresse copiée.");
+      setError("");
+    } catch {
+      setError("Impossible de copier l'adresse sur cet appareil.");
     }
-  }
+  };
 
-  if (!isConnected || !address) {
-    return (
-      <View style={s.panel}>
-        <Text style={s.title}>HYPERNOVA DEPOSIT</Text>
-        <Text style={s.text}>
-          Connecte ton portefeuille pour recevoir des fonds.
-        </Text>
-      </View>
-    );
-  }
+  const formatAmount = (deposit) => {
+    try {
+      const raw = BigInt(deposit.amount_raw || "0");
+      const decimals = Number(deposit.token_decimals ?? 18);
+      const divisor = 10n ** BigInt(decimals);
+      const whole = raw / divisor;
+      const fraction = raw % divisor;
+
+      const fractionText = fraction
+        .toString()
+        .padStart(decimals, "0")
+        .slice(0, 6)
+        .replace(/0+$/, "");
+
+      return fractionText
+        ? `${whole.toString()}.${fractionText}`
+        : whole.toString();
+    } catch {
+      return "Montant indisponible";
+    }
+  };
+
+  const shortHash = (hash) =>
+    hash ? `${hash.slice(0, 10)}...${hash.slice(-8)}` : "Non disponible";
+
+  const formatDate = (date) =>
+    date ? new Date(date).toLocaleString("fr-FR") : "Date inconnue";
 
   return (
-    <View style={s.panel}>
-      <Text style={s.title}>RECEVOIR DES CRYPTOMONNAIES</Text>
+    <div style={styles.container}>
+      <h2 style={styles.title}>HYPERNOVA</h2>
+      <p style={styles.subtitle}>
+        MULTICHAIN · NON-CUSTODIAL · TESTNET
+      </p>
 
-      <Text style={s.text}>
-        Choisis le réseau utilisé pour ton dépôt.
-      </Text>
+      <section style={styles.card}>
+        <h3 style={styles.heading}>RECEVOIR DES CRYPTOMONNAIES</h3>
+        <p style={styles.description}>
+          Choisis le réseau utilisé pour ton dépôt.
+        </p>
 
-      {networks.map(item => (
-        <TouchableOpacity
-          key={item.id}
-          style={[
-            s.network,
-            activeNetwork.id === item.id && s.selected
-          ]}
-          onPress={() => onSelectNetwork(item.id)}
+        <select
+          style={styles.select}
+          value={chainId || ""}
+          onChange={(event) => {
+            const selected = networks.find(
+              (network) =>
+                Number(network.id || network.chainId) ===
+                Number(event.target.value)
+            );
+
+            if (selected && onSelectNetwork) {
+              onSelectNetwork(selected);
+            }
+          }}
         >
-          <Text style={s.white}>{item.name}</Text>
-          <Text style={s.text}>
-            {item.nativeCurrency.symbol} · Chain ID {item.id}
-            {activeNetwork.id === item.id ? " · ACTIF" : ""}
-          </Text>
-        </TouchableOpacity>
-      ))}
+          {networks.map((network) => (
+            <option
+              key={network.id || network.chainId}
+              value={network.id || network.chainId}
+            >
+              {network.name || network.chainName || "Réseau"} (
+              {network.id || network.chainId})
+            </option>
+          ))}
+        </select>
 
-      <Text style={s.label}>ADRESSE DE RÉCEPTION</Text>
+        <h4 style={styles.label}>ADRESSE DE RÉCEPTION</h4>
+        <div style={styles.addressBox}>
+          <span style={styles.address}>
+            {address || "Connecte ton portefeuille"}
+          </span>
+        </div>
 
-      <Text selectable style={s.address}>
-        {address}
-      </Text>
+        <button
+          style={styles.secondaryButton}
+          onClick={copyAddress}
+          disabled={!address}
+        >
+          COPIER L'ADRESSE
+        </button>
 
-      <TouchableOpacity
-        style={s.button}
-        onPress={copyAddress}
-      >
-        <Text style={s.white}>COPIER MON ADRESSE</Text>
-      </TouchableOpacity>
+        <p style={styles.warning}>
+          Vérifie toujours le réseau avant d'envoyer des fonds.
+          N'envoie que des actifs compatibles avec le réseau sélectionné.
+        </p>
+      </section>
 
-      {status ? (
-        <Text style={s.success}>{status}</Text>
-      ) : null}
+      <section style={styles.card}>
+        <h3 style={styles.heading}>SUIVI AUTOMATIQUE DES DÉPÔTS</h3>
+        <p style={styles.description}>
+          Lance une analyse du réseau sélectionné pour rechercher
+          les transactions entrantes de ton portefeuille.
+        </p>
 
-      <Text style={s.warning}>
-        Attention : envoie uniquement des actifs compatibles
-        avec le réseau sélectionné. Un mauvais réseau peut
-        entraîner une perte des fonds.
-      </Text>
+        <button
+          style={styles.primaryButton}
+          onClick={scanDeposits}
+          disabled={!isConnected || scanning || !chainId}
+        >
+          {scanning ? "ANALYSE EN COURS..." : "ANALYSER MES DÉPÔTS"}
+        </button>
 
-      <Text style={s.text}>
-        Tes fonds arrivent directement dans ton portefeuille.
-        HYPERNOVA ne détient jamais tes clés privées.
-      </Text>
-    </View>
+        {message ? <p style={styles.success}>{message}</p> : null}
+        {error ? <p style={styles.error}>{error}</p> : null}
+      </section>
+
+      <section style={styles.card}>
+        <div style={styles.historyHeader}>
+          <h3 style={styles.heading}>HISTORIQUE DES DÉPÔTS</h3>
+          <button
+            style={styles.refreshButton}
+            onClick={loadDeposits}
+            disabled={loading}
+          >
+            {loading ? "..." : "ACTUALISER"}
+          </button>
+        </div>
+
+        {!isConnected ? (
+          <p style={styles.description}>
+            Connecte ton portefeuille pour consulter tes dépôts.
+          </p>
+        ) : loading ? (
+          <p style={styles.description}>Chargement des dépôts...</p>
+        ) : deposits.length === 0 ? (
+          <p style={styles.description}>
+            Aucun dépôt enregistré sur ce réseau pour le moment.
+          </p>
+        ) : (
+          deposits.map((deposit) => (
+            <div key={deposit.id} style={styles.depositItem}>
+              <div style={styles.depositTop}>
+                <strong>
+                  {formatAmount(deposit)} {deposit.token_symbol}
+                </strong>
+                <span
+                  style={{
+                    ...styles.status,
+                    color:
+                      deposit.status === "confirmed"
+                        ? "#22c55e"
+                        : "#f59e0b",
+                  }}
+                >
+                  {deposit.status === "confirmed"
+                    ? "CONFIRMÉ"
+                    : "EN ATTENTE"}
+                </span>
+              </div>
+
+              <p style={styles.detail}>
+                Transaction : {shortHash(deposit.transaction_hash)}
+              </p>
+              <p style={styles.detail}>
+                Bloc : {deposit.block_number}
+              </p>
+              <p style={styles.detail}>
+                Confirmations : {deposit.confirmations ?? 0}
+              </p>
+              <p style={styles.detail}>
+                Date : {formatDate(
+                  deposit.block_timestamp || deposit.created_at
+                )}
+              </p>
+
+              {explorerUrl && deposit.transaction_hash ? (
+                <a
+                  href={`${explorerUrl.replace(/\/$/, "")}/tx/${deposit.transaction_hash}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={styles.link}
+                >
+                  VOIR LA TRANSACTION
+                </a>
+              ) : null}
+            </div>
+          ))
+        )}
+      </section>
+    </div>
   );
 }
 
-const s = StyleSheet.create({
-  panel: {
-    backgroundColor: "#0D172A",
-    borderColor: "#1B3554",
-    borderWidth: 1,
-    borderRadius: 16,
+const styles = {
+  container: {
+    width: "100%",
+    maxWidth: 760,
+    margin: "0 auto",
     padding: 16,
-    marginTop: 12
+    color: "#ffffff",
+    boxSizing: "border-box",
   },
   title: {
-    color: "#00D5FF",
-    fontSize: 18,
-    fontWeight: "900",
-    marginBottom: 12
+    fontSize: 28,
+    fontWeight: 900,
+    letterSpacing: 3,
+    marginBottom: 4,
   },
-  text: {
-    color: "#A9B8CE",
-    fontSize: 12,
-    lineHeight: 19,
-    marginBottom: 10
+  subtitle: {
+    color: "#8b9bb4",
+    fontSize: 11,
+    letterSpacing: 2,
+    marginBottom: 22,
+  },
+  card: {
+    background: "#111827",
+    border: "1px solid #263449",
+    borderRadius: 14,
+    padding: 18,
+    marginBottom: 16,
+  },
+  heading: {
+    fontSize: 15,
+    fontWeight: 800,
+    marginTop: 0,
+    marginBottom: 12,
+  },
+  description: {
+    color: "#aab7ca",
+    fontSize: 13,
+    lineHeight: 1.6,
+  },
+  select: {
+    width: "100%",
+    padding: 13,
+    marginTop: 8,
+    marginBottom: 18,
+    color: "#ffffff",
+    background: "#1e293b",
+    border: "1px solid #40516b",
+    borderRadius: 8,
+    fontSize: 14,
   },
   label: {
-    color: "#00D5FF",
-    fontWeight: "800",
-    marginTop: 15,
-    marginBottom: 8
+    fontSize: 11,
+    color: "#9aabc2",
+    letterSpacing: 1,
   },
-  network: {
-    backgroundColor: "#142238",
+  addressBox: {
+    background: "#080f1c",
+    border: "1px solid #34445d",
     padding: 12,
-    borderRadius: 9,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: "#263D5A"
-  },
-  selected: {
-    borderColor: "#00D5FF"
-  },
-  white: {
-    color: "#FFFFFF",
-    fontWeight: "700"
+    borderRadius: 8,
+    overflowWrap: "anywhere",
   },
   address: {
-    color: "#FFFFFF",
-    backgroundColor: "#142238",
-    padding: 12,
+    fontSize: 13,
+    color: "#dbeafe",
+  },
+  primaryButton: {
+    width: "100%",
+    padding: 15,
+    background: "#2563eb",
+    color: "#ffffff",
+    border: 0,
     borderRadius: 9,
-    fontSize: 12
+    fontWeight: 800,
+    fontSize: 13,
+    cursor: "pointer",
+    marginTop: 12,
   },
-  button: {
-    backgroundColor: "#075B91",
-    padding: 14,
-    borderRadius: 10,
-    alignItems: "center",
-    marginVertical: 12
-  },
-  success: {
-    color: "#66E3A1",
-    marginBottom: 10
+  secondaryButton: {
+    width: "100%",
+    padding: 12,
+    marginTop: 10,
+    background: "#1e293b",
+    color: "#ffffff",
+    border: "1px solid #40516b",
+    borderRadius: 8,
+    fontWeight: 700,
+    cursor: "pointer",
   },
   warning: {
-    color: "#FFC36B",
-    backgroundColor: "#352719",
-    padding: 12,
+    color: "#fbbf24",
+    fontSize: 12,
+    lineHeight: 1.6,
+    marginTop: 16,
+  },
+  success: {
+    color: "#4ade80",
+    fontSize: 13,
+    marginTop: 12,
+  },
+  error: {
+    color: "#f87171",
+    fontSize: 13,
+    marginTop: 12,
+    overflowWrap: "anywhere",
+  },
+  historyHeader: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 8,
+  },
+  refreshButton: {
+    padding: "8px 10px",
+    background: "#1e293b",
+    color: "#ffffff",
+    border: "1px solid #40516b",
+    borderRadius: 7,
+    fontSize: 10,
+    fontWeight: 700,
+    cursor: "pointer",
+  },
+  depositItem: {
+    padding: 13,
+    marginTop: 12,
+    background: "#080f1c",
+    border: "1px solid #263449",
     borderRadius: 9,
-    lineHeight: 19,
-    marginVertical: 12,
-    fontSize: 12
-  }
-});
-
-        
+  },
+  depositTop: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 8,
+    flexWrap: "wrap",
+    marginBottom: 10,
+  },
+  status: {
+    fontSize: 10,
+    fontWeight: 800,
+  },
+  detail: {
+    color: "#aab7ca",
+    fontSize: 12,
+    overflowWrap: "anywhere",
+  },
+  link: {
+    display: "inline-block",
+    color: "#60a5fa",
+    fontSize: 11,
+    fontWeight: 800,
+    marginTop: 8,
+    textDecoration: "none",
+  },
+};
+            
