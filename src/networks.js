@@ -31,7 +31,7 @@ export const NETWORKS = {
     name: "Polygon Amoy",
     chainId: 80002,
     chainIdHex: "0x13882",
-    rpcUrl: "https://polygon-amoy.g.alchemy.com/v2/demo",
+    "https://polygon-amoy-bor-rpc.publicnode.com"
     currency: "POL",
     explorer: "https://amoy.polygonscan.com"
   },
