@@ -27,6 +27,7 @@ import AdvertiserPortal from "./src/AdvertiserPortal.web";
 import AdminPortal from "./src/AdminPortal.web";
 import HypernovaControlCenter from "./src/HypernovaControlCenter.web";
 import DepositPortal from "./src/DepositPortal.web";
+import WithdrawalPortal from "./src/WithdrawalPortal.web";
 import useWalletGuardian from "./WalletGuardian.web";
 import { BrowserProvider, getAddress } from "ethers";
 
