@@ -43,7 +43,10 @@ const balanceSufficient = balanceCheckAvailable && parseEther(balance) >= parseE
       };
 
       const rpcUrl = rpcUrls[chainId];
-      if (!rpcUrl) return;
+      if (!rpcUrl) {
+  setFeeEstimateError("Ce réseau n'est pas pris en charge pour l'estimation.");
+  return;
+      }
 
       const provider = new JsonRpcProvider(rpcUrl);
       const network = await provider.getNetwork();
