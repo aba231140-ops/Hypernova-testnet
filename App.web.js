@@ -153,6 +153,7 @@ const rpcUrls = {
 const tabs = [
   "Accueil",
   "Dépôt",
+  "Retraits",
   "Marchés",
   "Explorer",
   "Faucet",
