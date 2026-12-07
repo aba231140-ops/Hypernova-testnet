@@ -67,7 +67,10 @@ try {
       const feeData = await provider.getFeeData();
       const feePerGas = feeData.maxFeePerGas ?? feeData.gasPrice;
 
-      if (feePerGas == null) return;
+      if (feePerGas == null) {
+  setFeeEstimateError("Le réseau ne fournit pas le prix du gaz.");
+  return;
+      }
 
       const fee = gas * feePerGas;
       const total = value + fee;
