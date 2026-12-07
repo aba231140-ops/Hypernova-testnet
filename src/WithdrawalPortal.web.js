@@ -47,11 +47,17 @@ const [totalRequired, setTotalRequired] = useState("");
       if (Number(network.chainId) !== chainId) return;
 
       const value = parseEther(amount);
-      const gas = await provider.estimateGas({
-        from: address,
-        to: destination,
-        value,
-      });
+      let gas;
+
+try {
+  gas = await provider.estimateGas({
+    from: address,
+    to: destination,
+    value,
+  });
+} catch (estimateError) {
+  gas = 21000n;
+}
 
       const feeData = await provider.getFeeData();
       const feePerGas = feeData.maxFeePerGas ?? feeData.gasPrice;
