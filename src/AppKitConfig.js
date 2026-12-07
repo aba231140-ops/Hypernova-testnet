@@ -20,7 +20,7 @@ const makeNetwork = (id, name, symbol, rpc, explorer) => ({
 export const HYPERNOVA_NETWORKS = [
   makeNetwork(998, "HyperEVM Testnet", "HYPE", "https://rpc.hyperliquid-testnet.xyz/evm", "https://testnet.purrsec.com"),
   makeNetwork(11155111, "Ethereum Sepolia", "ETH", "https://rpc.sepolia.ethpandaops.io", "https://sepolia.etherscan.io"),
-  makeNetwork(97, "BNB Chain Testnet", "tBNB", "https://bsc-testnet-dataseed.bnbchain.org", "https://testnet.bscscan.com"),
+  makeNetwork(97, "BNB Chain Testnet", "tBNB", "https://bsc-testnet-dataseed.bnbchain.org", "https://bnb-testnet.api.onfinality.io/public"
   makeNetwork(80002, "Polygon Amoy", "POL", "https://polygon-amoy.g.alchemy.com/v2/demo", "https://amoy.polygonscan.com"),
   makeNetwork(421614, "Arbitrum Sepolia", "ETH", "https://sepolia-rollup.arbitrum.io/rpc", "https://sepolia.arbiscan.io")
 ];
