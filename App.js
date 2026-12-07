@@ -19,7 +19,7 @@ import { supabase } from "./src/supabase";
 
 const RPCS = {
   998: "https://rpc.hyperliquid-testnet.xyz/evm",
-  11155111: "https://rpc.sepolia.org",
+  11155111: "https://rpc.sepolia.ethpandaops.io",
   97: "https://bsc-testnet-dataseed.bnbchain.org",
   80002: "https://polygon-amoy.g.alchemy.com/v2/demo",
   421614: "https://sepolia-rollup.arbitrum.io/rpc"
