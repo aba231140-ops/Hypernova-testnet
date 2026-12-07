@@ -337,7 +337,7 @@ if (value + feeWithMargin > currentBalance) {
         <button
           style={styles.primaryButton}
           onClick={sendWithdrawal}
-          disabled={!isConnected || loading || !walletProvider}
+          disabled={!isConnected || loading || !walletProvider || (balanceCheckAvailable && !balanceSufficient)}
         >
           {loading ? "TRANSACTION EN COURS..." : "CONFIRMER LE RETRAIT"}
         </button>
