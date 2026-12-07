@@ -20,29 +20,44 @@ export default function WithdrawalPortal({
   const networkName = activeNetwork?.name || activeNetwork?.chainName || "Réseau sélectionné";
 
   const loadBalance = async () => {
-    setError("");
-    setMessage("");
+  setError("");
+  setMessage("");
 
-    if (!isConnected || !walletProvider || !address) {
-      setError("Connecte ton portefeuille avant de continuer.");
-      return;
+  if (!isConnected || !address || !chainId) {
+    setError("Connecte ton portefeuille avant de continuer.");
+    return;
+  }
+
+  try {
+    const rpcUrls = {
+      998: "https://rpc.hyperliquid-testnet.xyz/evm",
+      11155111: "https://rpc.sepolia.org",
+      97: "https://bsc-testnet-dataseed.bnbchain.org",
+      80002: "https://polygon-amoy.g.alchemy.com/v2/demo",
+      421614: "https://sepolia-rollup.arbitrum.io/rpc"
+    };
+
+    const rpcUrl = rpcUrls[chainId];
+
+    if (!rpcUrl) {
+      throw new Error("Réseau non pris en charge.");
     }
 
-    try {
-      const provider = new BrowserProvider(walletProvider);
-      const network = await provider.getNetwork();
+    const provider = new JsonRpcProvider(rpcUrl);
+    const network = await provider.getNetwork();
 
-      if (Number(network.chainId) !== chainId) {
-        throw new Error("Le portefeuille n'est pas connecté au réseau sélectionné.");
-      }
-
-      const value = await provider.getBalance(address);
-      setBalance(formatEther(value));
-      setMessage("Solde actualisé.");
-    } catch (err) {
-      setError(err.message || "Impossible de lire le solde.");
+    if (Number(network.chainId) !== chainId) {
+      throw new Error("Le RPC ne correspond pas au réseau sélectionné.");
     }
-  };
+
+    const value = await provider.getBalance(address);
+
+    setBalance(formatEther(value));
+    setMessage("Solde actualisé.");
+  } catch (err) {
+    setError(err.message || "Impossible de lire le solde.");
+  }
+};
 
   const sendWithdrawal = async () => {
     setError("");
