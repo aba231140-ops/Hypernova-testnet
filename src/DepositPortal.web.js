@@ -160,7 +160,7 @@ export default function DepositPortal({
             );
 
             if (selected && onSelectNetwork) {
-              onSelectNetwork(selected);
+              onSelectNetwork(Number(selected.id || selected.chainId));
             }
           }}
         >
