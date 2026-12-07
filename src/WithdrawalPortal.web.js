@@ -51,7 +51,10 @@ const balanceSufficient = balanceCheckAvailable && parseEther(balance) >= parseE
       const provider = new JsonRpcProvider(rpcUrl);
       const network = await provider.getNetwork();
 
-      if (Number(network.chainId) !== chainId) return;
+      if (Number(network.chainId) !== chainId) {
+  setFeeEstimateError("Le RPC ne correspond pas au réseau sélectionné.");
+  return;
+      }
 
       const value = parseEther(amount);
       let gas;
