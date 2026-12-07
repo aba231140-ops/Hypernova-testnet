@@ -26,6 +26,7 @@ const [totalRequired, setTotalRequired] = useState("");
 const balanceSufficient = balanceCheckAvailable && parseEther(balance) >= parseEther(totalRequired);
   useEffect(() => {
   const estimateWithdrawalFee = async () => {
+    setIsEstimatingFee(true);
     setEstimatedFee("");
     setTotalRequired("");
     setFeeEstimateError("");
