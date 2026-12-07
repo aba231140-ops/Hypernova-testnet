@@ -96,7 +96,28 @@ export default function WithdrawalPortal({
       }
 
       const value = parseEther(amount);
-      const currentBalance = await provider.getBalance(sender);
+      const rpcUrls = {
+  998: "https://rpc.hyperliquid-testnet.xyz/evm",
+  11155111: "https://rpc.sepolia.org",
+  97: "https://bsc-testnet-dataseed.bnbchain.org",
+  80002: "https://polygon-amoy.g.alchemy.com/v2/demo",
+  421614: "https://sepolia-rollup.arbitrum.io/rpc"
+};
+
+const rpcUrl = rpcUrls[chainId];
+
+if (!rpcUrl) {
+  throw new Error("Réseau non pris en charge.");
+}
+
+const balanceProvider = new JsonRpcProvider(rpcUrl);
+const rpcNetwork = await balanceProvider.getNetwork();
+
+if (Number(rpcNetwork.chainId) !== chainId) {
+  throw new Error("Le RPC ne correspond pas au réseau sélectionné.");
+}
+
+const currentBalance = await balanceProvider.getBalance(sender);
 
       if (value >= currentBalance) {
         throw new Error("Solde insuffisant. Prévois aussi les frais de réseau.");
