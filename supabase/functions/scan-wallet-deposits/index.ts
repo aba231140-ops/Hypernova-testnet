@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
       .from("wallets")
       .select("id")
       .eq("user_id", user.id)
-      .eq("address", walletAddress)
+      .ilike("address", walletAddress)
       .maybeSingle();
 
     if (walletError) throw walletError;
