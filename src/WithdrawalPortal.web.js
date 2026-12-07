@@ -159,8 +159,14 @@ if (value + feeWithMargin > currentBalance) {
       setAmount("");
       await loadBalance();
     } catch (err) {
-      setError(err.shortMessage || err.message || "Échec du retrait.");
-    } finally {
+  const errorMessage = String(err?.shortMessage || err?.message || "").toLowerCase();
+
+  if (errorMessage.includes("insufficient funds") || errorMessage.includes("insufficient_funds")) {
+    setError("Solde insuffisant pour couvrir le montant et les frais de réseau.");
+  } else {
+    setError(err.shortMessage || err.message || "Échec du retrait.");
+  }
+} finally {
       setLoading(false);
     }
   };
