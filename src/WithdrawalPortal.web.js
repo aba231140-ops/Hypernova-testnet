@@ -301,6 +301,11 @@ if (value + feeWithMargin > currentBalance) {
     </p>
   </div>
 )}
+{feeEstimateError !== "" && (
+  <p style={{ color: "#f87171", fontWeight: "bold" }}>
+    {feeEstimateError}
+  </p>
+)}
   {balanceCheckAvailable && (
   <p style={{
     color: balanceSufficient ? "#4ade80" : "#f87171",
