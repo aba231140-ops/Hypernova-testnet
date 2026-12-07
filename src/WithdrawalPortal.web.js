@@ -59,7 +59,8 @@ try {
     value,
   });
 } catch (estimateError) {
-  gas = 21000n;
+  setFeeEstimateError("Impossible d'estimer les frais auprès du réseau.");
+  return;
 }
 
       const feeData = await provider.getFeeData();
