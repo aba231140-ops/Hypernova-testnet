@@ -20,6 +20,8 @@ const [totalRequired, setTotalRequired] = useState("");
   const chainId = Number(activeNetwork?.id || activeNetwork?.chainId);
   const symbol = activeNetwork?.nativeCurrency?.symbol || "ETH";
   const networkName = activeNetwork?.name || activeNetwork?.chainName || "Réseau sélectionné";
+  const balanceCheckAvailable = balance !== "" && totalRequired !== "";
+const balanceSufficient = balanceCheckAvailable && parseEther(balance) >= parseEther(totalRequired);
   useEffect(() => {
   const estimateWithdrawalFee = async () => {
     setEstimatedFee("");
