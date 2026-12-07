@@ -298,6 +298,17 @@ if (value + feeWithMargin > currentBalance) {
     </p>
   </div>
 )}
+  {balanceCheckAvailable && (
+  <p style={{
+    color: balanceSufficient ? "#4ade80" : "#f87171",
+    fontWeight: "bold",
+    marginTop: 12
+  }}>
+    {balanceSufficient
+      ? "✓ SOLDE SUFFISANT POUR CE RETRAIT"
+      : "✗ SOLDE INSUFFISANT POUR CE RETRAIT"}
+  </p>
+)}
 
         <p style={styles.warning}>
           Attention : vérifie l'adresse, le montant et le réseau.
