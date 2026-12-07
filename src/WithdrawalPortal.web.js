@@ -91,6 +91,9 @@ try {
   setTotalRequired("");
   setFeeEstimateError("Erreur du réseau : impossible de calculer les frais.");
     }
+    finally {
+  setIsEstimatingFee(false);
+    }
   };
 
   estimateWithdrawalFee();
