@@ -27,6 +27,7 @@ const balanceSufficient = balanceCheckAvailable && parseEther(balance) >= parseE
   const estimateWithdrawalFee = async () => {
     setEstimatedFee("");
     setTotalRequired("");
+    setFeeEstimateError("");
 
     if (!isConnected || !address || !walletProvider || !isAddress(destination) || !amount || Number(amount) <= 0 || !chainId) {
       return;
