@@ -66,7 +66,7 @@ try {
   gas = await provider.estimateGas({
     from: address,
     to: destination,
-    value,
+    value: 0n,
   });
 } catch (estimateError) {
   setFeeEstimateError("Impossible d'estimer les frais auprès du réseau.");
