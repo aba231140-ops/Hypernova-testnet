@@ -77,8 +77,20 @@ export default function DepositPortal({
           },
         });
 
-      if (functionError) throw functionError;
-      if (data?.error) throw new Error(data.error);
+      if (functionError) {
+  let detail = functionError.message || "Erreur de la fonction.";
+
+  if (functionError.context && typeof functionError.context.json === "function") {
+    try {
+      const payload = await functionError.context.json();
+      detail = payload?.error || payload?.message || detail;
+    } catch {}
+  }
+
+  throw new Error(detail);
+}
+
+if (data?.error) throw new Error(data.error);
 
       setMessage(
         data?.message ||
