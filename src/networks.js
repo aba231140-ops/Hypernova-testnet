@@ -13,7 +13,7 @@ export const NETWORKS = {
     name: "Ethereum Sepolia",
     chainId: 11155111,
     chainIdHex: "0xaa36a7",
-    rpcUrl: "https://rpc.sepolia.org",
+    rpcUrl: "https://rpc.sepolia.ethpandaops.io",
     currency: "ETH",
     explorer: "https://sepolia.etherscan.io"
   },
