@@ -882,6 +882,16 @@ async function loadXP() {
         />
       );
         }
+    if (tab === "Retraits") {
+  return (
+    <WithdrawalPortal
+      address={address}
+      isConnected={isConnected}
+      activeNetwork={activeNetwork}
+      walletProvider={walletProvider}
+    />
+  );
+    }
     if (tab === "Accueil") {
       return (
         <>
