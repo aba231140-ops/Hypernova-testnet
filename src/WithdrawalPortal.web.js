@@ -118,12 +118,28 @@ if (Number(rpcNetwork.chainId) !== chainId) {
 }
 
 const currentBalance = await balanceProvider.getBalance(sender);
+      const estimatedGas = await balanceProvider.estimateGas({
+  from: sender,
+  to: destination,
+  value,
+});
 
-      if (value >= currentBalance) {
-        throw new Error("Solde insuffisant. Prévois aussi les frais de réseau.");
-      }
+const feeData = await balanceProvider.getFeeData();
+const feePerGas = feeData.maxFeePerGas ?? feeData.gasPrice;
 
-      setMessage("Confirme la transaction dans ton portefeuille.");
+if (feePerGas === null) {
+  throw new Error("Impossible d'estimer les frais de réseau.");
+}
+
+const estimatedFee = estimatedGas * feePerGas;
+const feeWithMargin = (estimatedFee * 120n) / 100n;
+
+if (value + feeWithMargin > currentBalance) {
+  throw new Error("Solde insuffisant pour le montant et les frais de réseau.");
+}
+
+      
+    setMessage("Confirme la transaction dans ton portefeuille.");
 
       const transaction = await signer.sendTransaction({
         to: destination,
