@@ -94,7 +94,7 @@ const { address, isConnected, chainId, chain } = useAccount();
     setBusy(true); setMessage("");
     try {
       const [bal, latest] = await Promise.all([
-        getNativeBalance(address, activeChain === 998 ? "hyperevm" :
+        97: "https://bnb-testnet.api.onfinality.io/public",
           activeChain === 11155111 ? "ethereum" :
           activeChain === 97 ? "bnb" :
           activeChain === 80002 ? "polygon" : "arbitrum"),
