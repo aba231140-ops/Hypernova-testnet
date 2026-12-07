@@ -20,6 +20,57 @@ const [totalRequired, setTotalRequired] = useState("");
   const chainId = Number(activeNetwork?.id || activeNetwork?.chainId);
   const symbol = activeNetwork?.nativeCurrency?.symbol || "ETH";
   const networkName = activeNetwork?.name || activeNetwork?.chainName || "Réseau sélectionné";
+  useEffect(() => {
+  const estimateWithdrawalFee = async () => {
+    setEstimatedFee("");
+    setTotalRequired("");
+
+    if (!isConnected || !address || !walletProvider || !isAddress(destination) || !amount || Number(amount) <= 0 || !chainId) {
+      return;
+    }
+
+    try {
+      const rpcUrls = {
+        998: "https://rpc.hyperliquid-testnet.xyz/evm",
+        11155111: "https://rpc.sepolia.org",
+        97: "https://bsc-testnet-dataseed.bnbchain.org",
+        80002: "https://polygon-amoy.g.alchemy.com/v2/demo",
+        421614: "https://sepolia-rollup.arbitrum.io/rpc"
+      };
+
+      const rpcUrl = rpcUrls[chainId];
+      if (!rpcUrl) return;
+
+      const provider = new JsonRpcProvider(rpcUrl);
+      const network = await provider.getNetwork();
+
+      if (Number(network.chainId) !== chainId) return;
+
+      const value = parseEther(amount);
+      const gas = await provider.estimateGas({
+        from: address,
+        to: destination,
+        value,
+      });
+
+      const feeData = await provider.getFeeData();
+      const feePerGas = feeData.maxFeePerGas ?? feeData.gasPrice;
+
+      if (feePerGas == null) return;
+
+      const fee = gas * feePerGas;
+      const total = value + fee;
+
+      setEstimatedFee(formatEther(fee));
+      setTotalRequired(formatEther(total));
+    } catch (err) {
+      setEstimatedFee("");
+      setTotalRequired("");
+    }
+  };
+
+  estimateWithdrawalFee();
+}, [destination, amount, address, isConnected, walletProvider, chainId]);
 
   const loadBalance = async () => {
   setError("");
