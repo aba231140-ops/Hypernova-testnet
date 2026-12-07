@@ -32,7 +32,8 @@ const balanceSufficient = balanceCheckAvailable && parseEther(balance) >= parseE
     setFeeEstimateError("");
 
     if (!isConnected || !address || !walletProvider || !isAddress(destination) || !amount || Number(amount) <= 0 || !chainId) {
-      return;
+  setIsEstimatingFee(false);
+  return;
     }
 
     try {
