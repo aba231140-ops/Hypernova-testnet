@@ -75,8 +75,9 @@ try {
       setEstimatedFee(formatEther(fee));
       setTotalRequired(formatEther(total));
     } catch (err) {
-      setEstimatedFee("");
-      setTotalRequired("");
+  setEstimatedFee("");
+  setTotalRequired("");
+  setFeeEstimateError("Erreur du réseau : impossible de calculer les frais.");
     }
   };
 
