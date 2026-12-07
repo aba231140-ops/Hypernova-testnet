@@ -11,6 +11,8 @@ export default function WithdrawalPortal({
   const [destination, setDestination] = useState("");
   const [amount, setAmount] = useState("");
   const [balance, setBalance] = useState("");
+  const [estimatedFee, setEstimatedFee] = useState("");
+const [totalRequired, setTotalRequired] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
