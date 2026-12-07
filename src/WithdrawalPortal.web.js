@@ -1,0 +1,305 @@
+
+import React, { useState } from "react";
+import { BrowserProvider, isAddress, parseEther, formatEther } from "ethers";
+
+export default function WithdrawalPortal({
+  address,
+  isConnected,
+  activeNetwork,
+  walletProvider,
+}) {
+  const [destination, setDestination] = useState("");
+  const [amount, setAmount] = useState("");
+  const [balance, setBalance] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  const chainId = Number(activeNetwork?.id || activeNetwork?.chainId);
+  const symbol = activeNetwork?.nativeCurrency?.symbol || "ETH";
+  const networkName = activeNetwork?.name || activeNetwork?.chainName || "Réseau sélectionné";
+
+  const loadBalance = async () => {
+    setError("");
+    setMessage("");
+
+    if (!isConnected || !walletProvider || !address) {
+      setError("Connecte ton portefeuille avant de continuer.");
+      return;
+    }
+
+    try {
+      const provider = new BrowserProvider(walletProvider);
+      const network = await provider.getNetwork();
+
+      if (Number(network.chainId) !== chainId) {
+        throw new Error("Le portefeuille n'est pas connecté au réseau sélectionné.");
+      }
+
+      const value = await provider.getBalance(address);
+      setBalance(formatEther(value));
+      setMessage("Solde actualisé.");
+    } catch (err) {
+      setError(err.message || "Impossible de lire le solde.");
+    }
+  };
+
+  const sendWithdrawal = async () => {
+    setError("");
+    setMessage("");
+
+    if (!isConnected || !walletProvider || !address) {
+      setError("Connecte ton portefeuille.");
+      return;
+    }
+
+    if (!isAddress(destination)) {
+      setError("L'adresse de destination est invalide.");
+      return;
+    }
+
+    if (!amount || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+      setError("Saisis un montant valide.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const provider = new BrowserProvider(walletProvider);
+      const network = await provider.getNetwork();
+
+      if (Number(network.chainId) !== chainId) {
+        throw new Error("Change de réseau dans ton portefeuille avant le retrait.");
+      }
+
+      const signer = await provider.getSigner();
+      const sender = await signer.getAddress();
+
+      if (sender.toLowerCase() !== address.toLowerCase()) {
+        throw new Error("Le portefeuille connecté ne correspond pas à l'adresse affichée.");
+      }
+
+      const value = parseEther(amount);
+      const currentBalance = await provider.getBalance(sender);
+
+      if (value >= currentBalance) {
+        throw new Error("Solde insuffisant. Prévois aussi les frais de réseau.");
+      }
+
+      setMessage("Confirme la transaction dans ton portefeuille.");
+
+      const transaction = await signer.sendTransaction({
+        to: destination,
+        value,
+      });
+
+      setMessage("Transaction envoyée. Attente de confirmation...");
+
+      const receipt = await transaction.wait();
+
+      if (!receipt || receipt.status !== 1) {
+        throw new Error("La transaction n'a pas été confirmée.");
+      }
+
+      setMessage("Retrait confirmé sur la blockchain. Hash : " + transaction.hash);
+      setDestination("");
+      setAmount("");
+      await loadBalance();
+    } catch (err) {
+      setError(err.shortMessage || err.message || "Échec du retrait.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div style={styles.container}>
+      <h2 style={styles.title}>HYPERNOVA</h2>
+      <p style={styles.subtitle}>
+        MULTICHAIN · NON-CUSTODIAL · TESTNET
+      </p>
+
+      <section style={styles.card}>
+        <h3 style={styles.heading}>ENVOYER DES CRYPTOMONNAIES</h3>
+
+        <p style={styles.description}>
+          Retire tes cryptomonnaies natives vers une autre adresse.
+          La transaction doit être signée dans ton propre portefeuille.
+        </p>
+
+        <div style={styles.info}>
+          <strong>Réseau : </strong>{networkName} ({chainId || "Non détecté"})
+        </div>
+
+        <div style={styles.info}>
+          <strong>Portefeuille : </strong>
+          {address || "Non connecté"}
+        </div>
+
+        <button
+          style={styles.secondaryButton}
+          onClick={loadBalance}
+          disabled={!isConnected || loading}
+        >
+          ACTUALISER MON SOLDE
+        </button>
+
+        {balance !== "" && (
+          <p style={styles.balance}>
+            Solde : {balance} {symbol}
+          </p>
+        )}
+
+        <label style={styles.label}>ADRESSE DE DESTINATION</label>
+        <input
+          style={styles.input}
+          value={destination}
+          onChange={(event) => setDestination(event.target.value)}
+          placeholder="0x..."
+          autoComplete="off"
+        />
+
+        <label style={styles.label}>MONTANT À ENVOYER</label>
+        <input
+          style={styles.input}
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
+          placeholder={`Montant en ${symbol}`}
+          inputMode="decimal"
+        />
+
+        <p style={styles.warning}>
+          Attention : vérifie l'adresse, le montant et le réseau.
+          Les transactions blockchain confirmées sont généralement irréversibles.
+          Des frais de réseau seront prélevés.
+        </p>
+
+        <button
+          style={styles.primaryButton}
+          onClick={sendWithdrawal}
+          disabled={!isConnected || loading || !walletProvider}
+        >
+          {loading ? "TRANSACTION EN COURS..." : "CONFIRMER LE RETRAIT"}
+        </button>
+
+        {message ? <p style={styles.success}>{message}</p> : null}
+        {error ? <p style={styles.error}>{error}</p> : null}
+      </section>
+    </div>
+  );
+}
+
+const styles = {
+  container: {
+    width: "100%",
+    maxWidth: 760,
+    margin: "0 auto",
+    padding: 16,
+    color: "#ffffff",
+    boxSizing: "border-box",
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: 900,
+    letterSpacing: 3,
+    marginBottom: 4,
+  },
+  subtitle: {
+    color: "#8b9bb4",
+    fontSize: 11,
+    letterSpacing: 2,
+    marginBottom: 22,
+  },
+  card: {
+    background: "#111827",
+    border: "1px solid #263449",
+    borderRadius: 14,
+    padding: 18,
+    marginBottom: 16,
+  },
+  heading: {
+    fontSize: 15,
+    fontWeight: 800,
+    marginTop: 0,
+    marginBottom: 12,
+  },
+  description: {
+    color: "#aab7ca",
+    fontSize: 13,
+    lineHeight: 1.6,
+  },
+  info: {
+    background: "#080f1c",
+    padding: 12,
+    marginTop: 10,
+    borderRadius: 8,
+    fontSize: 12,
+    overflowWrap: "anywhere",
+  },
+  label: {
+    display: "block",
+    fontSize: 11,
+    color: "#9aabc2",
+    letterSpacing: 1,
+    marginTop: 18,
+    marginBottom: 8,
+  },
+  input: {
+    width: "100%",
+    boxSizing: "border-box",
+    padding: 13,
+    color: "#ffffff",
+    background: "#080f1c",
+    border: "1px solid #40516b",
+    borderRadius: 8,
+    fontSize: 14,
+  },
+  balance: {
+    color: "#4ade80",
+    fontSize: 13,
+    fontWeight: 700,
+  },
+  primaryButton: {
+    width: "100%",
+    padding: 15,
+    background: "#2563eb",
+    color: "#ffffff",
+    border: 0,
+    borderRadius: 9,
+    fontWeight: 800,
+    fontSize: 13,
+    cursor: "pointer",
+    marginTop: 12,
+  },
+  secondaryButton: {
+    width: "100%",
+    padding: 12,
+    marginTop: 12,
+    background: "#1e293b",
+    color: "#ffffff",
+    border: "1px solid #40516b",
+    borderRadius: 8,
+    fontWeight: 700,
+    cursor: "pointer",
+  },
+  warning: {
+    color: "#fbbf24",
+    fontSize: 12,
+    lineHeight: 1.6,
+    marginTop: 16,
+  },
+  success: {
+    color: "#4ade80",
+    fontSize: 13,
+    marginTop: 12,
+    overflowWrap: "anywhere",
+  },
+  error: {
+    color: "#f87171",
+    fontSize: 13,
+    marginTop: 12,
+    overflowWrap: "anywhere",
+  },
+};
+          
