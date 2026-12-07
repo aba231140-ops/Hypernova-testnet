@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { BrowserProvider, JsonRpcProvider, isAddress, parseEther, formatEther } from "ethers";
 
 export default function WithdrawalPortal({
