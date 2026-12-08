@@ -24,80 +24,89 @@ const [totalRequired, setTotalRequired] = useState("");
   const networkName = activeNetwork?.name || activeNetwork?.chainName || "Réseau sélectionné";
   const balanceCheckAvailable = balance !== "" && totalRequired !== "";
 const balanceSufficient = balanceCheckAvailable && parseEther(balance) >= parseEther(totalRequired);
+  
   useEffect(() => {
-  const estimateWithdrawalFee = async () => {
-    setIsEstimatingFee(true);
-    setEstimatedFee("");
-    setTotalRequired("");
-    setFeeEstimateError("");
+    let cancelled = false;
 
-    if (!isConnected || !address || !walletProvider || !isAddress(destination) || !amount || Number(amount) <= 0 || !chainId) {
-  setIsEstimatingFee(false);
-  return;
-    }
+    const estimateWithdrawalFee = async () => {
+      setIsEstimatingFee(true);
+      setEstimatedFee("");
+      setTotalRequired("");
+      setFeeEstimateError("");
 
-    try {
-      const rpcUrls = {
-        998: "https://rpc.hyperliquid-testnet.xyz/evm",
-        11155111: "https://ethereum-sepolia-rpc.publicnode.com",
-        97: "https://bsc-testnet-dataseed.bnbchain.org",
-        80002: "https://polygon-amoy.drpc.org",
-        421614: "https://sepolia-rollup.arbitrum.io/rpc"
-      };
-
-      const rpcUrl = rpcUrls[chainId];
-      if (!rpcUrl) {
-  setFeeEstimateError("Ce réseau n'est pas pris en charge pour l'estimation.");
-  return;
+      if (!isConnected || !address || !walletProvider || !isAddress(destination) || !amount || Number(amount) <= 0 || !chainId) {
+        setIsEstimatingFee(false);
+        return;
       }
 
-      const provider = new JsonRpcProvider(rpcUrl);
-      const network = await provider.getNetwork();
+      try {
+        const rpcUrls = {
+          998: "https://rpc.hyperliquid-testnet.xyz/evm",
+          11155111: "https://ethereum-sepolia-rpc.publicnode.com",
+          97: "https://bsc-testnet-dataseed.bnbchain.org",
+          80002: "https://polygon-amoy.drpc.org",
+          421614: "https://sepolia-rollup.arbitrum.io/rpc"
+        };
 
-      if (Number(network.chainId) !== chainId) {
-  setFeeEstimateError("Le RPC ne correspond pas au réseau sélectionné.");
-  return;
+        const rpcUrl = rpcUrls[chainId];
+
+        if (!rpcUrl) {
+          throw new Error("Ce réseau n'est pas pris en charge pour l'estimation.");
+        }
+
+        const provider = new JsonRpcProvider(rpcUrl);
+        const network = await provider.getNetwork();
+        if (cancelled) return;
+
+        if (Number(network.chainId) !== chainId) {
+          throw new Error("Le RPC ne correspond pas au réseau sélectionné.");
+        }
+
+        const value = parseEther(amount);
+
+        const gas = await provider.estimateGas({
+          from: address,
+          to: destination,
+          value: 0n,
+        });
+        if (cancelled) return;
+
+        const feeData = await provider.getFeeData();
+        if (cancelled) return;
+
+        const feePerGas = feeData.maxFeePerGas ?? feeData.gasPrice;
+
+        if (feePerGas == null) {
+          throw new Error("Le réseau ne fournit pas le prix du gaz.");
+        }
+
+        const fee = gas * feePerGas;
+        const total = value + fee;
+
+        setEstimatedFee(formatEther(fee));
+        setTotalRequired(formatEther(total));
+      } catch (err) {
+        if (!cancelled) {
+          setEstimatedFee("");
+          setTotalRequired("");
+          setFeeEstimateError(
+            err.message || "Erreur du réseau : impossible de calculer les frais."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setIsEstimatingFee(false);
+        }
       }
+    };
 
-      const value = parseEther(amount);
-      let gas;
+    estimateWithdrawalFee();
 
-try {
-  gas = await provider.estimateGas({
-    from: address,
-    to: destination,
-    value: 0n,
-  });
-} catch (estimateError) {
-  setFeeEstimateError("Impossible d'estimer les frais auprès du réseau.");
-  return;
-}
-
-      const feeData = await provider.getFeeData();
-      const feePerGas = feeData.maxFeePerGas ?? feeData.gasPrice;
-
-      if (feePerGas == null) {
-  setFeeEstimateError("Le réseau ne fournit pas le prix du gaz.");
-  return;
-      }
-
-      const fee = gas * feePerGas;
-      const total = value + fee;
-
-      setEstimatedFee(formatEther(fee));
-      setTotalRequired(formatEther(total));
-    } catch (err) {
-  setEstimatedFee("");
-  setTotalRequired("");
-  setFeeEstimateError("Erreur du réseau : impossible de calculer les frais.");
-    }
-    finally {
-  setIsEstimatingFee(false);
-    }
-  };
-
-  estimateWithdrawalFee();
-}, [destination, amount, address, isConnected, walletProvider, chainId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [destination, amount, address, isConnected, walletProvider, chainId]);
+  
 
   const loadBalance = async () => {
   setError("");
