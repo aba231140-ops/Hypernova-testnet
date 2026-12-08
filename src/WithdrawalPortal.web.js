@@ -259,10 +259,6 @@ const transaction = await signer.sendTransaction({
 });
       
 
-      const transaction = await signer.sendTransaction({
-        to: destination,
-        value,
-      });
 
       setMessage("Transaction envoyée. Attente de confirmation...");
 
