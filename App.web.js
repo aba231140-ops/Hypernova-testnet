@@ -885,11 +885,13 @@ async function loadXP() {
     if (tab === "Retraits") {
   return (
     <WithdrawalPortal
-      address={address}
-      isConnected={isConnected}
-      activeNetwork={activeNetwork}
-      walletProvider={walletProvider}
-    />
+  address={address}
+  isConnected={isConnected}
+  activeNetwork={activeNetwork}
+  networks={networks}
+  onSelectNetwork={changeNetwork}
+  walletProvider={walletProvider}
+/>
   );
     }
     if (tab === "Accueil") {
