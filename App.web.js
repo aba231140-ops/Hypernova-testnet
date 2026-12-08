@@ -64,7 +64,7 @@ const networks = [
     11155111,
     "Ethereum Sepolia",
     "ETH",
-    "https://rpc.sepolia.org",
+    "https://ethereum-sepolia-rpc.publicnode.com",
     "https://sepolia.etherscan.io"
   ),
   makeNetwork(
