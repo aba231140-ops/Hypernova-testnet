@@ -227,6 +227,14 @@ if (data?.error) throw new Error(data.error);
 
         {message ? <p style={styles.success}>{message}</p> : null}
         {error ? <p style={styles.error}>{error}</p> : null}
+          {scanDetails ? (
+  <div style={styles.detail}>
+    <p>Réseau : {scanDetails.chain_id}</p>
+    <p>Début du scan : {scanDetails.scanned_from}</p>
+    <p>Fin du scan : {scanDetails.scanned_to}</p>
+    <p>Dépôts détectés : {scanDetails.deposits_detected}</p>
+  </div>
+) : null}
       </section>
 
       <section style={styles.card}>
