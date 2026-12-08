@@ -122,17 +122,15 @@ Deno.serve(async (req) => {
 
     const previousBlock = Number(scan?.last_scanned_block || 0);
 
-        // Analyse progressive avec rattrapage des blocs manqués.
-    const SCAN_BATCH_SIZE = 100;
+            // Priorité aux transactions récentes du réseau sélectionné.
+    const SCAN_BATCH_SIZE = 20;
 
-    const startBlock = previousBlock > 0
-      ? Math.max(0, previousBlock - 11)
-      : Math.max(0, latestBlock - SCAN_BATCH_SIZE + 1);
-
-    const endBlock = Math.min(
-      startBlock + SCAN_BATCH_SIZE - 1,
-      latestBlock
+    const startBlock = Math.max(
+      0,
+      latestBlock - SCAN_BATCH_SIZE + 1
     );
+
+    const endBlock = latestBlock;
     const deposits: Record<string, unknown>[] = [];
     const blockCache = new Map<number, any>();
     const tokenCache = new Map<string, { symbol: string; decimals: number }>();
