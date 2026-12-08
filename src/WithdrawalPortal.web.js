@@ -152,39 +152,39 @@ const balanceSufficient = balanceCheckAvailable && parseEther(balance) >= parseE
 };
 
   const sendWithdrawal = async () => {
+  setError("");
+  setMessage("");
+
+  if (!isConnected || !walletProvider || !address) {
+    setError("Connecte ton portefeuille.");
+    return;
+  }
+
+  if (!isAddress(destination)) {
+    setError("L'adresse de destination est invalide.");
+    return;
+  }
+
+  if (!amount || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+    setError("Saisis un montant valide.");
+    return;
+  }
+
+  setLoading(true);
+
+  try {
     const { data: authData, error: authError } =
-  await supabase.auth.getUser();
+      await supabase.auth.getUser();
 
-if (authError) throw authError;
+    if (authError) throw authError;
 
-const userId = authData?.user?.id;
+    const userId = authData?.user?.id;
 
-if (!userId) {
-  setError("Connecte et synchronise ton profil HYPERNOVA avant le retrait.");
-  return;
-}
-    setError("");
-    setMessage("");
-
-    if (!isConnected || !walletProvider || !address) {
-      setError("Connecte ton portefeuille.");
-      return;
+    if (!userId) {
+      throw new Error("Connecte et synchronise ton profil HYPERNOVA avant le retrait.");
     }
 
-    if (!isAddress(destination)) {
-      setError("L'adresse de destination est invalide.");
-      return;
-    }
-
-    if (!amount || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
-      setError("Saisis un montant valide.");
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const provider = new BrowserProvider(walletProvider);
+    const provider = new BrowserProvider(walletProvider);
       const network = await provider.getNetwork();
 
       if (Number(network.chainId) !== chainId) {
