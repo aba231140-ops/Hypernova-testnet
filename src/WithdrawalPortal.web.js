@@ -279,6 +279,19 @@ const transaction = await signer.sendTransaction({
       if (!receipt || receipt.status !== 1) {
         throw new Error("La transaction n'a pas été confirmée.");
       }
+    const { error: historyError } = await supabase
+  .from("withdrawal_history")
+  .insert({
+    user_id: userId,
+    wallet_address: sender,
+    destination_address: destination,
+    network_name: networkName,
+    chain_id: chainId,
+    token_symbol: symbol,
+    amount: amount,
+    transaction_hash: transaction.hash,
+    status: "confirmed",
+  });
 
       
 setDestination("");
