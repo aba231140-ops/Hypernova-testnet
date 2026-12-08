@@ -255,7 +255,7 @@ Deno.serve(async (req) => {
       if (insertError) throw insertError;
     }
 
-    const newCursor = Math.max(previousBlock, endBlock);
+    const newCursor = previousBlock;
     const { error: cursorError } = await admin
       .from("wallet_deposit_scans")
       .upsert({
