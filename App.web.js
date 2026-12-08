@@ -155,6 +155,7 @@ const tabs = [
   "Accueil",
   "Dépôt",
   "Retraits",
+  "Historique",
   "Marchés",
   "Explorer",
   "Faucet",
