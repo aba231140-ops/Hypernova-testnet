@@ -21,6 +21,7 @@ const [totalRequired, setTotalRequired] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [withdrawalHistory, setWithdrawalHistory] = useState([]);
 
   const chainId = Number(activeNetwork?.id || activeNetwork?.chainId);
   const symbol = activeNetwork?.nativeCurrency?.symbol || "ETH";
