@@ -122,13 +122,17 @@ Deno.serve(async (req) => {
 
     const previousBlock = Number(scan?.last_scanned_block || 0);
 
-    // Première analyse : 20 derniers blocs.
-    // Analyses suivantes : chevauchement de 12 blocs pour actualiser les confirmations.
+        // Analyse progressive avec rattrapage des blocs manqués.
+    const SCAN_BATCH_SIZE = 100;
+
     const startBlock = previousBlock > 0
       ? Math.max(0, previousBlock - 11)
-      : Math.max(0, latestBlock - 19);
+      : Math.max(0, latestBlock - SCAN_BATCH_SIZE + 1);
 
-    const endBlock = Math.min(startBlock + 19, latestBlock);
+    const endBlock = Math.min(
+      startBlock + SCAN_BATCH_SIZE - 1,
+      latestBlock
+    );
     const deposits: Record<string, unknown>[] = [];
     const blockCache = new Map<number, any>();
     const tokenCache = new Map<string, { symbol: string; decimals: number }>();
