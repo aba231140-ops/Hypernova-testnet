@@ -145,7 +145,7 @@ const rpcUrls = {
   998: "https://rpc.hyperliquid-testnet.xyz/evm",
   11155111: "https://rpc.sepolia.org",
   97: "https://bsc-testnet-dataseed.bnbchain.org",
-  80002: "https://polygon-amoy.g.alchemy.com/v2/demo",
+  80002: "https://polygon-amoy.drpc.org",
   421614: "https://sepolia-rollup.arbitrum.io/rpc"
 };
 
