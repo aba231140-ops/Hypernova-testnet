@@ -280,6 +280,7 @@ if (value + feeWithMargin > currentBalance) {
 } finally {
   setLoading(false);
     }
+      };
 
   return (
     <div style={styles.container}>
