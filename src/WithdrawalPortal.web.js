@@ -6,6 +6,8 @@ export default function WithdrawalPortal({
   address,
   isConnected,
   activeNetwork,
+  networks = [],
+  onSelectNetwork,
   walletProvider,
 }) {
   const [destination, setDestination] = useState("");
