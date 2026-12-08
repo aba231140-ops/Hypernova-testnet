@@ -92,6 +92,7 @@ export default function DepositPortal({
 }
 
 if (data?.error) throw new Error(data.error);
+      setScanDetails(data);
 
       setMessage(
         data?.message ||
