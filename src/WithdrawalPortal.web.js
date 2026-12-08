@@ -215,12 +215,32 @@ const currentBalance = await balanceProvider.getBalance(sender);
   value,
 });
 
-const feeData = await balanceProvider.getFeeData();
-const feePerGas = feeData.maxFeePerGas ?? feeData.gasPrice;
 
-if (feePerGas === null) {
-  throw new Error("Impossible d'estimer les frais de réseau.");
+const feeData = await balanceProvider.getFeeData();
+const latestBlock = await balanceProvider.getBlock("latest");
+
+let transactionFees = {};
+
+if (latestBlock?.baseFeePerGas != null) {
+  const priorityFee = feeData.maxPriorityFeePerGas ?? 1000000n;
+  const maxFeePerGas = latestBlock.baseFeePerGas * 2n + priorityFee;
+
+  transactionFees = {
+    maxFeePerGas,
+    maxPriorityFeePerGas: priorityFee,
+  };
+} else {
+  const gasPrice = feeData.gasPrice;
+
+  if (gasPrice == null) {
+    throw new Error("Impossible d'estimer les frais de réseau.");
+  }
+
+  transactionFees = { gasPrice };
 }
+
+const feePerGas =
+  transactionFees.maxFeePerGas ?? transactionFees.gasPrice;
 
 const estimatedFee = estimatedGas * feePerGas;
 const feeWithMargin = (estimatedFee * 120n) / 100n;
@@ -229,8 +249,15 @@ if (value + feeWithMargin > currentBalance) {
   throw new Error("Solde insuffisant pour le montant et les frais de réseau.");
 }
 
+setMessage("Confirme la transaction dans ton portefeuille.");
+
+const transaction = await signer.sendTransaction({
+  to: destination,
+  value,
+  gasLimit: (estimatedGas * 120n) / 100n,
+  ...transactionFees,
+});
       
-    setMessage("Confirme la transaction dans ton portefeuille.");
 
       const transaction = await signer.sendTransaction({
         to: destination,
