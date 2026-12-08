@@ -250,17 +250,36 @@ if (value + feeWithMargin > currentBalance) {
       setAmount("");
       await loadBalance();
     } catch (err) {
-  const errorMessage = String(err?.shortMessage || err?.message || "").toLowerCase();
+  console.error("HYPERNOVA RETRAIT - ERREUR COMPLÈTE :", err);
 
-  if (errorMessage.includes("insufficient funds") || errorMessage.includes("insufficient_funds")) {
-    setError("Solde insuffisant pour couvrir le montant et les frais de réseau.");
+  const details = [
+    err?.shortMessage,
+    err?.reason,
+    err?.info?.error?.message,
+    err?.error?.message,
+    err?.cause?.shortMessage,
+    err?.cause?.message,
+    err?.message,
+  ].filter((value, index, array) =>
+    typeof value === "string" &&
+    value.trim() &&
+    array.indexOf(value) === index
+  );
+
+  const errorMessage = details.join(" | ");
+  const lowerMessage = errorMessage.toLowerCase();
+
+  if (
+    lowerMessage.includes("insufficient funds") ||
+    lowerMessage.includes("insufficient_funds")
+  ) {
+    setError("Solde insuffisant pour couvrir le montant et les frais.");
   } else {
-    setError(err.shortMessage || err.message || "Échec du retrait.");
+    setError(errorMessage || "Échec du retrait : erreur inconnue.");
   }
 } finally {
-      setLoading(false);
+  setLoading(false);
     }
-  };
 
   return (
     <div style={styles.container}>
