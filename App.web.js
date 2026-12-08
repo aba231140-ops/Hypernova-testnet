@@ -85,7 +85,7 @@ const networks = [
     80002,
     "Polygon Amoy",
     "POL",
-    "https://polygon-amoy.g.alchemy.com/v2/demo",
+    "https://polygon-amoy.drpc.org",
     "https://amoy.polygonscan.com"
   ),
   makeNetwork(
