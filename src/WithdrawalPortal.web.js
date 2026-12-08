@@ -430,10 +430,16 @@ const styles = {
     marginTop: 0,
     marginBottom: 12,
   },
-  description: {
-    color: "#aab7ca",
-    fontSize: 13,
-    lineHeight: 1.6,
+    select: {
+    width: "100%",
+    padding: 13,
+    marginTop: 8,
+    marginBottom: 18,
+    color: "#ffffff",
+    background: "#1e293b",
+    border: "1px solid #40516b",
+    borderRadius: 8,
+    fontSize: 14,
   },
   info: {
     background: "#080f1c",
