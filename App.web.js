@@ -896,6 +896,15 @@ async function loadXP() {
 />
   );
     }
+    if (tab === "Historique") {
+  return (
+    <TransactionHistory
+      address={address}
+      isConnected={isConnected}
+      networks={networks}
+    />
+  );
+    }
     if (tab === "Accueil") {
       return (
         <>
