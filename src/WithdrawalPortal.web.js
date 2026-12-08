@@ -297,7 +297,10 @@ const transaction = await signer.sendTransaction({
 setDestination("");
 setAmount("");
 await loadBalance();
-setMessage("✓ RETRAIT CONFIRMÉ. Hash : " + transaction.hash);
+setMessage(
+  "✓ RETRAIT CONFIRMÉ. Hash : " + transaction.hash +
+  (historyError ? " | ATTENTION : historique non enregistré." : " | Historique enregistré.")
+);
       
     } catch (err) {
   console.error("HYPERNOVA RETRAIT - ERREUR COMPLÈTE :", err);
