@@ -277,9 +277,39 @@ if (value + feeWithMargin > currentBalance) {
           La transaction doit être signée dans ton propre portefeuille.
         </p>
 
-        <div style={styles.info}>
-          <strong>Réseau : </strong>{networkName} ({chainId || "Non détecté"})
-        </div>
+        <p style={styles.description}>
+  Choisis le réseau utilisé pour ton retrait.
+</p>
+
+<select
+  style={styles.select}
+  value={chainId || ""}
+  onChange={(event) => {
+    const selected = networks.find(
+      (network) =>
+        Number(network.id || network.chainId) ===
+        Number(event.target.value)
+    );
+
+    if (selected && onSelectNetwork) {
+      onSelectNetwork(Number(selected.id || selected.chainId));
+    }
+  }}
+>
+  {networks.map((network) => (
+    <option
+      key={network.id || network.chainId}
+      value={network.id || network.chainId}
+    >
+      {network.name || network.chainName || "Réseau"} (
+      {network.id || network.chainId})
+    </option>
+  ))}
+</select>
+
+<div style={styles.info}>
+  <strong>Réseau actif : </strong>{networkName} ({chainId || "Non détecté"})
+</div>
 
         <div style={styles.info}>
           <strong>Portefeuille : </strong>
