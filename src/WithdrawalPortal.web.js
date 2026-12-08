@@ -268,10 +268,12 @@ const transaction = await signer.sendTransaction({
         throw new Error("La transaction n'a pas été confirmée.");
       }
 
-      setMessage("Retrait confirmé sur la blockchain. Hash : " + transaction.hash);
-      setDestination("");
-      setAmount("");
-      await loadBalance();
+      
+setDestination("");
+setAmount("");
+await loadBalance();
+setMessage("✓ RETRAIT CONFIRMÉ. Hash : " + transaction.hash);
+      
     } catch (err) {
   console.error("HYPERNOVA RETRAIT - ERREUR COMPLÈTE :", err);
 
