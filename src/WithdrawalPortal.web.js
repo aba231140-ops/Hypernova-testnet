@@ -138,7 +138,7 @@ if (selectedTokenAddress) {
         }
 
         const fee = gas * feePerGas;
-        const total = value + fee;
+        const total = selectedTokenAddress ? fee : value + fee;
 
         setEstimatedFee(formatEther(fee));
         setTotalRequired(formatEther(total));
