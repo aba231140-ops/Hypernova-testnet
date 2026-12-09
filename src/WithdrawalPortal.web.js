@@ -493,6 +493,11 @@ setMessage(
             Solde : {balance} {symbol}
           </p>
         )}
+{tokenBalances.map((token) => (
+  <p key={token.address} style={styles.balance}>
+    Token : {token.amount} {token.symbol}
+  </p>
+))}
 
         <label style={styles.label}>ADRESSE DE DESTINATION</label>
         <input
