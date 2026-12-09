@@ -92,13 +92,40 @@ const balanceSufficient = balanceCheckAvailable && parseEther(balance) >= parseE
           throw new Error("Le RPC ne correspond pas au réseau sélectionné.");
         }
 
-        const value = parseEther(amount);
+        let value = 0n;
+let gas;
 
-        const gas = await provider.estimateGas({
-          from: address,
-          to: destination,
-          value: 0n,
-        });
+if (selectedTokenAddress) {
+  const selectedToken = tokenBalances.find(
+    (token) => token.address.toLowerCase() === selectedTokenAddress.toLowerCase()
+  );
+
+  if (!selectedToken) {
+    throw new Error("Token sélectionné introuvable.");
+  }
+
+  const tokenValue = parseUnits(amount, selectedToken.decimals);
+
+  const tokenContract = new Contract(
+    selectedTokenAddress,
+    ["function transfer(address to, uint256 amount) returns (bool)"],
+    provider
+  );
+
+  gas = await tokenContract.transfer.estimateGas(
+    destination,
+    tokenValue,
+    { from: address }
+  );
+} else {
+  value = parseEther(amount);
+
+  gas = await provider.estimateGas({
+    from: address,
+    to: destination,
+    value: 0n,
+  });
+}
         if (cancelled) return;
 
         const feeData = await provider.getFeeData();
