@@ -708,7 +708,7 @@ setMessage(
         <button
           style={styles.primaryButton}
           onClick={sendWithdrawal}
-          disabled={!isConnected || loading || isEstimatingFee || !walletProvider || feeEstimateError !== "" || (balanceCheckAvailable && !balanceSufficient)}
+          disabled={!isConnected || loading || isEstimatingFee || !walletProvider || feeEstimateError !== "" || !balanceCheckAvailable || !balanceSufficient}
         >
           {loading ? "TRANSACTION EN COURS..." : "CONFIRMER LE RETRAIT"}
         </button>
