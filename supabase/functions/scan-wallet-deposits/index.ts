@@ -123,8 +123,8 @@ Deno.serve(async (req) => {
     // Première analyse : 20 derniers blocs.
     // Analyses suivantes : chevauchement de 12 blocs pour actualiser les confirmations.
     const startBlock = previousBlock > 0
-      Math.max(0, previousBlock - 200)
-      : Math.max(0, latestBlock - 19);
+  ? Math.max(0, previousBlock - 200)
+  : Math.max(0, latestBlock - 19);
 
     const endBlock = Math.min(startBlock + 19, latestBlock);
     const deposits: Record<string, unknown>[] = [];
