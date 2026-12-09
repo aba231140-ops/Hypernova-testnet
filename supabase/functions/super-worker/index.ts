@@ -259,7 +259,7 @@ const endBlock = Math.min(
       if (insertError) throw insertError;
     }
 
-    const newCursor = previousBlock;
+    const newCursor = Math.max(previousBlock, endBlock);
     const { error: cursorError } = await admin
       .from("wallet_deposit_scans")
       .upsert({
