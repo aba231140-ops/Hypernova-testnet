@@ -479,7 +479,10 @@ setMessage(
 
         <button
           style={styles.secondaryButton}
-          onClick={loadBalance}
+          onClick={async () => {
+  await loadBalance();
+  await loadTokenBalances();
+}}
           disabled={!isConnected || loading}
         >
           ACTUALISER MON SOLDE
