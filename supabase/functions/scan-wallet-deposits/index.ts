@@ -112,23 +112,10 @@ Deno.serve(async (req) => {
     const latestHex = await rpc(network.rpc, "eth_blockNumber", []);
     const latestBlock = hexNumber(latestHex);
 
-    const { data: scan } = await admin
-      .from("wallet_deposit_scans")
-      .select("last_scanned_block")
-      .eq("user_id", user.id)
-      .eq("wallet_address", walletAddress)
-      .eq("chain_id", chainId)
-      .maybeSingle();
-
-    const previousBlock = Number(scan?.last_scanned_block || 0);
-
-    // Première analyse : 20 derniers blocs.
-    // Analyses suivantes : chevauchement de 12 blocs pour actualiser les confirmations.
-    const startBlock = previousBlock > 0
-  ? Math.max(0, previousBlock - 11)
-  : Math.max(0, latestBlock - 19);
-
-    const endBlock = Math.min(startBlock + 19, latestBlock);
+        // Vérifie systématiquement les 20 blocs les plus récents.
+    // Le curseur précédent ne doit plus retarder les nouveaux dépôts.
+    const startBlock = Math.max(0, latestBlock - 19);
+    const endBlock = latestBlock;
     const deposits: Record<string, unknown>[] = [];
     const blockCache = new Map<number, any>();
     const tokenCache = new Map<string, { symbol: string; decimals: number }>();
