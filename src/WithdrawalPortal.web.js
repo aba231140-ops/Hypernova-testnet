@@ -486,6 +486,7 @@ if (selectedToken) {
 setDestination("");
 setAmount("");
 await loadBalance();
+await loadTokenBalances();
 setMessage(
   "✓ RETRAIT CONFIRMÉ. Hash : " + transaction.hash +
   (historyError ? " | ATTENTION : historique non enregistré." : " | Historique enregistré.")
