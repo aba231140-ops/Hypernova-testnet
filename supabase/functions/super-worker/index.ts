@@ -122,13 +122,17 @@ Deno.serve(async (req) => {
 
     const previousBlock = Number(scan?.last_scanned_block || 0);
 
-            // Priorité aux transactions récentes du réseau sélectionné.
-    const SCAN_BATCH_SIZE = 20;
+            // Reprise après le dernier bloc analysé.
+const SCAN_BATCH_SIZE = 20;
 
-    const startBlock = Math.max(
-      0,
-      latestBlock - SCAN_BATCH_SIZE + 1
-    );
+const startBlock = previousBlock > 0
+  ? previousBlock + 1
+  : Math.max(0, latestBlock - SCAN_BATCH_SIZE + 1);
+
+const endBlock = Math.min(
+  latestBlock,
+  startBlock + SCAN_BATCH_SIZE - 1
+);
 
     const endBlock = latestBlock;
     const deposits: Record<string, unknown>[] = [];
