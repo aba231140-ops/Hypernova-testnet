@@ -947,6 +947,14 @@ async function disconnectWallet() {
     );
   }
 }
+    function panel(title, content) {
+    return (
+      <View style={s.panel}>
+        <Text style={s.panelTitle}>{title}</Text>
+        {content}
+      </View>
+    );
+    }
   
 
   function action(label, callback, secondary = false, disabled = false) {
