@@ -664,7 +664,7 @@ setMessage(
           style={styles.input}
           value={amount}
           onChange={(event) => setAmount(event.target.value)}
-          placeholder={`Montant en ${symbol}`}
+          placeholder={`Montant en ${amountSymbol}`}
           inputMode="decimal"
         />
             {estimatedFee !== "" && totalRequired !== "" && (
