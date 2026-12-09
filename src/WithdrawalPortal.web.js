@@ -519,6 +519,7 @@ setDestination("");
 setAmount("");
 await loadBalance();
 await loadTokenBalances();
+    await loadWithdrawalHistory();
 setMessage(
   "✓ RETRAIT CONFIRMÉ. Hash : " + transaction.hash +
   (historyError ? " | ATTENTION : historique non enregistré." : " | Historique enregistré.")
