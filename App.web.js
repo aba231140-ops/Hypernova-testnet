@@ -279,6 +279,76 @@ const [xpError, setXpError] = useState("");
       const value = Number(BigInt(data.result)) / 1e18;
 
       setBalance(value.toFixed(5));
+      const { data: tokenRows, error: tokenQueryError } = await supabase
+  .from("wallet_deposits")
+  .select("token_address, token_symbol, token_decimals")
+  .eq("wallet_address", address.toLowerCase())
+  .eq("chain_id", chainId)
+  .eq("asset_type", "erc20")
+  .not("token_address", "is", null);
+
+if (tokenQueryError) throw tokenQueryError;
+
+const uniqueTokens = Array.from(
+  new Map(
+    (tokenRows || []).map(token => [
+      token.token_address.toLowerCase(),
+      token
+    ])
+  ).values()
+);
+
+const tokenResults = await Promise.all(
+  uniqueTokens.map(async token => {
+    try {
+      const callData =
+        "0x70a08231" +
+        address.toLowerCase().replace("0x", "").padStart(64, "0");
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "eth_call",
+          params: [{ to: token.token_address, data: callData }, "latest"]
+        })
+      });
+
+      const result = await response.json();
+      if (!response.ok || result.error || !result.result) {
+        throw new Error("Lecture ERC-20 impossible");
+      }
+
+      const raw = BigInt(result.result);
+      const decimals = Number(token.token_decimals ?? 18);
+      const divisor = 10n ** BigInt(decimals);
+      const whole = raw / divisor;
+      const fraction = (raw % divisor)
+        .toString()
+        .padStart(decimals, "0")
+        .slice(0, 6)
+        .replace(/0+$/, "");
+
+      return {
+        address: token.token_address,
+        symbol: token.token_symbol || "TOKEN",
+        amount: fraction
+          ? whole.toString() + "." + fraction
+          : whole.toString()
+      };
+    } catch {
+      return {
+        address: token.token_address,
+        symbol: token.token_symbol || "TOKEN",
+        amount: "Indisponible"
+      };
+    }
+  })
+);
+
+setTokenBalances(tokenResults);
     } catch (error) {
       setMessage(
         "Lecture du solde impossible sur ce réseau."
