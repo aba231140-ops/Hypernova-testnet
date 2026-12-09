@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from "react";
-import { BrowserProvider, JsonRpcProvider, isAddress, parseEther, formatEther } from "ethers";
+import { BrowserProvider, JsonRpcProvider, Contract, isAddress, parseEther, formatEther, parseUnits, formatUnits } from "ethers";
 import { supabase } from "./supabase";
 
 export default function WithdrawalPortal({
