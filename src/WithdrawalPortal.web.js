@@ -313,8 +313,14 @@ if (selectedTokenAddress) {
         throw new Error("Le portefeuille connecté ne correspond pas à l'adresse affichée.");
       }
 
-      const value = parseEther(amount);
-      const rpcUrls = {
+      
+let value = 0n;
+let tokenValue = 0n;
+let selectedToken = null;
+let estimatedGas;
+let transaction;
+
+const rpcUrls = {
   998: "https://rpc.hyperliquid-testnet.xyz/evm",
   11155111: "https://ethereum-sepolia-rpc.publicnode.com",
   97: "https://bsc-testnet-dataseed.bnbchain.org",
@@ -336,12 +342,50 @@ if (Number(rpcNetwork.chainId) !== chainId) {
 }
 
 const currentBalance = await balanceProvider.getBalance(sender);
-      const estimatedGas = await balanceProvider.estimateGas({
-  from: sender,
-  to: destination,
-  value,
-});
 
+if (selectedTokenAddress) {
+  selectedToken = tokenBalances.find(
+    (token) =>
+      token.address.toLowerCase() === selectedTokenAddress.toLowerCase()
+  );
+
+  if (!selectedToken) {
+    throw new Error("Token sélectionné introuvable.");
+  }
+
+  tokenValue = parseUnits(amount, selectedToken.decimals);
+
+  const tokenAbi = [
+    "function balanceOf(address owner) view returns (uint256)",
+    "function transfer(address to, uint256 amount) returns (bool)"
+  ];
+
+  const readToken = new Contract(
+    selectedTokenAddress,
+    tokenAbi,
+    balanceProvider
+  );
+
+  const tokenBalance = await readToken.balanceOf(sender);
+
+  if (tokenValue > tokenBalance) {
+    throw new Error("Solde insuffisant pour ce token.");
+  }
+
+  estimatedGas = await readToken.transfer.estimateGas(
+    destination,
+    tokenValue,
+    { from: sender }
+  );
+} else {
+  value = parseEther(amount);
+
+  estimatedGas = await balanceProvider.estimateGas({
+    from: sender,
+    to: destination,
+    value
+  });
+}
 
 const feeData = await balanceProvider.getFeeData();
 const latestBlock = await balanceProvider.getBlock("latest");
@@ -354,7 +398,7 @@ if (latestBlock?.baseFeePerGas != null) {
 
   transactionFees = {
     maxFeePerGas,
-    maxPriorityFeePerGas: priorityFee,
+    maxPriorityFeePerGas: priorityFee
   };
 } else {
   const gasPrice = feeData.gasPrice;
@@ -372,18 +416,48 @@ const feePerGas =
 const estimatedFee = estimatedGas * feePerGas;
 const feeWithMargin = (estimatedFee * 120n) / 100n;
 
-if (value + feeWithMargin > currentBalance) {
-  throw new Error("Solde insuffisant pour le montant et les frais de réseau.");
+const requiredNativeBalance = selectedToken
+  ? feeWithMargin
+  : value + feeWithMargin;
+
+if (requiredNativeBalance > currentBalance) {
+  throw new Error(
+    selectedToken
+      ? "Solde natif insuffisant pour payer les frais de réseau."
+      : "Solde insuffisant pour le montant et les frais de réseau."
+  );
 }
 
 setMessage("Confirme la transaction dans ton portefeuille.");
 
-const transaction = await signer.sendTransaction({
-  to: destination,
-  value,
-  gasLimit: (estimatedGas * 120n) / 100n,
-  ...transactionFees,
-});
+if (selectedToken) {
+  const tokenAbi = [
+    "function transfer(address to, uint256 amount) returns (bool)"
+  ];
+
+  const writeToken = new Contract(
+    selectedTokenAddress,
+    tokenAbi,
+    signer
+  );
+
+  transaction = await writeToken.transfer(
+    destination,
+    tokenValue,
+    {
+      gasLimit: (estimatedGas * 120n) / 100n,
+      ...transactionFees
+    }
+  );
+} else {
+  transaction = await signer.sendTransaction({
+    to: destination,
+    value,
+    gasLimit: (estimatedGas * 120n) / 100n,
+    ...transactionFees
+  });
+}
+    
       
 
 
