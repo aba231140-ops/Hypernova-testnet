@@ -1,0 +1,24 @@
+name: Deploy HYPERNOVA wallet deposits
+
+on:
+  push:
+    branches:
+      - feature/control-center-clean
+    paths:
+      - "supabase/functions/scan-wallet-deposits/**"
+      - ".github/workflows/deploy-wallet-deposits.yml"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Deploy scan-wallet-deposits
+        run: supabase functions deploy scan-wallet-deposits --project-ref knoenrgxdegsqmhlxobx --use-api --yes
