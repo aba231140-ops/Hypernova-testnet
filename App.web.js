@@ -241,8 +241,9 @@ const [xpError, setXpError] = useState("");
 
   async function loadBalance() {
     if (!isConnected || !address) {
-      setBalance("—");
-      return;
+  setBalance("—");
+  setTokenBalances([]);
+  return;
     }
 
     const url = rpcUrls[chainId];
