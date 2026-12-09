@@ -162,7 +162,7 @@ if (selectedTokenAddress) {
     return () => {
       cancelled = true;
     };
-  }, [destination, amount, address, isConnected, walletProvider, chainId]);
+  }, [destination, amount, address, isConnected, walletProvider, chainId, selectedTokenAddress, tokenBalances]);
   
 
   const loadBalance = async () => {
