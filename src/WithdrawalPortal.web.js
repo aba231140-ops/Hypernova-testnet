@@ -670,9 +670,13 @@ setMessage(
             {estimatedFee !== "" && totalRequired !== "" && (
   <div style={styles.info}>
     <p><strong>ESTIMATION DES FRAIS DE RÉSEAU</strong></p>
-    <p>Montant à envoyer : {amount} {symbol}</p>
-    <p>Frais estimés : {estimatedFee} {symbol}</p>
-    <p><strong>Total nécessaire : {totalRequired} {symbol}</strong></p>
+    <p>Montant à envoyer : {amount} {amountSymbol}</p>
+<p>Frais estimés : {estimatedFee} {symbol} (gaz natif)</p>
+<p>
+  <strong>
+    {selectedTokenAddress ? "Solde natif nécessaire pour le gaz :" : "Total nécessaire :"} {totalRequired} {symbol}
+  </strong>
+</p>
     <p style={{ color: "#8b9bb4", fontSize: 11 }}>
       Estimation indicative, susceptible de varier avant confirmation.
     </p>
