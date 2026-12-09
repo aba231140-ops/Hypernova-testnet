@@ -270,7 +270,7 @@ for (const deposit of pendingDeposits || []) {
       if (insertError) throw insertError;
     }
 
-    const newCursor = Math.max(previousBlock, endBlock);
+    const newCursor = endBlock;
     const { error: cursorError } = await admin
       .from("wallet_deposit_scans")
       .upsert({
