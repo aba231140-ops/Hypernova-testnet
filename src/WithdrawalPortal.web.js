@@ -53,7 +53,34 @@ const [totalRequired, setTotalRequired] = useState("");
   const symbol = activeNetwork?.nativeCurrency?.symbol || "ETH";
   const networkName = activeNetwork?.name || activeNetwork?.chainName || "Réseau sélectionné";
   const balanceCheckAvailable = balance !== "" && totalRequired !== "";
-const balanceSufficient = balanceCheckAvailable && parseEther(balance) >= parseEther(totalRequired);
+
+const selectedTokenForCheck = tokenBalances.find(
+  (token) =>
+    token.address.toLowerCase() === selectedTokenAddress.toLowerCase()
+);
+
+const tokenAmountSufficient = !selectedTokenAddress || (
+  selectedTokenForCheck !== undefined &&
+  amount !== "" &&
+  Number.isFinite(Number(amount)) &&
+  Number(amount) > 0 &&
+  (() => {
+    try {
+      return (
+        parseUnits(amount, selectedTokenForCheck.decimals) <=
+        BigInt(selectedTokenForCheck.rawBalance)
+      );
+    } catch {
+      return false;
+    }
+  })()
+);
+
+const balanceSufficient =
+  balanceCheckAvailable &&
+  parseEther(balance) >= parseEther(totalRequired) &&
+  tokenAmountSufficient;
+  
   
   useEffect(() => {
     let cancelled = false;
