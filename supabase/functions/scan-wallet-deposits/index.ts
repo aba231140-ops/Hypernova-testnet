@@ -240,6 +240,36 @@ Deno.serve(async (req) => {
         });
       }
     }
+    // Actualise les confirmations des dépôts déjà enregistrés.
+const { data: pendingDeposits, error: pendingError } = await admin
+  .from("wallet_deposits")
+  .select("transaction_hash,event_index,block_number")
+  .eq("user_id", user.id)
+  .eq("wallet_address", walletAddress)
+  .eq("chain_id", chainId)
+  .eq("status", "pending");
+
+if (pendingError) throw pendingError;
+
+for (const deposit of pendingDeposits || []) {
+  const confirmations = Math.max(
+    0,
+    latestBlock - Number(deposit.block_number) + 1
+  );
+
+  const status = confirmations >= 12 ? "confirmed" : "pending";
+
+  const { error } = await admin
+    .from("wallet_deposits")
+    .update({ confirmations, status })
+    .eq("user_id", user.id)
+    .eq("wallet_address", walletAddress)
+    .eq("chain_id", chainId)
+    .eq("transaction_hash", deposit.transaction_hash)
+    .eq("event_index", deposit.event_index);
+
+  if (error) throw error;
+}
 
     // Enregistre les dépôts et actualise les confirmations des événements revus.
     if (deposits.length > 0) {
