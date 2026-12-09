@@ -177,6 +177,67 @@ const balanceSufficient = balanceCheckAvailable && parseEther(balance) >= parseE
     setError(err.message || "Impossible de lire le solde.");
   }
 };
+    const loadTokenBalances = async () => {
+    if (!isConnected || !address || !chainId) {
+      setTokenBalances([]);
+      return;
+    }
+
+    try {
+      const { data: rows, error: queryError } = await supabase
+        .from("wallet_deposits")
+        .select("token_address, token_symbol, token_decimals")
+        .eq("wallet_address", address.toLowerCase())
+        .eq("chain_id", chainId)
+        .eq("asset_type", "erc20")
+        .not("token_address", "is", null);
+
+      if (queryError) throw queryError;
+
+      const uniqueTokens = [
+        ...new Map(
+          (rows || []).map((row) => [
+            row.token_address.toLowerCase(),
+            row
+          ])
+        ).values()
+      ];
+
+      const rpcUrls = {
+        998: "https://rpc.hyperliquid-testnet.xyz/evm",
+        11155111: "https://ethereum-sepolia-rpc.publicnode.com",
+        97: "https://bsc-testnet-dataseed.bnbchain.org",
+        80002: "https://polygon-amoy.drpc.org",
+        421614: "https://sepolia-rollup.arbitrum.io/rpc"
+      };
+
+      const rpcUrl = rpcUrls[chainId];
+      if (!rpcUrl) throw new Error("Réseau non pris en charge.");
+
+      const provider = new JsonRpcProvider(rpcUrl);
+      const abi = ["function balanceOf(address) view returns (uint256)"];
+
+      const balances = await Promise.all(
+        uniqueTokens.map(async (token) => {
+          const decimals = Number(token.token_decimals ?? 18);
+          const contract = new Contract(token.token_address, abi, provider);
+          const rawBalance = await contract.balanceOf(address);
+
+          return {
+            address: token.token_address,
+            symbol: token.token_symbol || "TOKEN",
+            decimals,
+            rawBalance: rawBalance.toString(),
+            amount: formatUnits(rawBalance, decimals)
+          };
+        })
+      );
+
+      setTokenBalances(balances);
+    } catch (err) {
+      setError(err.message || "Impossible de charger les soldes des tokens.");
+    }
+  };
 
   const sendWithdrawal = async () => {
   setError("");
