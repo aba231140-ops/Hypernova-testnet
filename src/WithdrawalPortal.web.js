@@ -507,6 +507,24 @@ setMessage(
           placeholder="0x..."
           autoComplete="off"
         />
+            <label style={styles.label}>CRYPTO À ENVOYER</label>
+<select
+  style={styles.input}
+  value={selectedTokenAddress}
+  onChange={(event) => {
+    setSelectedTokenAddress(event.target.value);
+    setAmount("");
+    setEstimatedFee("");
+    setTotalRequired("");
+  }}
+>
+  <option value="">ETH natif ({symbol})</option>
+  {tokenBalances.map((token) => (
+    <option key={token.address} value={token.address}>
+      {token.symbol} — {token.amount}
+    </option>
+  ))}
+</select>
 
         <label style={styles.label}>MONTANT À ENVOYER</label>
         <input
