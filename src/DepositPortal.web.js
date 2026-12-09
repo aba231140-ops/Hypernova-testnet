@@ -71,7 +71,7 @@ export default function DepositPortal({
 
     try {
       const { data, error: functionError } =
-        await supabase.functions.invoke("super-worker", {
+        await supabase.functions.invoke("scan-wallet-deposits", {
           body: {
             wallet_address: address,
             chain_id: chainId,
