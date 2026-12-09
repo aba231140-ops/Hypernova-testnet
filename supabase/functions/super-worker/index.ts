@@ -134,7 +134,6 @@ const endBlock = Math.min(
   startBlock + SCAN_BATCH_SIZE - 1
 );
 
-    const endBlock = latestBlock;
     const deposits: Record<string, unknown>[] = [];
     const blockCache = new Map<number, any>();
     const tokenCache = new Map<string, { symbol: string; decimals: number }>();
