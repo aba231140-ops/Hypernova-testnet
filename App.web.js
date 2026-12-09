@@ -909,24 +909,45 @@ async function loadXP() {
     }
   }
 
-  async function disconnectWallet() {
+  
+async function disconnectWallet() {
+  try {
+    const { error: signOutError } =
+      await supabase.auth.signOut();
+
+    if (signOutError) throw signOutError;
+
+    setIsHypernovaAdmin(false);
+    setTab("Accueil");
+    setXpTotal(0);
+    setXpHistory([]);
+    setXpError("");
+    setProfileData(null);
+    setDisplayNameInput("");
+    setProfileStatus(
+      "Connecte ton wallet pour créer ton profil."
+    );
+    setBalance("—");
+    setTokenBalances([]);
+
     try {
       await disconnect();
-      setBalance("—");
-      setMessage("");
-    } catch (error) {
-      setMessage("Déconnexion impossible.");
+      setMessage(
+        "Compte HYPERNOVA et portefeuille déconnectés."
+      );
+    } catch (walletError) {
+      setMessage(
+        "Compte HYPERNOVA déconnecté. Déconnexion du portefeuille à vérifier."
+      );
     }
-  }
-
-  function panel(title, content) {
-    return (
-      <View style={s.panel}>
-        <Text style={s.panelTitle}>{title}</Text>
-        {content}
-      </View>
+  } catch (error) {
+    setMessage(
+      error.message ||
+      "Impossible de déconnecter le compte HYPERNOVA."
     );
   }
+}
+  
 
   function action(label, callback, secondary = false, disabled = false) {
     return (
