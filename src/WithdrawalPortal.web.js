@@ -24,7 +24,6 @@ const [totalRequired, setTotalRequired] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [withdrawalHistory, setWithdrawalHistory] = useState([]);
-  useEffect(() => {
     const loadWithdrawalHistory = async () => {
     const { data: authData } = await supabase.auth.getUser();
     const userId = authData?.user?.id;
