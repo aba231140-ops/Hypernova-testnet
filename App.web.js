@@ -205,6 +205,7 @@ function AppContent() {
   const [tab, setTab] = useState("Accueil");
   const [isHypernovaAdmin, setIsHypernovaAdmin] = useState(false);
   const [balance, setBalance] = useState("—");
+  const [tokenBalances, setTokenBalances] = useState([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [supabaseStatus, setSupabaseStatus] = useState("Test non effectué");
