@@ -1046,6 +1046,21 @@ async function loadXP() {
                   : balance + " " +
                     activeNetwork.nativeCurrency.symbol}
               </Text>
+{tokenBalances.length > 0 ? (
+  <View style={{ marginTop: 12 }}>
+    <Text style={{ color: "#00D5FF", fontWeight: "bold", marginBottom: 6 }}>
+      ACTIFS ERC-20
+    </Text>
+    {tokenBalances.map(token => (
+      <Text
+        key={token.address}
+        style={{ color: "#A8B8CC", fontSize: 13, marginTop: 4 }}
+      >
+        {token.amount} {token.symbol}
+      </Text>
+    ))}
+  </View>
+) : null}
 
               {action(
                 "ACTUALISER",
