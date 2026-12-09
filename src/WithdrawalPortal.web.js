@@ -51,6 +51,7 @@ const [totalRequired, setTotalRequired] = useState("");
     
   const chainId = Number(activeNetwork?.id || activeNetwork?.chainId);
   const symbol = activeNetwork?.nativeCurrency?.symbol || "ETH";
+  const networkName = activeNetwork?.name || activeNetwork?.chainName || "Réseau";
   const selectedTokenForDisplay = tokenBalances.find(
   (token) =>
     token.address.toLowerCase() === selectedTokenAddress.toLowerCase()
