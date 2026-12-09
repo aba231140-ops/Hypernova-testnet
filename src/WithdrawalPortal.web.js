@@ -26,26 +26,27 @@ const [totalRequired, setTotalRequired] = useState("");
   const [withdrawalHistory, setWithdrawalHistory] = useState([]);
   useEffect(() => {
   const loadWithdrawalHistory = async () => {
-    const { data: authData } = await supabase.auth.getUser();
-    const userId = authData?.user?.id;
+  const { data: authData } = await supabase.auth.getUser();
+  const userId = authData?.user?.id;
 
-    if (!userId) {
-      setWithdrawalHistory([]);
-      return;
-    }
+  if (!userId) {
+    setWithdrawalHistory([]);
+    return;
+  }
 
-    const { data, error } = await supabase
-      .from("withdrawal_history")
-      .select("*")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(20);
+  const { data, error } = await supabase
+    .from("withdrawal_history")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(20);
 
-    if (!error) {
-      setWithdrawalHistory(data || []);
-    }
-  };
+  if (!error) {
+    setWithdrawalHistory(data || []);
+  }
+};
 
+useEffect(() => {
   loadWithdrawalHistory();
 }, []);
 
