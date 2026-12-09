@@ -476,7 +476,7 @@ if (selectedToken) {
     destination_address: destination,
     network_name: networkName,
     chain_id: chainId,
-    token_symbol: symbol,
+    token_symbol: selectedToken ? selectedToken.symbol : symbol,
     amount: amount,
     transaction_hash: transaction.hash,
     status: "confirmed",
