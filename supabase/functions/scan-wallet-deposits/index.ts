@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
 
         // Vérifie systématiquement les 20 blocs les plus récents.
     // Le curseur précédent ne doit plus retarder les nouveaux dépôts.
-    const startBlock = Math.max(0, latestBlock - 19);
+    const startBlock = Math.max(0, latestBlock - 99);
     const endBlock = latestBlock;
     const deposits: Record<string, unknown>[] = [];
     const blockCache = new Map<number, any>();
