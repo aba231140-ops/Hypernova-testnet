@@ -114,7 +114,8 @@ if (data?.error) throw new Error(data.error);
           (err.message || "erreur inconnue")
       );
     } finally {
-      setScanning(false);
+  scanInProgress.current = false;
+  setScanning(false);
     }
   };
 
