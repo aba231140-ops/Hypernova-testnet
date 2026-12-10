@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
     const latestHex = await rpc(network.rpc, "eth_blockNumber", []);
     const latestBlock = hexNumber(latestHex);
 
-        // Vérifie systématiquement les 20 blocs les plus récents.
+        // Vérifie systématiquement les 100 blocs les plus récents.
     // Le curseur précédent ne doit plus retarder les nouveaux dépôts.
     const startBlock = Math.max(0, latestBlock - 99);
     const endBlock = latestBlock;
