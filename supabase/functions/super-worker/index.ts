@@ -11,7 +11,7 @@ const corsHeaders = {
 const NETWORKS: Record<number, { rpc: string; symbol: string }> = {
   998: { rpc: "https://rpc.hyperliquid-testnet.xyz/evm", symbol: "HYPE" },
   11155111: { rpc: "https://rpc.sepolia.ethpandaops.io", symbol: "ETH" },
-  97: { rpc: "https://bsc-testnet-rpc.publicnode.com", symbol: "tBNB" },
+  97: { rpc: "https://bsc-prebsc-dataseed.bnbchain.org", symbol: "tBNB" },
   80002: { rpc: "https://polygon-amoy-bor-rpc.publicnode.com", symbol: "POL" },
   421614: { rpc: "https://sepolia-rollup.arbitrum.io/rpc", symbol: "ETH" },
 };
