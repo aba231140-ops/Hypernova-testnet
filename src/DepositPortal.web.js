@@ -59,7 +59,15 @@ const scanInProgress = useRef(false);
     loadDeposits();
   }, [loadDeposits]);
 
-  const scanDeposits = async () => {
+  const scanDeposits = useCallback(async () => {
+    if (scanInProgress.current) return;
+
+    if (!isConnected || !address || !chainId) {
+      setError("Connecte ton portefeuille et sélectionne un réseau.");
+      return;
+    }
+
+    scanInProgress.current = true;
     if (!isConnected || !address || !chainId) {
       setError("Connecte ton portefeuille et sélectionne un réseau.");
       return;
