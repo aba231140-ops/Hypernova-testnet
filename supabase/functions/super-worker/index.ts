@@ -253,6 +253,7 @@ Deno.serve(async (req) => {
     const results: Record<string, unknown>[] = [];
 
     for (const target of targets) {
+            try {
       const network = NETWORKS[target.chain_id];
 
       const latestHex = await rpc(
