@@ -116,6 +116,17 @@ const scanInProgress = useRef(false);
       setScanning(false);
     }
   }, [isConnected, address, chainId, loadDeposits]);
+    useEffect(() => {
+    if (!isConnected || !address || !chainId) return;
+
+    scanDeposits();
+
+    const intervalId = setInterval(() => {
+      scanDeposits();
+    }, 60000);
+
+    return () => clearInterval(intervalId);
+  }, [isConnected, address, chainId, scanDeposits]);
 
   const copyAddress = async () => {
     if (!address) return;
