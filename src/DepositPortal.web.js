@@ -83,8 +83,8 @@ const scanInProgress = useRef(false);
           body: {
             wallet_address: address,
             chain_id: chainId,
-          },
-        });
+              }
+  }, [isConnected, address, chainId, loadDeposits]);
 
       if (functionError) {
   let detail = functionError.message || "Erreur de la fonction.";
