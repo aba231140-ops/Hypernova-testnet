@@ -15,7 +15,7 @@ export default function DepositPortal({
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [scanDetails, setScanDetails] = useState(null);
-
+const scanInProgress = useRef(false);
   const chainId = Number(activeNetwork?.id || activeNetwork?.chainId);
 
   const explorerUrl =
