@@ -12,7 +12,7 @@ const NETWORKS: Record<number, { rpc: string; symbol: string }> = {
   998: { rpc: "https://rpc.hyperliquid-testnet.xyz/evm", symbol: "HYPE" },
   11155111: { rpc: "https://rpc.sepolia.ethpandaops.io", symbol: "ETH" },
   97: { rpc: "https://bsc-prebsc-dataseed.bnbchain.org", symbol: "tBNB" },
-  80002: { rpc: "https://polygon-amoy.drpc.org", symbol: "POL" },
+  80002: { rpc: "https://polygon-amoy.gateway.tenderly.co", symbol: "POL" },
   421614: { rpc: "https://sepolia-rollup.arbitrum.io/rpc", symbol: "ETH" },
 };
 
