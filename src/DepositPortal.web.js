@@ -59,7 +59,7 @@ const scanInProgress = useRef(false);
     loadDeposits();
   }, [loadDeposits]);
 
-  const scanDeposits = useCallback(async () => {
+    const scanDeposits = useCallback(async () => {
     if (scanInProgress.current) return;
 
     if (!isConnected || !address || !chainId) {
@@ -68,11 +68,6 @@ const scanInProgress = useRef(false);
     }
 
     scanInProgress.current = true;
-    if (!isConnected || !address || !chainId) {
-      setError("Connecte ton portefeuille et sélectionne un réseau.");
-      return;
-    }
-
     setScanning(true);
     setError("");
     setMessage("");
@@ -83,23 +78,26 @@ const scanInProgress = useRef(false);
           body: {
             wallet_address: address,
             chain_id: chainId,
-              }
-  }, [isConnected, address, chainId, loadDeposits]);
+          },
+        });
 
       if (functionError) {
-  let detail = functionError.message || "Erreur de la fonction.";
+        let detail = functionError.message || "Erreur de la fonction.";
 
-  if (functionError.context && typeof functionError.context.json === "function") {
-    try {
-      const payload = await functionError.context.json();
-      detail = payload?.error || payload?.message || detail;
-    } catch {}
-  }
+        if (
+          functionError.context &&
+          typeof functionError.context.json === "function"
+        ) {
+          try {
+            const payload = await functionError.context.json();
+            detail = payload?.error || payload?.message || detail;
+          } catch {}
+        }
 
-  throw new Error(detail);
-}
+        throw new Error(detail);
+      }
 
-if (data?.error) throw new Error(data.error);
+      if (data?.error) throw new Error(data.error);
       setScanDetails(data);
 
       setMessage(
@@ -114,10 +112,10 @@ if (data?.error) throw new Error(data.error);
           (err.message || "erreur inconnue")
       );
     } finally {
-  scanInProgress.current = false;
-  setScanning(false);
+      scanInProgress.current = false;
+      setScanning(false);
     }
-  };
+  }, [isConnected, address, chainId, loadDeposits]);
 
   const copyAddress = async () => {
     if (!address) return;
