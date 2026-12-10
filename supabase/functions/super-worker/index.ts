@@ -464,13 +464,29 @@ Deno.serve(async (req) => {
         if (error) throw error;
       }
 
-      results.push({
+            results.push({
         wallet_address: target.address,
         chain_id: target.chain_id,
         scanned_from: startBlock,
         scanned_to: endBlock,
         deposits_detected: deposits.length,
+        success: true,
       });
+      } catch (error) {
+        console.error(
+          `[super-worker] Erreur réseau ${target.chain_id}, portefeuille ${target.address}:`,
+          error,
+        );
+
+        results.push({
+          wallet_address: target.address,
+          chain_id: target.chain_id,
+          success: false,
+          error: error instanceof Error
+            ? error.message
+            : "Erreur inconnue.",
+        });
+      }
     }
 
     return json({
