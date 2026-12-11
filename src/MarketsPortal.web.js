@@ -1,6 +1,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "./supabase";
+import Svg, { Line, Rect } from "react-native-svg";
 import {
   View,
   Text,
