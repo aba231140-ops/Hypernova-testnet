@@ -29,7 +29,6 @@ contract HypernovaToken is ERC20, ERC20Capped, AccessControl {
         ERC20Capped(_capFor(decimals_))
     {
         require(admin_ != address(0), "Hypernova: zero admin");
-        require(decimals_ <= 18, "Hypernova: decimals above 18");
 
         _tokenDecimals = decimals_;
 
