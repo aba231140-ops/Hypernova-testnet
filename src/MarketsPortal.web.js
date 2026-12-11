@@ -718,6 +718,27 @@ const s = StyleSheet.create({
     fontSize: 15,
     fontWeight: "900"
   },
+    chartCard: {
+    backgroundColor: "#071224",
+    borderColor: "#00A9D6",
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 12
+  },
+  chartPrice: {
+    color: "#FFFFFF",
+    fontSize: 22,
+    fontWeight: "900",
+    marginTop: 8
+  },
+  chartCaption: {
+    color: "#8193AE",
+    fontSize: 8,
+    fontWeight: "800",
+    letterSpacing: 0.8,
+    marginTop: 8
+  },
   networkInfo: {
     flex: 1
   },
