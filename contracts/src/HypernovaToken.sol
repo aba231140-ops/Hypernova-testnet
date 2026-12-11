@@ -37,12 +37,13 @@ contract HypernovaToken is ERC20, ERC20Capped, AccessControl {
     }
 
     function decimals() public view override returns (uint8) {
-        return _tokenDecimals;
+    return _tokenDecimals;
+}
+
 function _capFor(uint8 decimals_) private pure returns (uint256) {
     require(decimals_ <= 18, "Hypernova: decimals above 18");
     return MAX_SUPPLY_TOKENS * (10 ** uint256(decimals_));
 }
-    }
 
     function mint(
         address recipient,
