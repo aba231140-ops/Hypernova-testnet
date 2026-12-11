@@ -1,7 +1,6 @@
-
 name: HYPERNOVA Deployment Gas Simulation
 
-on:
+"on":
   workflow_dispatch:
 
 jobs:
