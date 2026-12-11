@@ -6,6 +6,7 @@ import {HypernovaToken} from "../src/HypernovaToken.sol";
 
 interface Vm {
     function prank(address sender) external;
+
     function expectEmit(
         bool checkTopic1,
         bool checkTopic2,
@@ -40,29 +41,35 @@ contract HypernovaTokenTest {
         );
     }
 
+    // Test 1: initial supply must be zero.
     function testInitialSupplyIsZero() public view {
         require(token.totalSupply() == 0, "Initial supply is not zero");
     }
 
-    
-function testRevokedMinterCannotMint() public {
-    vm.prank(ADMIN);
-    token.revokeRole(token.MINTER_ROLE(), ADMIN);
+    // Test 2: maximum supply must be one billion tokens.
+    function testMaximumSupplyIsOneBillion() public view {
+        uint256 expectedCap = 1_000_000_000 * 10 ** 18;
 
-    vm.prank(ADMIN);
-    (bool success,) = address(token).call(
-        abi.encodeWithSelector(
-            token.mint.selector,
-            USER,
-            100,
-            bytes32("FAUCET")
-        )
-    );
+        require(token.cap() == expectedCap, "Incorrect maximum supply");
+    }
 
-    require(!success, "Revoked minter still has permission");
-}
+    // Test 3: only an authorized minter can mint.
+    function testOnlyMinterCanMint() public {
+        vm.prank(USER);
 
+        (bool success,) = address(token).call(
+            abi.encodeWithSelector(
+                token.mint.selector,
+                USER,
+                100,
+                bytes32("FAUCET")
+            )
+        );
 
+        require(!success, "Unauthorized mint succeeded");
+    }
+
+    // Test 4: minting cannot exceed the maximum supply.
     function testMintCannotExceedCap() public {
         uint256 maximum = token.cap();
 
@@ -83,8 +90,12 @@ function testRevokedMinterCannotMint() public {
         require(!success, "Maximum supply exceeded");
     }
 
+    // Test 5: a revoked minter cannot mint.
     function testRevokedMinterCannotMint() public {
+        vm.prank(ADMIN);
         token.revokeRole(token.MINTER_ROLE(), ADMIN);
+
+        vm.prank(ADMIN);
 
         (bool success,) = address(token).call(
             abi.encodeWithSelector(
@@ -98,6 +109,7 @@ function testRevokedMinterCannotMint() public {
         require(!success, "Revoked minter still has permission");
     }
 
+    // Test 6: minting emits the allocation event.
     function testMintEmitsAllocationEvent() public {
         bytes32 allocation = bytes32("FAUCET");
         uint256 amount = 100;
