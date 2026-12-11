@@ -269,6 +269,23 @@ for (const deposit of pendingDeposits || []) {
         });
       if (insertError) throw insertError;
     }
+    
+    // Synchronise le curseur partagé après une analyse manuelle réussie.
+    const newCursor = endBlock;
+    const { error: cursorError } = await admin
+      .from("wallet_deposit_scans")
+      .upsert({
+        user_id: user.id,
+        wallet_address: walletAddress,
+        chain_id: chainId,
+        last_scanned_block: newCursor,
+        updated_at: new Date().toISOString(),
+      }, {
+        onConflict: "user_id,wallet_address,chain_id",
+      });
+
+    if (cursorError) throw cursorError;
+    
 
 
     return json({
