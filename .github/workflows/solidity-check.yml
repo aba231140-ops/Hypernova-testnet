@@ -8,6 +8,7 @@ on:
     paths:
       - "contracts/**"
       - ".github/workflows/solidity-check.yml"
+
   pull_request:
     branches:
       - feature/token-supply-control
@@ -28,7 +29,7 @@ jobs:
         with:
           version: stable
 
-            - name: Install OpenZeppelin
+      - name: Install OpenZeppelin
         working-directory: contracts
         run: forge install OpenZeppelin/openzeppelin-contracts@v5.2.0 --no-commit
 
@@ -37,3 +38,4 @@ jobs:
         run: |
           forge build
           forge test -vv
+          
