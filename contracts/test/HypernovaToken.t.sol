@@ -91,23 +91,27 @@ contract HypernovaTokenTest {
     }
 
     // Test 5: a revoked minter cannot mint.
-    function testRevokedMinterCannotMint() public {
-        vm.prank(ADMIN);
-        token.revokeRole(token.MINTER_ROLE(), ADMIN);
+    
+function testRevokedMinterCannotMint() public {
+    bytes32 minterRole = token.MINTER_ROLE();
 
-        vm.prank(ADMIN);
+    vm.prank(ADMIN);
+    token.revokeRole(minterRole, ADMIN);
 
-        (bool success,) = address(token).call(
-            abi.encodeWithSelector(
-                token.mint.selector,
-                USER,
-                100,
-                bytes32("FAUCET")
-            )
-        );
+    vm.prank(ADMIN);
 
-        require(!success, "Revoked minter still has permission");
-    }
+    (bool success,) = address(token).call(
+        abi.encodeWithSelector(
+            token.mint.selector,
+            USER,
+            100,
+            bytes32("FAUCET")
+        )
+    );
+
+    require(!success, "Revoked minter still has permission");
+}
+
 
     // Test 6: minting emits the allocation event.
     function testMintEmitsAllocationEvent() public {
