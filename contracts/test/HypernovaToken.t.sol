@@ -212,4 +212,31 @@ contract HypernovaTokenTest {
 
         require(!success, "Empty allocation accepted");
     }
+
+    // Test 13: Admin can grant and revoke minter without losing admin rights.
+    function testAdminCanManageMinterRole() public {
+        bytes32 minterRole = token.MINTER_ROLE();
+
+        vm.prank(ADMIN);
+        token.grantRole(minterRole, USER);
+
+        require(
+            token.hasRole(minterRole, USER),
+            "Admin could not grant minter role"
+        );
+
+        vm.prank(ADMIN);
+        token.revokeRole(minterRole, USER);
+
+        require(
+            !token.hasRole(minterRole, USER),
+            "Admin could not revoke minter role"
+        );
+
+        require(
+            token.hasRole(token.DEFAULT_ADMIN_ROLE(), ADMIN),
+            "Admin lost admin role"
+        );
+    }
+
 }
