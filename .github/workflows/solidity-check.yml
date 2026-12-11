@@ -32,7 +32,8 @@ jobs:
         working-directory: contracts
         run: forge install OpenZeppelin/openzeppelin-contracts@v5.2.0 --no-commit
 
-      - name: Compile contracts
+            - name: Compile and test contracts
         working-directory: contracts
-        run: forge build
-        
+        run: |
+          forge build
+          forge test -vv
