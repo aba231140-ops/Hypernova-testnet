@@ -28,7 +28,54 @@ const [chartLoading, setChartLoading] = useState(false);
 const [chartError, setChartError] = useState("");
   const [chartTimeframe, setChartTimeframe] = useState("1H");
 
-  const loadPoolChart = async (pool) => {
+  
+const loadPoolChart = useCallback(async (pool, timeframe = chartTimeframe) => {
+  if (!pool) return;
+
+  const intervalConfig = {
+    "1M": { timeframe: "minute", aggregate: 1, limit: 60 },
+    "5M": { timeframe: "minute", aggregate: 5, limit: 60 },
+    "15M": { timeframe: "minute", aggregate: 15, limit: 64 },
+    "1H": { timeframe: "hour", aggregate: 1, limit: 24 },
+    "4H": { timeframe: "hour", aggregate: 4, limit: 42 },
+    "1J": { timeframe: "day", aggregate: 1, limit: 30 },
+  };
+
+  const interval = intervalConfig[timeframe] || intervalConfig["1H"];
+
+  setSelectedPool(pool);
+  setChartLoading(true);
+  setChartError("");
+
+  try {
+    const url =
+      `https://api.geckoterminal.com/api/v2/networks/${pool.network_slug}/pools/${pool.pool_address}/ohlcv/${interval.timeframe}?aggregate=${interval.aggregate}&limit=${interval.limit}&currency=usd`;
+
+    const response = await fetch(url, {
+      headers: {
+        Accept: "application/json;version=20230203",
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Erreur API : HTTP ${response.status}`);
+    }
+
+    const result = await response.json();
+    const candles = result.data?.attributes?.ohlcv_list || [];
+
+    if (candles.length === 0) {
+      throw new Error("Aucun historique disponible pour cet intervalle.");
+    }
+
+    setChartData([...candles].reverse());
+  } catch (error) {
+    setChartError(error.message || "Impossible de charger le graphique.");
+  } finally {
+    setChartLoading(false);
+  }
+}, [chartTimeframe]);
+  
   if (!pool) return;
 
   setSelectedPool(pool);
