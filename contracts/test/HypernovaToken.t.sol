@@ -41,6 +41,49 @@ contract HypernovaTokenTest {
         );
     }
 
+    // Test 10: The admin wallet must hold both separate permissions.
+    function testAdminHasBothRoles() public view {
+        require(
+            token.hasRole(token.DEFAULT_ADMIN_ROLE(), ADMIN),
+            "Admin role missing"
+        );
+        require(
+            token.hasRole(token.MINTER_ROLE(), ADMIN),
+            "Minter role missing"
+        );
+    }
+
+    // Test 11: A regular user cannot grant the minter permission.
+    function testNonAdminCannotGrantMinterRole() public {
+        vm.prank(USER);
+
+        (bool success,) = address(token).call(
+            abi.encodeWithSignature(
+                "grantRole(bytes32,address)",
+                token.MINTER_ROLE(),
+                USER
+            )
+        );
+
+        require(!success, "Non-admin granted minter role");
+    }
+
+    // Test 12: A regular user cannot revoke the admin permission.
+    function testNonAdminCannotRevokeAdminRole() public {
+        vm.prank(USER);
+
+        (bool success,) = address(token).call(
+            abi.encodeWithSignature(
+                "revokeRole(bytes32,address)",
+                token.DEFAULT_ADMIN_ROLE(),
+                ADMIN
+            )
+        );
+
+        require(!success, "Non-admin revoked admin role");
+    }
+
+
     // Test 1: Initial supply must be zero.
     function testInitialSupplyIsZero() public view {
         require(token.totalSupply() == 0, "Initial supply is not zero");
