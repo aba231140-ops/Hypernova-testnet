@@ -74,42 +74,6 @@ const loadPoolChart = useCallback(async (pool, timeframe = chartTimeframe) => {
     setChartLoading(false);
   }
 }, [chartTimeframe]);
-  
-  if (!pool) return;
-
-  setSelectedPool(pool);
-  setChartLoading(true);
-  setChartError("");
-  setChartData([]);
-
-  try {
-    const url =
-      `https://api.geckoterminal.com/api/v2/networks/${pool.network_slug}/pools/${pool.pool_address}/ohlcv/hour?aggregate=1&limit=24&currency=usd`;
-
-    const response = await fetch(url, {
-      headers: {
-        Accept: "application/json;version=20230203",
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`Erreur API : HTTP ${response.status}`);
-    }
-
-    const result = await response.json();
-    const candles = result.data?.attributes?.ohlcv_list || [];
-
-    if (candles.length === 0) {
-      throw new Error("Aucun historique disponible.");
-    }
-
-    setChartData(candles.reverse());
-  } catch (error) {
-    setChartError(error.message || "Impossible de charger le graphique.");
-  } finally {
-    setChartLoading(false);
-  }
-};
   useEffect(() => {
     let mounted = true;
 
