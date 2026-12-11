@@ -260,6 +260,64 @@ export default function MarketsPortal({
               </Text>
             ) : null}
           </>
+                ) : section === "Pools" ? (
+          <>
+            <Text style={s.panelSubtitle}>
+              Données publiques externes · Actualisation automatique
+            </Text>
+
+            {marketLoading ? (
+              <Text style={s.empty}>Chargement des pools...</Text>
+            ) : null}
+
+            {marketError ? (
+              <Text style={s.empty}>
+                Erreur de lecture : {marketError}
+              </Text>
+            ) : null}
+
+            {!marketLoading && !marketError && marketPools.length === 0 ? (
+              <Text style={s.empty}>
+                Aucun pool disponible pour le moment.
+              </Text>
+            ) : null}
+
+            {marketPools.map(pool => (
+              <View key={pool.id} style={s.networkCard}>
+                <View style={s.networkInfo}>
+                  <Text style={s.networkName}>
+                    {pool.pool_name ||
+                      `${pool.base_token_symbol || "?"}/${pool.quote_token_symbol || "?"}`}
+                  </Text>
+
+                  <Text style={s.networkDetail}>
+                    {pool.network_slug.toUpperCase()} · {pool.base_token_symbol || "?"}/{pool.quote_token_symbol || "?"}
+                  </Text>
+
+                  <Text style={s.networkDetail}>
+                    Prix : {pool.price_usd == null
+                      ? "—"
+                      : `$${Number(pool.price_usd).toLocaleString(undefined, { maximumFractionDigits: 8 })}`}
+                  </Text>
+
+                  <Text style={s.networkDetail}>
+                    Volume 24 h : {pool.volume_24h_usd == null
+                      ? "—"
+                      : `$${Number(pool.volume_24h_usd).toLocaleString(undefined, { maximumFractionDigits: 0 })}`}
+                  </Text>
+                </View>
+
+                <View style={s.networkRight}>
+                  <Text style={s.networkState}>RÉFÉRENCE EXTERNE</Text>
+                  <Text style={s.networkDetail}>
+                    Liquidité : {pool.reserve_usd == null
+                      ? "—"
+                      : `$${Number(pool.reserve_usd).toLocaleString(undefined, { maximumFractionDigits: 0 })}`}
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </>
         ) : (
           <View style={s.comingSoon}>
             <Text style={s.comingIcon}>
