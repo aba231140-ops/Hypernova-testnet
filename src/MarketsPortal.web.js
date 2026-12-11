@@ -344,6 +344,37 @@ const loadPoolChart = useCallback(async (pool, timeframe = chartTimeframe) => {
     <Text style={s.networkName}>
       GRAPHIQUE · {selectedPool.pool_name}
     </Text>
+ 
+<View style={{ flexDirection: "row", flexWrap: "wrap", marginVertical: 12 }}>
+  {["1M", "5M", "15M", "1H", "4H", "1J"].map(interval => (
+    <TouchableOpacity
+      key={interval}
+      onPress={() => {
+        setChartTimeframe(interval);
+        loadPoolChart(selectedPool, interval);
+      }}
+      style={{
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        marginRight: 6,
+        marginBottom: 6,
+        borderRadius: 7,
+        borderWidth: 1,
+        borderColor: chartTimeframe === interval ? "#00BFEA" : "#2B3C56",
+        backgroundColor: chartTimeframe === interval ? "#075B91" : "transparent"
+      }}
+    >
+      <Text style={{
+        color: chartTimeframe === interval ? "#FFFFFF" : "#9AAAC5",
+        fontSize: 11,
+        fontWeight: "800"
+      }}>
+        {interval}
+      </Text>
+    </TouchableOpacity>
+  ))}
+</View>
+
 
     {chartLoading ? (
       <Text style={s.empty}>Chargement du graphique...</Text>
