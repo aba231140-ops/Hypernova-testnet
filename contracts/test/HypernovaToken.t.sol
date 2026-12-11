@@ -64,6 +64,47 @@ contract HypernovaTokenTest {
                 100,
                 bytes32("FAUCET")
             )
+    // Test 7: minting to the zero address must fail.
+    function testMintRejectsZeroAddress() public {
+        vm.prank(ADMIN);
+        (bool success,) = address(token).call(
+            abi.encodeWithSelector(
+                token.mint.selector,
+                address(0),
+                100,
+                bytes32("FAUCET")
+            )
+        );
+        require(!success, "Zero address accepted");
+    }
+
+    // Test 8: minting zero tokens must fail.
+    function testMintRejectsZeroAmount() public {
+        vm.prank(ADMIN);
+        (bool success,) = address(token).call(
+            abi.encodeWithSelector(
+                token.mint.selector,
+                USER,
+                0,
+                bytes32("FAUCET")
+            )
+        );
+        require(!success, "Zero amount accepted");
+    }
+
+    // Test 9: minting without an allocation must fail.
+    function testMintRejectsEmptyAllocation() public {
+        vm.prank(ADMIN);
+        (bool success,) = address(token).call(
+            abi.encodeWithSelector(
+                token.mint.selector,
+                USER,
+                100,
+                bytes32(0)
+            )
+        );
+        require(!success, "Empty allocation accepted");
+    }
         );
 
         require(!success, "Unauthorized mint succeeded");
