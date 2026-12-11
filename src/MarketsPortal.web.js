@@ -156,6 +156,7 @@ const loadPoolChart = useCallback(async (pool, timeframe = chartTimeframe) => {
       unsubscribe();
     };
   }, [selectedPool]);
+    const visibleNetworks = useMemo(() => {
     return networks.filter(network => {
       const matchesNetwork =
         networkFilter === "Tous" ||
