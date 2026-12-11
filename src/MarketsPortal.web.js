@@ -15,9 +15,44 @@ export default function MarketsPortal({
   activeNetwork,
   onSelectNetwork
 }) {
-  const [section, setSection] = useState("Overview");
+    const [section, setSection] = useState("Overview");
   const [query, setQuery] = useState("");
   const [networkFilter, setNetworkFilter] = useState("Tous");
+  const [marketPools, setMarketPools] = useState([]);
+  const [marketLoading, setMarketLoading] = useState(true);
+  const [marketError, setMarketError] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadMarketPools = async () => {
+      const { data, error } = await supabase
+        .from("market_pools")
+        .select("*")
+        .order("volume_24h_usd", { ascending: false })
+        .limit(100);
+
+      if (!mounted) return;
+
+      if (error) {
+        setMarketError(error.message);
+      } else {
+        setMarketPools(data || []);
+        setMarketError("");
+      }
+
+      setMarketLoading(false);
+    };
+
+    loadMarketPools();
+
+    const refreshTimer = setInterval(loadMarketPools, 60000);
+
+    return () => {
+      mounted = false;
+      clearInterval(refreshTimer);
+    };
+  }, []);
 
   const visibleNetworks = useMemo(() => {
     return networks.filter(network => {
