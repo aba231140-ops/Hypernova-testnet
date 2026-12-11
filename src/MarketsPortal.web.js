@@ -26,6 +26,7 @@ export default function MarketsPortal({
 const [chartData, setChartData] = useState([]);
 const [chartLoading, setChartLoading] = useState(false);
 const [chartError, setChartError] = useState("");
+  const [chartTimeframe, setChartTimeframe] = useState("1H");
 
   const loadPoolChart = async (pool) => {
   if (!pool) return;
