@@ -1,0 +1,38 @@
+
+name: HYPERNOVA Deployment Gas Simulation
+
+on:
+  workflow_dispatch:
+
+jobs:
+  simulate:
+    if: github.ref == 'refs/heads/feature/token-supply-control'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout token supply branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/token-supply-control
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: Install OpenZeppelin
+        working-directory: contracts
+        run: forge install OpenZeppelin/openzeppelin-contracts@v5.2.0 --no-commit
+
+      - name: Simulate deployment without broadcasting
+        working-directory: contracts
+        env:
+          ADMIN_ADDRESS: 0x7E9fe04B3317322BB26aEa93E058328304E28508
+        run: |
+          forge script script/DeployHypernova.s.sol:DeployHypernova \
+            --rpc-url https://rpc.hyperliquid-testnet.xyz/evm \
+            --sender "$ADMIN_ADDRESS" \
+            -vvvv
+            
