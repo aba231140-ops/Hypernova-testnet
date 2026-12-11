@@ -257,7 +257,7 @@ onSwap: async (swap) => {
     return () => {
       unsubscribe();
     };
-  }, [selectedPool]);
+  }, [selectedPool, chartTimeframe]);
     const visibleNetworks = useMemo(() => {
     return networks.filter(network => {
       const matchesNetwork =
