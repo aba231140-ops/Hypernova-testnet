@@ -327,6 +327,66 @@ const [chartError, setChartError] = useState("");
                 Aucun pool disponible pour le moment.
               </Text>
             ) : null}
+{selectedPool && (
+  <View style={s.chartCard}>
+    <Text style={s.networkName}>
+      GRAPHIQUE · {selectedPool.pool_name}
+    </Text>
+
+    {chartLoading ? (
+      <Text style={s.empty}>Chargement du graphique...</Text>
+    ) : null}
+
+    {chartError ? (
+      <Text style={s.empty}>{chartError}</Text>
+    ) : null}
+
+    {!chartLoading && chartData.length > 0 && (
+      <>
+        <Text style={s.chartPrice}>
+          ${Number(chartData[chartData.length - 1][4]).toFixed(6)}
+        </Text>
+
+        <Svg width="100%" height="190" viewBox="0 0 320 190">
+          {chartData.map((candle, index) => {
+            const values = chartData.map(item => [
+              Number(item[2]),
+              Number(item[3]),
+            ]).flat();
+
+            const max = Math.max(...values);
+            const min = Math.min(...values);
+            const range = max - min || 1;
+            const x = 10 + index * (300 / chartData.length);
+            const y = value => 15 + ((max - value) / range) * 150;
+            const rising = candle[4] >= candle[1];
+
+            return (
+              <React.Fragment key={candle[0]}>
+                <Line
+                  x1={x + 4}
+                  y1={y(candle[2])}
+                  x2={x + 4}
+                  y2={y(candle[3])}
+                  stroke={rising ? "#35D6A0" : "#FF647C"}
+                  strokeWidth="1"
+                />
+                <Rect
+                  x={x}
+                  y={Math.min(y(candle[1]), y(candle[4]))}
+                  width="8"
+                  height={Math.max(2, Math.abs(y(candle[1]) - y(candle[4])))}
+                  fill={rising ? "#35D6A0" : "#FF647C"}
+                />
+              </React.Fragment>
+            );
+          })}
+        </Svg>
+        <Text style={s.chartCaption}>24 DERNIÈRES HEURES · SOURCE EXTERNE</Text>
+      </>
+    )}
+  </View>
+)}
 
             {marketPools.map(pool => (
               <View key={pool.id} style={s.networkCard}>
