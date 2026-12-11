@@ -139,10 +139,112 @@ const loadPoolChart = useCallback(async (pool, timeframe = chartTimeframe) => {
         onConnected: () => {
           setLiveStatus("Connecté");
         },
-        onSwap: (swap) => {
-          setLastLiveSwap(swap);
-          setLiveSwapCount(count => count + 1);
-        },
+        
+onSwap: async (swap) => {
+  setLastLiveSwap(swap);
+  setLiveSwapCount(count => count + 1);
+
+  try {
+    const metadata = selectedPool.raw_data?.token_metadata;
+    const base = metadata?.base;
+    const quote = metadata?.quote;
+
+    const baseAddress = base?.address?.toLowerCase();
+    const quoteAddress = quote?.address?.toLowerCase();
+    const ethAddress = "0x0000000000000000000000000000000000000000";
+
+    if (!baseAddress || !quoteAddress) return;
+    if (baseAddress !== ethAddress && quoteAddress !== ethAddress) return;
+
+    const now = Date.now();
+
+    if (!window.__hypernovaEthUsdCache ||
+        now - window.__hypernovaEthUsdCache.time > 60000) {
+      const response = await fetch(
+        "https://api.geckoterminal.com/api/v2/simple/networks/eth/token_price/0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        { headers: { Accept: "application/json;version=20230203" } }
+      );
+
+      if (!response.ok) throw new Error("Référence ETH/USD indisponible");
+
+      const result = await response.json();
+      const price = Number(
+        result.data?.attributes?.token_prices?.[
+          "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+        ]
+      );
+
+      if (!Number.isFinite(price) || price <= 0) {
+        throw new Error("Prix ETH/USD invalide");
+      }
+
+      window.__hypernovaEthUsdCache = { price, time: now };
+    }
+
+    const ethUsd = window.__hypernovaEthUsdCache.price;
+
+    const token0 = baseAddress < quoteAddress ? base : quote;
+    const token1 = baseAddress < quoteAddress ? quote : base;
+
+    const sqrtPrice = Number(swap.sqrtPriceX96) / (2 ** 96);
+    const token1PerToken0 =
+      sqrtPrice * sqrtPrice *
+      Math.pow(10, Number(token0.decimals ?? 18) -
+                   Number(token1.decimals ?? 18));
+
+    if (!Number.isFinite(token1PerToken0) || token1PerToken0 <= 0) return;
+
+    let priceUsd;
+
+    if (baseAddress === ethAddress) {
+      priceUsd = ethUsd;
+    } else if (baseAddress === token1.address?.toLowerCase()) {
+      priceUsd = ethUsd / token1PerToken0;
+    } else {
+      priceUsd = ethUsd * token1PerToken0;
+    }
+
+    if (!Number.isFinite(priceUsd) || priceUsd <= 0) return;
+
+    const timeframeSeconds = {
+      "1M": 60,
+      "5M": 300,
+      "15M": 900,
+      "1H": 3600,
+      "4H": 14400,
+      "1J": 86400,
+    };
+
+    const seconds = timeframeSeconds[chartTimeframe] || 3600;
+    const candleTime = Math.floor(Date.now() / 1000 / seconds) * seconds;
+
+    setChartData(current => {
+      if (current.length === 0) {
+        return [[candleTime, priceUsd, priceUsd, priceUsd, priceUsd, 0]];
+      }
+
+      const updated = [...current];
+      const lastIndex = updated.length - 1;
+      const last = [...updated[lastIndex]];
+
+      if (Number(last[0]) < candleTime) {
+        updated.push([
+          candleTime, priceUsd, priceUsd, priceUsd, priceUsd, 0
+        ]);
+      } else {
+        last[2] = Math.max(Number(last[2]), priceUsd);
+        last[3] = Math.min(Number(last[3]), priceUsd);
+        last[4] = priceUsd;
+        updated[lastIndex] = last;
+      }
+
+      return updated;
+    });
+  } catch (error) {
+    console.warn("HYPERNOVA live price:", error.message);
+  }
+},
+        
         onError: (message) => {
           setLiveStatus("Erreur : " + message);
         },
