@@ -368,6 +368,33 @@ const activeModule = MODULES.find(item => item.id === active);
               </div>
 
               <div className="hn-info-panel">
+                                                                 <div className="hn-section-heading">
+  <h2>GESTION DES RÔLES DES TOKENS</h2>
+  <span>CONTRÔLE ON-CHAIN · TESTNET</span>
+</div>
+
+<div className="hn-metrics">
+  {["HN-USDT", "HN-ETH", "HNOVA"].map(symbol => (
+    <div className="hn-info-panel" key={symbol}>
+      <h3>{symbol}</h3>
+      <p>Réseau : HyperEVM Testnet</p>
+      <p>Contrat : NON DÉPLOYÉ</p>
+      <p>DEFAULT_ADMIN_ROLE : EN ATTENTE</p>
+      <p>MINTER_ROLE : EN ATTENTE</p>
+    </div>
+  ))}
+</div>
+
+<div className="hn-info-panel">
+  <h3>RÈGLES DE PERMISSIONS</h3>
+  <p>DEFAULT_ADMIN_ROLE : gestion des rôles du contrat.</p>
+  <p>MINTER_ROLE : autorisation de créer des tokens.</p>
+  <p>Le wallet administrateur pourra posséder les deux rôles.</p>
+  <p className="hn-muted">
+    Gestion des permissions désactivée jusqu'au déploiement
+    et à la vérification des contrats.
+  </p>
+</div>
                 <h3>GESTION DU SYSTÈME</h3>
                 <p>
                   Cette interface présente les données disponibles.
