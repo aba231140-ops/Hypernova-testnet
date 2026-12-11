@@ -393,6 +393,28 @@ const loadPoolChart = useCallback(async (pool, timeframe = chartTimeframe) => {
     <Text style={s.networkName}>
       GRAPHIQUE · {selectedPool.pool_name}
     </Text>
+      <View style={{ marginTop: 8, marginBottom: 10 }}>
+  <Text style={s.networkDetail}>
+    WEBSOCKET : {liveStatus}
+  </Text>
+
+  <Text style={s.networkDetail}>
+    SWAPS REÇUS : {liveSwapCount}
+  </Text>
+
+  {lastLiveSwap && (
+    <>
+      <Text style={s.networkDetail}>
+        Dernier tick : {lastLiveSwap.tick}
+      </Text>
+      <Text style={s.networkDetail}>
+        Transaction : {lastLiveSwap.transactionHash
+          ? `${lastLiveSwap.transactionHash.slice(0, 12)}...`
+          : "Non disponible"}
+      </Text>
+    </>
+  )}
+</View>
  
 <View style={{ flexDirection: "row", flexWrap: "wrap", marginVertical: 12 }}>
   {["1M", "5M", "15M", "1H", "4H", "1J"].map(interval => (
