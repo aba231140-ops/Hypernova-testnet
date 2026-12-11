@@ -29,7 +29,7 @@ jobs:
       - name: Simulate deployment without broadcasting
         working-directory: contracts
         env:
-          ADMIN_ADDRESS: 0x7E9fe04B3317322BB26aEa93E058328304E28508
+          ADMIN_ADDRESS: "0x7E9fe04B3317322BB26aEa93E058328304E28508"
         run: |
           forge script script/DeployHypernova.s.sol:DeployHypernova \
             --rpc-url https://rpc.hyperliquid-testnet.xyz/evm \
