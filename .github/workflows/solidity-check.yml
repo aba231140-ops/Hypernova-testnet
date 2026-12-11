@@ -28,11 +28,11 @@ jobs:
         with:
           version: stable
 
-      - name: Install OpenZeppelin
+            - name: Install OpenZeppelin
         working-directory: contracts
         run: forge install OpenZeppelin/openzeppelin-contracts@v5.2.0 --no-commit
 
-            - name: Compile and test contracts
+      - name: Compile and test contracts
         working-directory: contracts
         run: |
           forge build
