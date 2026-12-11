@@ -196,13 +196,17 @@ onSwap: async (swap) => {
 
     let priceUsd;
 
-    if (baseAddress === ethAddress) {
-      priceUsd = ethUsd;
-    } else if (baseAddress === token1.address?.toLowerCase()) {
-      priceUsd = ethUsd / token1PerToken0;
-    } else {
-      priceUsd = ethUsd * token1PerToken0;
-    }
+    
+let priceUsd;
+
+if (token0.address?.toLowerCase() === ethAddress) {
+  priceUsd = ethUsd / token1PerToken0;
+} else if (token1.address?.toLowerCase() === ethAddress) {
+  priceUsd = ethUsd * token1PerToken0;
+} else {
+  return;
+}
+    
 
     if (!Number.isFinite(priceUsd) || priceUsd <= 0) return;
 
