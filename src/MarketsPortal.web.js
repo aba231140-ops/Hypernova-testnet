@@ -22,6 +22,10 @@ export default function MarketsPortal({
   const [marketPools, setMarketPools] = useState([]);
   const [marketLoading, setMarketLoading] = useState(true);
   const [marketError, setMarketError] = useState("");
+  const [selectedPool, setSelectedPool] = useState(null);
+const [chartData, setChartData] = useState([]);
+const [chartLoading, setChartLoading] = useState(false);
+const [chartError, setChartError] = useState("");
 
   useEffect(() => {
     let mounted = true;
