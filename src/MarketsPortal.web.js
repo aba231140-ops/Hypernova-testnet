@@ -28,6 +28,9 @@ const [chartData, setChartData] = useState([]);
 const [chartLoading, setChartLoading] = useState(false);
 const [chartError, setChartError] = useState("");
   const [chartTimeframe, setChartTimeframe] = useState("1H");
+  const [liveStatus, setLiveStatus] = useState("Déconnecté");
+const [lastLiveSwap, setLastLiveSwap] = useState(null);
+const [liveSwapCount, setLiveSwapCount] = useState(0);
 
   
 const loadPoolChart = useCallback(async (pool, timeframe = chartTimeframe) => {
