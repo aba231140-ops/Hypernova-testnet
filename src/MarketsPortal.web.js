@@ -111,7 +111,6 @@ const loadPoolChart = useCallback(async (pool, timeframe = chartTimeframe) => {
     };
   }, []);
 
-  const visibleNetworks = useMemo(() => {
       useEffect(() => {
     if (!selectedPool) {
       setLiveStatus("Déconnecté");
