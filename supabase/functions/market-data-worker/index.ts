@@ -87,7 +87,13 @@ Deno.serve(async (req) => {
           fdv_usd: a.fdv_usd ?? null,
           transactions_24h: a.transactions?.h24 ?? null,
           fetched_at: new Date().toISOString(),
-          raw_data: pool,
+          raw_data: {
+  ...pool,
+  token_metadata: {
+    base,
+    quote,
+  },
+},
         };
       }).filter((row) => row.pool_address);
 
