@@ -1,5 +1,6 @@
 
 import { getNetwork } from "./networkManager";
+import { keccak256, toUtf8Bytes } from "ethers";
 
 async function callContract(rpcUrl, contract, data) {
   const response = await fetch(rpcUrl, {
@@ -120,4 +121,49 @@ export async function getTokenInfo(
     decimals,
     network: network.name
   };
+}
+const DEFAULT_ADMIN_ROLE =
+  "0x" + "0".repeat(64);
+
+const MINTER_ROLE =
+  keccak256(toUtf8Bytes("MINTER_ROLE"));
+
+export async function getTokenRoleStatus(
+  tokenAddress,
+  walletAddress,
+  networkKey
+) {
+  if (!/^0x[a-fA-F0-9]{40}$/.test(tokenAddress)) {
+    throw new Error("Adresse du contrat invalide.");
+  }
+
+  if (!/^0x[a-fA-F0-9]{40}$/.test(walletAddress)) {
+    throw new Error("Adresse du wallet invalide.");
+  }
+
+  const network = getNetwork(networkKey);
+
+  const paddedAddress = walletAddress
+    .toLowerCase()
+    .replace("0x", "")
+    .padStart(64, "0");
+
+  async function hasRole(role) {
+    const data = "0x91d14854" + role.slice(2) + paddedAddress;
+
+    const result = await callContract(
+      network.rpcUrl,
+      tokenAddress,
+      data
+    );
+
+    return BigInt(result) === 1n;
+  }
+
+  const [isAdmin, isMinter] = await Promise.all([
+    hasRole(DEFAULT_ADMIN_ROLE),
+    hasRole(MINTER_ROLE)
+  ]);
+
+  return { isAdmin, isMinter };
 }
