@@ -112,6 +112,51 @@ const loadPoolChart = useCallback(async (pool, timeframe = chartTimeframe) => {
   }, []);
 
   const visibleNetworks = useMemo(() => {
+      useEffect(() => {
+    if (!selectedPool) {
+      setLiveStatus("Déconnecté");
+      return;
+    }
+
+    const dexId =
+      selectedPool.raw_data?.relationships?.dex?.data?.id || "";
+
+    const isUniswapV4 = /uniswap[-_]?v4/i.test(dexId);
+
+    if (selectedPool.network_slug !== "eth" || !isUniswapV4) {
+      setLiveStatus("Pool non compatible V4");
+      setLastLiveSwap(null);
+      setLiveSwapCount(0);
+      return;
+    }
+
+    setLiveStatus("Connexion en cours...");
+    setLastLiveSwap(null);
+    setLiveSwapCount(0);
+
+    const unsubscribe = subscribeUniswapV4Swaps(
+      selectedPool.pool_address,
+      {
+        onConnected: () => {
+          setLiveStatus("Connecté");
+        },
+        onSwap: (swap) => {
+          setLastLiveSwap(swap);
+          setLiveSwapCount(count => count + 1);
+        },
+        onError: (message) => {
+          setLiveStatus("Erreur : " + message);
+        },
+        onDisconnected: () => {
+          setLiveStatus("Déconnecté");
+        }
+      }
+    );
+
+    return () => {
+      unsubscribe();
+    };
+  }, [selectedPool]);
     return networks.filter(network => {
       const matchesNetwork =
         networkFilter === "Tous" ||
