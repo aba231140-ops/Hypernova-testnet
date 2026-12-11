@@ -114,7 +114,7 @@ export default function MarketsPortal({
       <View style={s.statsRow}>
         <View style={s.statCard}>
           <Text style={s.statLabel}>MARCHÉS ACTIFS</Text>
-          <Text style={s.statValue}>—</Text>
+                    <Text style={s.statValue}>{marketPools.length}</Text>
           <Text style={s.statHint}>Flux à connecter</Text>
         </View>
 
