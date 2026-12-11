@@ -196,8 +196,6 @@ onSwap: async (swap) => {
 
     let priceUsd;
 
-    
-let priceUsd;
 
 if (token0.address?.toLowerCase() === ethAddress) {
   priceUsd = ethUsd / token1PerToken0;
