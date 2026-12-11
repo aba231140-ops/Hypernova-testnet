@@ -13,7 +13,7 @@ export const NETWORKS = {
     name: "Ethereum Sepolia",
     chainId: 11155111,
     chainIdHex: "0xaa36a7",
-    rpcUrl: "https://bnb-testnet.api.onfinality.io/public",
+    rpcUrl: "https://rpc.sepolia.ethpandaops.io",
     currency: "ETH",
     explorer: "https://sepolia.etherscan.io"
   },
@@ -31,7 +31,7 @@ export const NETWORKS = {
     name: "Polygon Amoy",
     chainId: 80002,
     chainIdHex: "0x13882",
-    "https://polygon-amoy-bor-rpc.publicnode.com"
+    rpcUrl: "https://polygon-amoy-bor-rpc.publicnode.com",
     currency: "POL",
     explorer: "https://amoy.polygonscan.com"
   },
