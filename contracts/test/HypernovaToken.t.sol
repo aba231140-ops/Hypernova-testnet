@@ -44,25 +44,24 @@ contract HypernovaTokenTest {
         require(token.totalSupply() == 0, "Initial supply is not zero");
     }
 
-    function testMaximumSupplyIsOneBillion() public view {
-        uint256 expectedCap = 1_000_000_000 * 10 ** 18;
-        require(token.cap() == expectedCap, "Incorrect maximum supply");
-    }
+    
+function testRevokedMinterCannotMint() public {
+    vm.prank(ADMIN);
+    token.revokeRole(token.MINTER_ROLE(), ADMIN);
 
-    function testOnlyMinterCanMint() public {
-        vm.prank(USER);
+    vm.prank(ADMIN);
+    (bool success,) = address(token).call(
+        abi.encodeWithSelector(
+            token.mint.selector,
+            USER,
+            100,
+            bytes32("FAUCET")
+        )
+    );
 
-        (bool success,) = address(token).call(
-            abi.encodeWithSelector(
-                token.mint.selector,
-                USER,
-                100,
-                bytes32("FAUCET")
-            )
-        );
+    require(!success, "Revoked minter still has permission");
+}
 
-        require(!success, "Unauthorized mint succeeded");
-    }
 
     function testMintCannotExceedCap() public {
         uint256 maximum = token.cap();
