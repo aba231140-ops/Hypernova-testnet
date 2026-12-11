@@ -120,7 +120,12 @@ export default function MarketsPortal({
 
         <View style={s.statCard}>
           <Text style={s.statLabel}>VOLUME 24 H</Text>
-          <Text style={s.statValue}>—</Text>
+                    <Text style={s.statValue}>
+            ${marketPools.reduce(
+              (total, pool) => total + Number(pool.volume_24h_usd || 0),
+              0
+            ).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+          </Text>
           <Text style={s.statHint}>Données indisponibles</Text>
         </View>
 
