@@ -3,3 +3,5 @@ project_id = "knoenrgxdegsqmhlxobx"
 
 [functions.super-worker]
 verify_jwt = false
+[functions.market-data-worker]
+verify_jwt = false
