@@ -1,6 +1,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "./supabase";
+import { subscribeUniswapV4Swaps } from "./uniswapV4Live";
 import Svg, { Line, Rect } from "react-native-svg";
 import {
   View,
