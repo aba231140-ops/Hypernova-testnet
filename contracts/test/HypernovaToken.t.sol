@@ -41,19 +41,18 @@ contract HypernovaTokenTest {
         );
     }
 
-    // Test 1: initial supply must be zero.
+    // Test 1: Initial supply must be zero.
     function testInitialSupplyIsZero() public view {
         require(token.totalSupply() == 0, "Initial supply is not zero");
     }
 
-    // Test 2: maximum supply must be one billion tokens.
+    // Test 2: Maximum supply must be one billion tokens.
     function testMaximumSupplyIsOneBillion() public view {
         uint256 expectedCap = 1_000_000_000 * 10 ** 18;
-
         require(token.cap() == expectedCap, "Incorrect maximum supply");
     }
 
-    // Test 3: only an authorized minter can mint.
+    // Test 3: Only an authorized minter can mint.
     function testOnlyMinterCanMint() public {
         vm.prank(USER);
 
@@ -64,53 +63,12 @@ contract HypernovaTokenTest {
                 100,
                 bytes32("FAUCET")
             )
-    // Test 7: minting to the zero address must fail.
-    function testMintRejectsZeroAddress() public {
-        vm.prank(ADMIN);
-        (bool success,) = address(token).call(
-            abi.encodeWithSelector(
-                token.mint.selector,
-                address(0),
-                100,
-                bytes32("FAUCET")
-            )
-        );
-        require(!success, "Zero address accepted");
-    }
-
-    // Test 8: minting zero tokens must fail.
-    function testMintRejectsZeroAmount() public {
-        vm.prank(ADMIN);
-        (bool success,) = address(token).call(
-            abi.encodeWithSelector(
-                token.mint.selector,
-                USER,
-                0,
-                bytes32("FAUCET")
-            )
-        );
-        require(!success, "Zero amount accepted");
-    }
-
-    // Test 9: minting without an allocation must fail.
-    function testMintRejectsEmptyAllocation() public {
-        vm.prank(ADMIN);
-        (bool success,) = address(token).call(
-            abi.encodeWithSelector(
-                token.mint.selector,
-                USER,
-                100,
-                bytes32(0)
-            )
-        );
-        require(!success, "Empty allocation accepted");
-    }
         );
 
         require(!success, "Unauthorized mint succeeded");
     }
 
-    // Test 4: minting cannot exceed the maximum supply.
+    // Test 4: Minting cannot exceed the maximum supply.
     function testMintCannotExceedCap() public {
         uint256 maximum = token.cap();
 
@@ -131,39 +89,84 @@ contract HypernovaTokenTest {
         require(!success, "Maximum supply exceeded");
     }
 
-    // Test 5: a revoked minter cannot mint.
-    
-function testRevokedMinterCannotMint() public {
-    bytes32 minterRole = token.MINTER_ROLE();
+    // Test 5: A revoked minter cannot mint.
+    function testRevokedMinterCannotMint() public {
+        bytes32 minterRole = token.MINTER_ROLE();
 
-    vm.prank(ADMIN);
-    token.revokeRole(minterRole, ADMIN);
+        vm.prank(ADMIN);
+        token.revokeRole(minterRole, ADMIN);
 
-    vm.prank(ADMIN);
+        vm.prank(ADMIN);
 
-    (bool success,) = address(token).call(
-        abi.encodeWithSelector(
-            token.mint.selector,
-            USER,
-            100,
-            bytes32("FAUCET")
-        )
-    );
+        (bool success,) = address(token).call(
+            abi.encodeWithSelector(
+                token.mint.selector,
+                USER,
+                100,
+                bytes32("FAUCET")
+            )
+        );
 
-    require(!success, "Revoked minter still has permission");
-}
+        require(!success, "Revoked minter still has permission");
+    }
 
-
-    // Test 6: minting emits the allocation event.
+    // Test 6: Minting emits the allocation event.
     function testMintEmitsAllocationEvent() public {
         bytes32 allocation = bytes32("FAUCET");
         uint256 amount = 100;
 
         vm.expectEmit(true, true, true, true, address(token));
-
         emit TokensMinted(USER, ADMIN, amount, allocation);
 
         vm.prank(ADMIN);
         token.mint(USER, amount, allocation);
+    }
+
+    // Test 7: Minting to the zero address must fail.
+    function testMintRejectsZeroAddress() public {
+        vm.prank(ADMIN);
+
+        (bool success,) = address(token).call(
+            abi.encodeWithSelector(
+                token.mint.selector,
+                address(0),
+                100,
+                bytes32("FAUCET")
+            )
+        );
+
+        require(!success, "Zero address accepted");
+    }
+
+    // Test 8: Minting zero tokens must fail.
+    function testMintRejectsZeroAmount() public {
+        vm.prank(ADMIN);
+
+        (bool success,) = address(token).call(
+            abi.encodeWithSelector(
+                token.mint.selector,
+                USER,
+                0,
+                bytes32("FAUCET")
+            )
+        );
+
+        require(!success, "Zero amount accepted");
+    }
+
+    // Test 9: Minting without an allocation must fail.
+    function testMintRejectsEmptyAllocation() public {
+        vm.prank(ADMIN);
+
+        (bool success,) = address(token).call(
+            abi.encodeWithSelector(
+                token.mint.selector,
+                USER,
+                100,
+                bytes32(0)
+            )
+        );
+
+        require(!success, "Empty allocation accepted");
     }
 }
