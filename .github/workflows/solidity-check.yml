@@ -1,0 +1,38 @@
+
+name: HYPERNOVA Solidity Check
+
+on:
+  push:
+    branches:
+      - feature/token-supply-control
+    paths:
+      - "contracts/**"
+      - ".github/workflows/solidity-check.yml"
+  pull_request:
+    branches:
+      - feature/token-supply-control
+    paths:
+      - "contracts/**"
+      - ".github/workflows/solidity-check.yml"
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: Install OpenZeppelin
+        working-directory: contracts
+        run: forge install OpenZeppelin/openzeppelin-contracts@v5.2.0 --no-commit
+
+      - name: Compile contracts
+        working-directory: contracts
+        run: forge build
+        
