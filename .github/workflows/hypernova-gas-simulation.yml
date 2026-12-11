@@ -5,7 +5,6 @@ name: HYPERNOVA Deployment Gas Simulation
 
 jobs:
   simulate:
-    if: github.ref == 'refs/heads/feature/token-supply-control'
     runs-on: ubuntu-latest
     permissions:
       contents: read
