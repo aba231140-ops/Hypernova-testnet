@@ -28,7 +28,7 @@ jobs:
       - name: Install Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.6.0
 
       - name: Deploy market-data-worker
         run: supabase functions deploy market-data-worker --project-ref "$SUPABASE_PROJECT_ID" --use-api --yes
