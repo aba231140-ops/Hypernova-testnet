@@ -1124,14 +1124,13 @@ async function disconnectWallet() {
     }
 
     if (tab === "Marchés") {
-      return panel(
-        "MARCHÉS",
-        <Text style={s.muted}>
-          Le swap, le trading spot et les autres marchés
-          seront intégrés progressivement après validation
-          de la version testnet.
-        </Text>
-      );
+  return (
+    <MarketsPortal
+      networks={networks}
+      activeNetwork={activeNetwork}
+      onSelectNetwork={changeNetwork}
+    />
+  );
     }
 
     if (tab === "Explorer") {
