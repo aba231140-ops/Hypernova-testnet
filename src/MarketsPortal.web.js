@@ -1,0 +1,606 @@
+
+import React, { useMemo, useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  ScrollView,
+  StyleSheet
+} from "react-native";
+
+export default function MarketsPortal({
+  networks = [],
+  activeNetwork,
+  onSelectNetwork
+}) {
+  const [section, setSection] = useState("Overview");
+  const [query, setQuery] = useState("");
+  const [networkFilter, setNetworkFilter] = useState("Tous");
+
+  const visibleNetworks = useMemo(() => {
+    return networks.filter(network => {
+      const matchesNetwork =
+        networkFilter === "Tous" ||
+        network.name === networkFilter;
+
+      const search = query.trim().toLowerCase();
+
+      const matchesQuery =
+        !search ||
+        network.name.toLowerCase().includes(search) ||
+        network.nativeCurrency.symbol.toLowerCase().includes(search);
+
+      return matchesNetwork && matchesQuery;
+    });
+  }, [networks, networkFilter, query]);
+
+  const tabs = ["Overview", "Spot", "Pools", "Futures"];
+
+  return (
+    <ScrollView
+      style={s.root}
+      contentContainerStyle={s.content}
+    >
+      <View style={s.header}>
+        <View>
+          <Text style={s.eyebrow}>HYPERNOVA EXCHANGE</Text>
+          <Text style={s.title}>Market Overview</Text>
+          <Text style={s.subtitle}>
+            MULTICHAIN DIGITAL ASSET MARKETS
+          </Text>
+        </View>
+
+        <View style={s.liveBadge}>
+          <View style={s.dot} />
+          <Text style={s.liveText}>TESTNET</Text>
+        </View>
+      </View>
+
+      <View style={s.hero}>
+        <Text style={s.heroLabel}>CENTRE DE MARCHÉ</Text>
+        <Text style={s.heroTitle}>
+          Explore les marchés HYPERNOVA
+        </Text>
+        <Text style={s.heroCopy}>
+          Une interface unifiée pour suivre les actifs,
+          comparer les réseaux et accéder progressivement
+          au trading décentralisé.
+        </Text>
+
+        <View style={s.heroMeta}>
+          <Text style={s.heroMetaText}>NON-CUSTODIAL</Text>
+          <Text style={s.heroMetaText}>EVM MULTICHAIN</Text>
+          <Text style={s.heroMetaText}>TESTNET ONLY</Text>
+        </View>
+      </View>
+
+      <View style={s.statsRow}>
+        <View style={s.statCard}>
+          <Text style={s.statLabel}>MARCHÉS ACTIFS</Text>
+          <Text style={s.statValue}>—</Text>
+          <Text style={s.statHint}>Flux à connecter</Text>
+        </View>
+
+        <View style={s.statCard}>
+          <Text style={s.statLabel}>VOLUME 24 H</Text>
+          <Text style={s.statValue}>—</Text>
+          <Text style={s.statHint}>Données indisponibles</Text>
+        </View>
+
+        <View style={[s.statCard, { marginRight: 0 }]}>
+          <Text style={s.statLabel}>RÉSEAUX</Text>
+          <Text style={s.statValue}>{networks.length}</Text>
+          <Text style={s.statHint}>Environnement testnet</Text>
+        </View>
+      </View>
+
+      <View style={s.sectionTabs}>
+        {tabs.map(item => (
+          <TouchableOpacity
+            key={item}
+            onPress={() => setSection(item)}
+            style={[
+              s.sectionTab,
+              section === item && s.sectionTabActive
+            ]}
+          >
+            <Text
+              style={[
+                s.sectionTabText,
+                section === item && s.sectionTabTextActive
+              ]}
+            >
+              {item}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <View style={s.panel}>
+        <View style={s.panelHeader}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.panelTitle}>
+              {section === "Overview"
+                ? "APERÇU DES RÉSEAUX"
+                : section.toUpperCase()}
+            </Text>
+
+            <Text style={s.panelSubtitle}>
+              {section === "Overview"
+                ? "Sélectionne un réseau pour préparer son espace de marché."
+                : "Module en préparation — aucune transaction de trading n'est activée."}
+            </Text>
+          </View>
+
+          <View style={s.statusPill}>
+            <Text style={s.statusText}>EN CONFIGURATION</Text>
+          </View>
+        </View>
+
+        {section === "Overview" ? (
+          <>
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Rechercher un réseau ou un actif..."
+              placeholderTextColor="#71839F"
+              style={s.search}
+            />
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={s.filters}
+            >
+              {["Tous", ...networks.map(n => n.name)].map(item => (
+                <TouchableOpacity
+                  key={item}
+                  onPress={() => setNetworkFilter(item)}
+                  style={[
+                    s.filter,
+                    networkFilter === item && s.filterActive
+                  ]}
+                >
+                  <Text
+                    style={[
+                      s.filterText,
+                      networkFilter === item && s.filterTextActive
+                    ]}
+                  >
+                    {item}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+
+            {visibleNetworks.map(network => {
+              const selected =
+                activeNetwork &&
+                activeNetwork.id === network.id;
+
+              return (
+                <TouchableOpacity
+                  key={network.id}
+                  onPress={() =>
+                    onSelectNetwork &&
+                    onSelectNetwork(network.id)
+                  }
+                  style={[
+                    s.networkCard,
+                    selected && s.networkCardSelected
+                  ]}
+                >
+                  <View style={s.networkIcon}>
+                    <Text style={s.networkIconText}>
+                      {network.nativeCurrency.symbol.slice(0, 1)}
+                    </Text>
+                  </View>
+
+                  <View style={s.networkInfo}>
+                    <Text style={s.networkName}>
+                      {network.name}
+                    </Text>
+
+                    <Text style={s.networkDetail}>
+                      Chain ID {network.id} ·{" "}
+                      {network.nativeCurrency.symbol} natif
+                    </Text>
+                  </View>
+
+                  <View style={s.networkRight}>
+                    <Text style={s.networkState}>
+                      {selected ? "RÉSEAU ACTIF" : "TESTNET"}
+                    </Text>
+                    <Text style={s.networkArrow}>›</Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+
+            {visibleNetworks.length === 0 ? (
+              <Text style={s.empty}>
+                Aucun réseau ne correspond à cette recherche.
+              </Text>
+            ) : null}
+          </>
+        ) : (
+          <View style={s.comingSoon}>
+            <Text style={s.comingIcon}>
+              {section === "Spot"
+                ? "⇄"
+                : section === "Pools"
+                ? "◈"
+                : "↗"}
+            </Text>
+
+            <Text style={s.comingTitle}>
+              {section} HYPERNOVA
+            </Text>
+
+            <Text style={s.comingCopy}>
+              {section === "Spot"
+                ? "Les paires, les prix, les graphiques et le moteur de swap seront intégrés après validation des sources de marché et des contrats testnet."
+                : section === "Pools"
+                ? "Les pools de liquidité, réserves, rendements et positions LP seront affichés après déploiement et vérification des contrats."
+                : "Les contrats dérivés, la gestion des marges et les contrôles de risque seront étudiés dans une phase ultérieure."}
+            </Text>
+
+            <Text style={s.comingStatus}>
+              MODULE NON ACTIVÉ · AUCUNE FAUSSE DONNÉE AFFICHÉE
+            </Text>
+          </View>
+        )}
+      </View>
+
+      <View style={s.notice}>
+        <Text style={s.noticeTitle}>
+          INTÉGRITÉ DES DONNÉES
+        </Text>
+
+        <Text style={s.noticeCopy}>
+          Les prix, volumes, variations et liquidités ne seront
+          affichés qu'après connexion à des sources vérifiables.
+          Aucun chiffre de marché fictif n'est utilisé.
+        </Text>
+      </View>
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: "#050816"
+  },
+  content: {
+    paddingBottom: 24
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 16
+  },
+  eyebrow: {
+    color: "#00D5FF",
+    fontSize: 9,
+    fontWeight: "900",
+    letterSpacing: 2
+  },
+  title: {
+    color: "#FFFFFF",
+    fontSize: 25,
+    fontWeight: "900",
+    marginTop: 5
+  },
+  subtitle: {
+    color: "#8294B2",
+    fontSize: 9,
+    letterSpacing: 1.5,
+    marginTop: 5
+  },
+  liveBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#10283A",
+    borderColor: "#17658A",
+    borderWidth: 1,
+    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 7
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#35D6A0",
+    marginRight: 6
+  },
+  liveText: {
+    color: "#7DE8C2",
+    fontSize: 9,
+    fontWeight: "900",
+    letterSpacing: 1
+  },
+  hero: {
+    backgroundColor: "#0C1C35",
+    borderColor: "#174B70",
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 18,
+    marginBottom: 12
+  },
+  heroLabel: {
+    color: "#00D5FF",
+    fontSize: 9,
+    fontWeight: "900",
+    letterSpacing: 1.8
+  },
+  heroTitle: {
+    color: "#FFFFFF",
+    fontSize: 21,
+    fontWeight: "900",
+    marginTop: 9
+  },
+  heroCopy: {
+    color: "#A4B4CD",
+    fontSize: 12,
+    lineHeight: 19,
+    marginTop: 8
+  },
+  heroMeta: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    marginTop: 15
+  },
+  heroMetaText: {
+    color: "#6DDCF5",
+    fontSize: 8,
+    fontWeight: "900",
+    letterSpacing: 1,
+    marginRight: 13,
+    marginTop: 4
+  },
+  statsRow: {
+    flexDirection: "row",
+    marginBottom: 14
+  },
+  statCard: {
+    flex: 1,
+    minWidth: 0,
+    backgroundColor: "#101B30",
+    borderColor: "#203653",
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 10,
+    marginRight: 7
+  },
+  statLabel: {
+    color: "#8193B0",
+    fontSize: 8,
+    fontWeight: "800",
+    letterSpacing: 0.6
+  },
+  statValue: {
+    color: "#FFFFFF",
+    fontSize: 21,
+    fontWeight: "900",
+    marginTop: 7
+  },
+  statHint: {
+    color: "#70839F",
+    fontSize: 8,
+    marginTop: 3
+  },
+  sectionTabs: {
+    flexDirection: "row",
+    backgroundColor: "#0B1426",
+    borderRadius: 11,
+    padding: 4,
+    marginBottom: 12
+  },
+  sectionTab: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 10,
+    borderRadius: 8
+  },
+  sectionTabActive: {
+    backgroundColor: "#075B91"
+  },
+  sectionTabText: {
+    color: "#8294B2",
+    fontSize: 10,
+    fontWeight: "800"
+  },
+  sectionTabTextActive: {
+    color: "#FFFFFF"
+  },
+  panel: {
+    backgroundColor: "#101B30",
+    borderColor: "#203653",
+    borderWidth: 1,
+    borderRadius: 15,
+    padding: 14
+  },
+  panelHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: 13
+  },
+  panelTitle: {
+    color: "#00D5FF",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 1
+  },
+  panelSubtitle: {
+    color: "#899BB7",
+    fontSize: 10,
+    lineHeight: 16,
+    marginTop: 5,
+    maxWidth: 220
+  },
+  statusPill: {
+    borderColor: "#6C5B2E",
+    borderWidth: 1,
+    borderRadius: 20,
+    paddingHorizontal: 7,
+    paddingVertical: 5
+  },
+  statusText: {
+    color: "#E8C77A",
+    fontSize: 7,
+    fontWeight: "900"
+  },
+  search: {
+    backgroundColor: "#071224",
+    borderColor: "#263C5B",
+    borderWidth: 1,
+    borderRadius: 9,
+    color: "#FFFFFF",
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    fontSize: 11,
+    marginBottom: 10
+  },
+  filters: {
+    marginBottom: 9,
+    flexGrow: 0
+  },
+  filter: {
+    borderColor: "#2B3C56",
+    borderWidth: 1,
+    borderRadius: 18,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    marginRight: 6
+  },
+  filterActive: {
+    backgroundColor: "#075B91",
+    borderColor: "#00BFEA"
+  },
+  filterText: {
+    color: "#9AAAC5",
+    fontSize: 9,
+    fontWeight: "700"
+  },
+  filterTextActive: {
+    color: "#FFFFFF"
+  },
+  networkCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#0A1528",
+    borderColor: "#263B59",
+    borderWidth: 1,
+    borderRadius: 11,
+    padding: 11,
+    marginTop: 7
+  },
+  networkCardSelected: {
+    borderColor: "#00BFEA",
+    backgroundColor: "#0C2440"
+  },
+  networkIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: "#153653",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 10
+  },
+  networkIconText: {
+    color: "#65DDF5",
+    fontSize: 15,
+    fontWeight: "900"
+  },
+  networkInfo: {
+    flex: 1
+  },
+  networkName: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "800"
+  },
+  networkDetail: {
+    color: "#8193AE",
+    fontSize: 9,
+    marginTop: 4
+  },
+  networkRight: {
+    alignItems: "flex-end"
+  },
+  networkState: {
+    color: "#5DD7C0",
+    fontSize: 7,
+    fontWeight: "900",
+    letterSpacing: 0.6
+  },
+  networkArrow: {
+    color: "#00D5FF",
+    fontSize: 20,
+    marginTop: 1
+  },
+  empty: {
+    color: "#9AAAC5",
+    fontSize: 11,
+    paddingVertical: 18,
+    textAlign: "center"
+  },
+  comingSoon: {
+    alignItems: "center",
+    paddingVertical: 27,
+    paddingHorizontal: 10
+  },
+  comingIcon: {
+    color: "#00D5FF",
+    fontSize: 36,
+    fontWeight: "300"
+  },
+  comingTitle: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "900",
+    marginTop: 10
+  },
+  comingCopy: {
+    color: "#9AAAC5",
+    fontSize: 11,
+    lineHeight: 18,
+    textAlign: "center",
+    marginTop: 8
+  },
+  comingStatus: {
+    color: "#E8C77A",
+    fontSize: 8,
+    fontWeight: "900",
+    letterSpacing: 0.7,
+    textAlign: "center",
+    marginTop: 13
+  },
+  notice: {
+    backgroundColor: "#0C172A",
+    borderLeftWidth: 3,
+    borderLeftColor: "#00A9D6",
+    padding: 12,
+    marginTop: 12,
+    borderRadius: 8
+  },
+  noticeTitle: {
+    color: "#6DDCF5",
+    fontSize: 9,
+    fontWeight: "900",
+    letterSpacing: 1
+  },
+  noticeCopy: {
+    color: "#91A3BE",
+    fontSize: 10,
+    lineHeight: 16,
+    marginTop: 5
+  }
+});
+        
