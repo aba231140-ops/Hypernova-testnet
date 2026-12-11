@@ -30,7 +30,6 @@ const [chartError, setChartError] = useState("");
 
   
 const loadPoolChart = useCallback(async (pool, timeframe = chartTimeframe) => {
-  if (!pool) return;
 
   const intervalConfig = {
     "1M": { timeframe: "minute", aggregate: 1, limit: 60 },
