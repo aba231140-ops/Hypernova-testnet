@@ -43,6 +43,16 @@ contract DeployHypernova {
         );
 
         vm.stopBroadcast();
+function serializeAddress(
+    string calldata objectKey,
+    string calldata valueKey,
+    address value
+) external returns (string memory);
+
+function writeJson(
+    string calldata json,
+    string calldata path
+) external;
     }
 }
 
