@@ -1,5 +1,7 @@
+
 name: HYPERNOVA Testnet Token Deployment
-'on':
+
+on:
   workflow_dispatch:
     inputs:
       confirm_deployment:
@@ -59,10 +61,10 @@ jobs:
         run: |
           set -euo pipefail
           BALANCE_WEI="$(cast balance "$ADMIN_ADDRESS" --rpc-url "$RPC_URL")"
-          REQUIRED_WEI="900000000000000"
+          REQUIRED_WEI="3000000000000000"
           echo "Current HYPE balance (wei): $BALANCE_WEI"
           if [ "$BALANCE_WEI" -lt "$REQUIRED_WEI" ]; then
-            echo "Balance is below the 0.0009 HYPE safety threshold. Deployment stopped."
+            echo "Balance is below the 0.003 HYPE safety threshold. Deployment stopped."
             exit 1
           fi
 
@@ -80,11 +82,12 @@ jobs:
             --private-key "$DEPLOYER_PRIVATE_KEY" \
             --broadcast \
             -vvvv
-                  - name: Save deployed token addresses
+
+      - name: Save deployed token addresses
         uses: actions/upload-artifact@v4
         with:
           name: hypernova-testnet-token-addresses
           path: contracts/hyperevm-testnet-998.json
           if-no-files-found: error
           retention-days: 90
-            
+          
