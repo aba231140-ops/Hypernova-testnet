@@ -26,7 +26,7 @@ export function addToken(networkKey, token) {
     throw new Error("Réseau non pris en charge.");
   }
 
-  if (!isValidTokenAddress(token.address)) {
+  if (!token || !isValidTokenAddress(token.address)) {
     throw new Error("Adresse de token invalide.");
   }
 
@@ -42,8 +42,16 @@ export function addToken(networkKey, token) {
     throw new Error("Ce token est déjà enregistré.");
   }
 
-  list.push({
+  const newToken = {
     ...token,
+    address: token.address,
+    verified: false
+  };
+
+  delete newToken.verified;
+
+  list.push({
+    ...newToken,
     verified: false
   });
 
