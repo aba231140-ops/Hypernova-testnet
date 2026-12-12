@@ -7,7 +7,17 @@ import deployedHyperEvm from "./deployedTokens/hyperevm-testnet-998.json";
 // et le contrat officiel du token.
 
 export const TOKEN_REGISTRY = {
-  hyperevm: [],
+  hyperevm: Object.entries(deployedHyperEvm.tokens || {}).map(
+    ([symbol, address]) => ({
+      name:
+        symbol === "HNOVA" ? "HYPERNOVA" :
+        symbol === "HN-USDT" ? "HYPERNOVA USD" :
+        "HYPERNOVA ETH",
+      symbol,
+      address,
+      verified: false
+    })
+  ),
   ethereum: [],
   bnb: [],
   polygon: [],
