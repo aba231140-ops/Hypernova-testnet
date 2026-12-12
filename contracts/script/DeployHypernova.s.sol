@@ -8,6 +8,17 @@ interface Vm {
     function envAddress(string calldata name) external returns (address);
     function startBroadcast() external;
     function stopBroadcast() external;
+
+    function serializeAddress(
+        string calldata objectKey,
+        string calldata valueKey,
+        address value
+    ) external returns (string memory);
+
+    function writeJson(
+        string calldata json,
+        string calldata path
+    ) external;
 }
 
 contract DeployHypernova {
@@ -43,35 +54,25 @@ contract DeployHypernova {
         );
 
         vm.stopBroadcast();
-string memory json = vm.serializeAddress(
-    "tokens",
-    "HN-USDT",
-    address(hnUsdt)
-);
 
-json = vm.serializeAddress(
-    "tokens",
-    "HN-ETH",
-    address(hnEth)
-);
+        string memory json = vm.serializeAddress(
+            "tokens",
+            "HN-USDT",
+            address(hnUsdt)
+        );
 
-json = vm.serializeAddress(
-    "tokens",
-    "HNOVA",
-    address(hnova)
-);
+        json = vm.serializeAddress(
+            "tokens",
+            "HN-ETH",
+            address(hnEth)
+        );
 
-vm.writeJson(json, "hyperevm-testnet-998.json");
-function serializeAddress(
-    string calldata objectKey,
-    string calldata valueKey,
-    address value
-) external returns (string memory);
+        json = vm.serializeAddress(
+            "tokens",
+            "HNOVA",
+            address(hnova)
+        );
 
-function writeJson(
-    string calldata json,
-    string calldata path
-) external;
+        vm.writeJson(json, "hyperevm-testnet-998.json");
     }
 }
-
