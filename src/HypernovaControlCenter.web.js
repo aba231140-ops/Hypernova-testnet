@@ -72,6 +72,8 @@ const [resolvingId, setResolvingId] = useState(null);
 const [errors, setErrors] = useState([]);
   const [loading, setLoading] = useState(false);
   const [updatedAt, setUpdatedAt] = useState("");
+  const [tokenRoleStatus, setTokenRoleStatus] = useState({});
+const [tokenRoleLoading, setTokenRoleLoading] = useState(false);
 
   const loadControlCenter = useCallback(async () => {
     setLoading(true);
