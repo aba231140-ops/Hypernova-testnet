@@ -74,6 +74,7 @@ const [errors, setErrors] = useState([]);
   const [updatedAt, setUpdatedAt] = useState("");
   const [tokenRoleStatus, setTokenRoleStatus] = useState({});
 const [tokenRoleLoading, setTokenRoleLoading] = useState(false);
+  const TOKEN_ROLE_SYMBOLS = ["HN-USDT", "HN-ETH", "HNOVA"];
 
   const loadControlCenter = useCallback(async () => {
     setLoading(true);
