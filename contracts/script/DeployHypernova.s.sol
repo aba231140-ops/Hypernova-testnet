@@ -35,7 +35,7 @@ contract DeployHypernova {
             admin
         );
 
-        new HypernovaToken(
+        HypernovaToken hnova = new HypernovaToken(
             "HYPERNOVA",
             "HNOVA",
             18,
