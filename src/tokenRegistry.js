@@ -1,5 +1,6 @@
 
 import { NETWORKS } from "./networks";
+import deployedHyperEvm from "./deployedTokens/hyperevm-testnet-998.json";
 
 // Les contrats vérifiés seront ajoutés ici.
 // Ne pas ajouter une adresse sans vérifier le réseau
