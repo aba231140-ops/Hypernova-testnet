@@ -75,6 +75,48 @@ const [errors, setErrors] = useState([]);
   const [tokenRoleStatus, setTokenRoleStatus] = useState({});
 const [tokenRoleLoading, setTokenRoleLoading] = useState(false);
   const TOKEN_ROLE_SYMBOLS = ["HN-USDT", "HN-ETH", "HNOVA"];
+  const checkTokenRoles = useCallback(async () => {
+  setTokenRoleLoading(true);
+
+  const nextStatus = {};
+
+  try {
+    for (const symbol of TOKEN_ROLE_SYMBOLS) {
+      const token = getTokens("hyperevm").find(
+        item => item.symbol === symbol
+      );
+
+      if (!token || !token.verified) {
+        nextStatus[symbol] = {
+          status: "CONTRAT NON ENREGISTRÉ"
+        };
+        continue;
+      }
+
+      try {
+        const roles = await getTokenRoleStatus(
+          token.address,
+          ADMIN_ROLE_WALLET,
+          "hyperevm"
+        );
+
+        nextStatus[symbol] = {
+          status: "VÉRIFIÉ",
+          ...roles
+        };
+      } catch (error) {
+        nextStatus[symbol] = {
+          status: "ERREUR RPC",
+          error: error.message
+        };
+      }
+    }
+
+    setTokenRoleStatus(nextStatus);
+  } finally {
+    setTokenRoleLoading(false);
+  }
+}, []);
 
   const loadControlCenter = useCallback(async () => {
     setLoading(true);
