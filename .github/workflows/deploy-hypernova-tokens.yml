@@ -14,7 +14,7 @@ on:
         default: NO
 
 jobs:
-    deploy:
+  deploy:
     if: github.ref == 'refs/heads/feature/token-supply-control' && inputs.confirm_deployment == 'YES_DEPLOY_TESTNET'
     runs-on: ubuntu-latest
     permissions:
