@@ -18,7 +18,7 @@ jobs:
     if: github.ref == 'refs/heads/feature/token-supply-control' && inputs.confirm_deployment == 'YES_DEPLOY_TESTNET'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+  contents: write
 
     steps:
       - name: Checkout token supply branch
