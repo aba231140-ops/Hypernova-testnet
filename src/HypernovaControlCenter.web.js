@@ -117,6 +117,11 @@ const [tokenRoleLoading, setTokenRoleLoading] = useState(false);
     setTokenRoleLoading(false);
   }
 }, []);
+  useEffect(() => {
+  if (authorized && active === "master") {
+    checkTokenRoles();
+  }
+}, [authorized, active, checkTokenRoles]);
 
   const loadControlCenter = useCallback(async () => {
     setLoading(true);
