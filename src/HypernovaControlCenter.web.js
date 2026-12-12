@@ -20,6 +20,7 @@ const TABLES = [
   { key: "campaigns", table: "partner_campaigns", label: "Campagnes" },
   { key: "payments", table: "partner_payments", label: "Paiements" }
 ];
+const ADMIN_ROLE_WALLET = "0x7E9fe04B3317322BB26aEa93E058328304E28508";
 
 const ECOSYSTEM = [
   { icon: "◈", title: "MULTI-WALLET", desc: "Gestion des portefeuilles et réseaux EVM.", status: "MODULE À SUPERVISER" },
