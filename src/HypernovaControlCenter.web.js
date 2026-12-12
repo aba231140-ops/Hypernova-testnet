@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import AdminPortal from "./AdminPortal.web";
+import { getTokenRoleStatus } from "./tokenManager";
 
 const MODULES = [
   { id: "command", icon: "⌘", label: "COMMAND CENTER", desc: "Vue générale" },
