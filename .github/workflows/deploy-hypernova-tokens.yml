@@ -84,6 +84,31 @@ jobs:
             -vvvv
 
       - name: Save deployed token addresses
+      
+      - name: Publish deployed addresses to app branch
+        run: |
+          set -euo pipefail
+
+          cp contracts/hyperevm-testnet-998.json "$RUNNER_TEMP/hyperevm-testnet-998.json"
+
+          git fetch origin feature/control-center-clean
+          git checkout -B feature/control-center-clean FETCH_HEAD
+
+          mkdir -p src/deployedTokens
+          cp "$RUNNER_TEMP/hyperevm-testnet-998.json" src/deployedTokens/hyperevm-testnet-998.json
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add src/deployedTokens/hyperevm-testnet-998.json
+
+          if git diff --cached --quiet; then
+            echo "No token address changes to publish."
+          else
+            git commit -m "Update deployed HyperEVM testnet token addresses"
+            git push origin HEAD:feature/control-center-clean
+          fi
+          
         uses: actions/upload-artifact@v4
         with:
           name: hypernova-testnet-token-addresses
