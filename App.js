@@ -227,6 +227,36 @@ const { address, isConnected, chainId, chain } = useAccount();
     if (tab === "XP") return renderXP();
     if (tab === "Publicités") return renderAds();
     if (tab === "Profil") return renderProfile();
+    const networkKey =
+  activeChain === 998 ? "hyperevm" :
+  activeChain === 11155111 ? "ethereum" :
+  activeChain === 97 ? "bnb" :
+  activeChain === 80002 ? "polygon" :
+  "arbitrum";
+
+const tokens = getTokens(networkKey).filter(
+  token => token.verified === true
+);
+
+return (
+  <Panel title="MARCHÉS">
+    <Text style={s.muted}>
+      Réseau actif : {networkKey.toUpperCase()}
+    </Text>
+
+    {tokens.length === 0 ? (
+      <Text style={s.muted}>
+        Aucun token vérifié enregistré sur ce réseau.
+      </Text>
+    ) : (
+      tokens.map((token, index) => (
+        <Text key={token.address || index} style={s.muted}>
+          {token.symbol || token.name || "Token"} · {token.address}
+        </Text>
+      ))
+    )}
+  </Panel>
+);
   };
 
   return <ScrollView style={s.screen} contentContainerStyle={s.content}
