@@ -28,7 +28,7 @@ contract DeployHypernova {
             admin
         );
 
-        new HypernovaToken(
+        HypernovaToken hnUsdt = new HypernovaToken(
             "HYPERNOVA ETH",
             "HN-ETH",
             18,
