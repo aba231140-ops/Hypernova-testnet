@@ -80,4 +80,11 @@ jobs:
             --private-key "$DEPLOYER_PRIVATE_KEY" \
             --broadcast \
             -vvvv
+                  - name: Save deployed token addresses
+        uses: actions/upload-artifact@v4
+        with:
+          name: hypernova-testnet-token-addresses
+          path: contracts/hyperevm-testnet-998.json
+          if-no-files-found: error
+          retention-days: 90
             
