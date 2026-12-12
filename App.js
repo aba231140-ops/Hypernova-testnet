@@ -227,7 +227,6 @@ const { address, isConnected, chainId, chain } = useAccount();
     if (tab === "XP") return renderXP();
     if (tab === "Publicités") return renderAds();
     if (tab === "Profil") return renderProfile();
-    return <Panel title="MARCHÉS"><Text style={s.muted}>Le marché et le swap seront ajoutés dans une phase ultérieure, après validation de la version testnet.</Text></Panel>;
   };
 
   return <ScrollView style={s.screen} contentContainerStyle={s.content}
