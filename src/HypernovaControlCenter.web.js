@@ -427,15 +427,38 @@ const activeModule = MODULES.find(item => item.id === active);
 </div>
 
 <div className="hn-metrics">
-  {["HN-USDT", "HN-ETH", "HNOVA"].map(symbol => (
+  {TOKEN_ROLE_SYMBOLS.map(symbol => {
+  const result = tokenRoleStatus[symbol];
+
+  return (
     <div className="hn-info-panel" key={symbol}>
       <h3>{symbol}</h3>
       <p>Réseau : HyperEVM Testnet</p>
-      <p>Contrat : NON DÉPLOYÉ</p>
-      <p>DEFAULT_ADMIN_ROLE : EN ATTENTE</p>
-      <p>MINTER_ROLE : EN ATTENTE</p>
+
+      <p>
+        Contrat : {result?.status === "VÉRIFIÉ"
+          ? "ENREGISTRÉ"
+          : result?.status || "CONTRÔLE EN ATTENTE"}
+      </p>
+
+      <p>
+        DEFAULT_ADMIN_ROLE : {result?.status === "VÉRIFIÉ"
+          ? result.isAdmin ? "ACTIF" : "NON ACCORDÉ"
+          : "EN ATTENTE"}
+      </p>
+
+      <p>
+        MINTER_ROLE : {result?.status === "VÉRIFIÉ"
+          ? result.isMinter ? "ACTIF" : "NON ACCORDÉ"
+          : "EN ATTENTE"}
+      </p>
+
+      {result?.error && (
+        <p className="hn-error">{result.error}</p>
+      )}
     </div>
-  ))}
+  );
+})}
 </div>
 
 <div className="hn-info-panel">
