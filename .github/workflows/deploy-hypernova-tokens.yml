@@ -1,0 +1,84 @@
+name: HYPERNOVA Testnet Token Deployment
+'on':
+  workflow_dispatch:
+    inputs:
+      confirm_deployment:
+        description: "Type YES_DEPLOY_TESTNET to authorize the three testnet deployments"
+        required: true
+        type: choice
+        options:
+          - NO
+          - YES_DEPLOY_TESTNET
+        default: NO
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/feature/token-supply-control' && inputs.confirm_deployment == 'YES_DEPLOY_TESTNET'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout token supply branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/token-supply-control
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: Install OpenZeppelin
+        working-directory: contracts
+        run: forge install OpenZeppelin/openzeppelin-contracts@v5.2.0 --no-commit
+
+      - name: Verify deployer matches admin wallet
+        working-directory: contracts
+        env:
+          ADMIN_ADDRESS: "0x7E9fe04B3317322BB26aEa93E058328304E28508"
+          DEPLOYER_PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEPLOYER_PRIVATE_KEY:-}" ]; then
+            echo "Missing DEPLOYER_PRIVATE_KEY repository secret."
+            exit 1
+          fi
+          DERIVED_ADDRESS="$(cast wallet address --private-key "$DEPLOYER_PRIVATE_KEY")"
+          if [ "${DERIVED_ADDRESS,,}" != "${ADMIN_ADDRESS,,}" ]; then
+            echo "Signer address does not match ADMIN_ADDRESS. Deployment stopped."
+            exit 1
+          fi
+          echo "Signer address matches the configured admin wallet."
+
+      - name: Check testnet balance before deployment
+        working-directory: contracts
+        env:
+          ADMIN_ADDRESS: "0x7E9fe04B3317322BB26aEa93E058328304E28508"
+          RPC_URL: "https://rpc.hyperliquid-testnet.xyz/evm"
+        run: |
+          set -euo pipefail
+          BALANCE_WEI="$(cast balance "$ADMIN_ADDRESS" --rpc-url "$RPC_URL")"
+          REQUIRED_WEI="900000000000000"
+          echo "Current HYPE balance (wei): $BALANCE_WEI"
+          if [ "$BALANCE_WEI" -lt "$REQUIRED_WEI" ]; then
+            echo "Balance is below the 0.0009 HYPE safety threshold. Deployment stopped."
+            exit 1
+          fi
+
+      - name: Deploy HN-USDT, HN-ETH and HNOVA to HyperEVM Testnet
+        working-directory: contracts
+        env:
+          ADMIN_ADDRESS: "0x7E9fe04B3317322BB26aEa93E058328304E28508"
+          DEPLOYER_PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          forge script script/DeployHypernova.s.sol:DeployHypernova \
+            --rpc-url https://rpc.hyperliquid-testnet.xyz/evm \
+            --chain 998 \
+            --sender "$ADMIN_ADDRESS" \
+            --private-key "$DEPLOYER_PRIVATE_KEY" \
+            --broadcast \
+            -vvvv
+
+            
