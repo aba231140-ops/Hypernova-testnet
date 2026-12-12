@@ -21,14 +21,14 @@ contract DeployHypernova {
 
         vm.startBroadcast();
 
-        new HypernovaToken(
+        HypernovaToken hnUsdt = new HypernovaToken(
             "HYPERNOVA USD",
             "HN-USDT",
             6,
             admin
         );
 
-        HypernovaToken hnUsdt = new HypernovaToken(
+        HypernovaToken hnEth = new HypernovaToken(
             "HYPERNOVA ETH",
             "HN-ETH",
             18,
