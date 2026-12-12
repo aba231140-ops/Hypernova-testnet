@@ -43,6 +43,25 @@ contract DeployHypernova {
         );
 
         vm.stopBroadcast();
+string memory json = vm.serializeAddress(
+    "tokens",
+    "HN-USDT",
+    address(hnUsdt)
+);
+
+json = vm.serializeAddress(
+    "tokens",
+    "HN-ETH",
+    address(hnEth)
+);
+
+json = vm.serializeAddress(
+    "tokens",
+    "HNOVA",
+    address(hnova)
+);
+
+vm.writeJson(json, "hyperevm-testnet-998.json");
 function serializeAddress(
     string calldata objectKey,
     string calldata valueKey,
