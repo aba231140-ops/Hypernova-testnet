@@ -7,6 +7,7 @@ import { getTokens } from "./tokenRegistry";
 const MODULES = [
   { id: "command", icon: "⌘", label: "COMMAND CENTER", desc: "Vue générale" },
   { id: "master", icon: "◈", label: "MASTER CONTROL", desc: "Gestion du système" },
+  { id: "tokens", icon: "◉", label: "TOKEN & MINTER CONTROL", desc: "Gestion des tokens et du mint" },
   { id: "security", icon: "⬡", label: "SECURITY CENTER", desc: "Surveillance" },
   { id: "partners", icon: "◇", label: "PARTNERS & PAYMENTS", desc: "Partenaires et revenus" }
 ];
