@@ -499,7 +499,9 @@ if (token0.address?.toLowerCase() === ethAddress) {
             </Text>
             <Text style={s.networkDetail}>{token.address}</Text>
           </View>
-          <Text style={s.networkState}>VALIDÉ</Text>
+          <Text style={s.networkState}>
+  {token.verified ? "VALIDÉ" : "À VALIDER"}
+</Text>
         </View>
       ))
     );
