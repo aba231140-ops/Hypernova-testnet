@@ -571,10 +571,18 @@ const activeModule = MODULES.find(item => item.id === active);
         return (
           <div className="hn-info-panel" key={symbol}>
             <h3>{symbol}</h3>
-            <p>Supply totale : En attente du contrat</p>
-            <p>Supply maximale : 1 milliard prévu</p>
-            <p>Décimales : À confirmer sur le contrat</p>
-            <p>
+                        {tokenSupplyStatus[symbol]?.status === "VÉRIFIÉ" ? (
+              <>
+                <p>Supply totale : {tokenSupplyStatus[symbol].totalSupply}</p>
+                <p>Supply maximale : {tokenSupplyStatus[symbol].maxSupply}</p>
+                <p>Supply restante : {tokenSupplyStatus[symbol].remainingSupply}</p>
+                <p>Décimales : {tokenSupplyStatus[symbol].decimals}</p>
+              </>
+            ) : (
+              <p>
+                Supply : {tokenSupplyStatus[symbol]?.status || "EN ATTENTE DU CONTRAT"}
+              </p>
+            )}
               MINTER_ROLE : {result?.status === "VÉRIFIÉ"
                 ? result.isMinter ? "ACTIF" : "NON ACCORDÉ"
                 : "NON VÉRIFIÉ"}
