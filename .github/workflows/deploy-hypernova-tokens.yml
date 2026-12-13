@@ -72,6 +72,17 @@ jobs:
             echo "Balance is below the 0.003 HYPE safety threshold. Deployment stopped."
             exit 1
           fi
+                - name: Pre-deployment simulation without broadcasting
+        working-directory: contracts
+        env:
+          ADMIN_ADDRESS: "0x7E9fe04B3317322BB26aEa93E058328304E28508"
+        run: |
+          set -euo pipefail
+          forge script script/DeployHypernova.s.sol:DeployHypernova \
+            --rpc-url https://rpc.hyperliquid-testnet.xyz/evm \
+            --chain 998 \
+            --sender "$ADMIN_ADDRESS" \
+            -vvvv
 
       - name: Deploy HN-USDT, HN-ETH and HNOVA to HyperEVM Testnet
         working-directory: contracts
