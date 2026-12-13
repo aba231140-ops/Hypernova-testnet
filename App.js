@@ -249,7 +249,7 @@ return (
     ) : (
       tokens.map((token, index) => (
         <Text key={token.address || index} style={s.muted}>
-          {token.symbol || token.name || "Token"} · {token.address}
+          {token.symbol || token.name || "Token"} · {token.address} · {token.verified ? "VALIDÉ" : "À VALIDER"}
         </Text>
       ))
     )}
