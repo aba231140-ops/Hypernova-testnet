@@ -488,7 +488,7 @@ if (token0.address?.toLowerCase() === ethAddress) {
 
     return tokens.length === 0 ? (
       <Text style={s.empty}>
-        Aucun token validé enregistré sur ce réseau.
+        Aucun token enregistré sur ce réseau.
       </Text>
     ) : (
       tokens.map((token, index) => (
