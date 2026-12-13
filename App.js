@@ -234,9 +234,7 @@ const { address, isConnected, chainId, chain } = useAccount();
   activeChain === 80002 ? "polygon" :
   "arbitrum";
 
-const tokens = getTokens(networkKey).filter(
-  token => token.verified === true
-);
+const tokens = getTokens(networkKey);
 
 return (
   <Panel title="MARCHÉS">
