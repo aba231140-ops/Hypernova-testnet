@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import AdminPortal from "./AdminPortal.web";
-import { getTokenRoleStatus } from "./tokenManager";
+import {
+  getTokenRoleStatus,
+  getTokenSupplyInfo
+} from "./tokenManager";
 import { getTokens } from "./tokenRegistry";
 
 const MODULES = [
