@@ -34,6 +34,11 @@ jobs:
       - name: Install OpenZeppelin
         working-directory: contracts
         run: forge install OpenZeppelin/openzeppelin-contracts@v5.2.0 --no-commit
+        
+      - name: Run Solidity tests before deployment
+        working-directory: contracts
+        run: forge test -vvv
+        
 
       - name: Verify deployer matches admin wallet
         working-directory: contracts
