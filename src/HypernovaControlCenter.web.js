@@ -119,7 +119,7 @@ const [tokenRoleLoading, setTokenRoleLoading] = useState(false);
   }
 }, []);
   useEffect(() => {
-  if (authorized && active === "master") {
+  if (authorized && (active === "master" || active === "tokens")) {
     checkTokenRoles();
   }
 }, [authorized, active, checkTokenRoles]);
