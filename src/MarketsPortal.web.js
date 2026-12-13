@@ -483,8 +483,8 @@ if (token0.address?.toLowerCase() === ethAddress) {
       networkId === 421614 ? "arbitrum" : null;
 
     const tokens = networkKey
-      ? getTokens(networkKey).filter(token => token.verified === true)
-      : [];
+  ? getTokens(networkKey)
+  : [];
 
     return tokens.length === 0 ? (
       <Text style={s.empty}>
