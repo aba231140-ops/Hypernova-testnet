@@ -84,6 +84,7 @@ const [tokenRoleLoading, setTokenRoleLoading] = useState(false);
   setTokenRoleLoading(true);
 
   const nextStatus = {};
+  const nextSupply = {};
 
   try {
     for (const symbol of TOKEN_ROLE_SYMBOLS) {
@@ -95,22 +96,41 @@ const [tokenRoleLoading, setTokenRoleLoading] = useState(false);
         nextStatus[symbol] = {
           status: "CONTRAT NON ENREGISTRÉ"
         };
+        nextSupply[symbol] = {
+          status: "CONTRAT NON VÉRIFIÉ"
+        };
         continue;
       }
 
       try {
-        const roles = await getTokenRoleStatus(
-          token.address,
-          ADMIN_ROLE_WALLET,
-          "hyperevm"
-        );
+        const [roles, supply] = await Promise.all([
+          getTokenRoleStatus(
+            token.address,
+            ADMIN_ROLE_WALLET,
+            "hyperevm"
+          ),
+          getTokenSupplyInfo(
+            token.address,
+            "hyperevm"
+          )
+        ]);
 
         nextStatus[symbol] = {
           status: "VÉRIFIÉ",
           ...roles
         };
+
+        nextSupply[symbol] = {
+          status: "VÉRIFIÉ",
+          ...supply
+        };
       } catch (error) {
         nextStatus[symbol] = {
+          status: "ERREUR RPC",
+          error: error.message
+        };
+
+        nextSupply[symbol] = {
           status: "ERREUR RPC",
           error: error.message
         };
@@ -118,6 +138,7 @@ const [tokenRoleLoading, setTokenRoleLoading] = useState(false);
     }
 
     setTokenRoleStatus(nextStatus);
+    setTokenSupplyStatus(nextSupply);
   } finally {
     setTokenRoleLoading(false);
   }
