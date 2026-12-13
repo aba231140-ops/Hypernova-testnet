@@ -482,6 +482,98 @@ const activeModule = MODULES.find(item => item.id === active);
               </div>
             </>
           )}
+{active === "tokens" && (
+  <>
+    <div className="hn-section-heading">
+      <h2>TOKEN & MINTER CONTROL</h2>
+      <span>HYPERNOVA · TESTNET ONLY</span>
+    </div>
+
+    <div className="hn-info-panel">
+      <h3>REGISTRE DES TOKENS</h3>
+      <p>
+        Vue centralisée des contrats HYPERNOVA sur les réseaux pris en charge.
+      </p>
+    </div>
+
+    <div className="hn-metrics">
+      {[
+        { key: "hyperevm", name: "HyperEVM Testnet", chain: "998" },
+        { key: "ethereum", name: "Ethereum Sepolia", chain: "11155111" },
+        { key: "bnb", name: "BNB Testnet", chain: "97" },
+        { key: "polygon", name: "Polygon Amoy", chain: "80002" },
+        { key: "arbitrum", name: "Arbitrum Sepolia", chain: "421614" }
+      ].map(network => {
+        const tokens = getTokens(network.key);
+
+        return (
+          <div className="hn-info-panel" key={network.key}>
+            <h3>{network.name}</h3>
+            <p>Chain ID : {network.chain}</p>
+            <p>Tokens enregistrés : {tokens.length}</p>
+
+            {tokens.length === 0 ? (
+              <p className="hn-muted">
+                Aucun contrat enregistré.
+              </p>
+            ) : (
+              tokens.map(token => (
+                <div key={token.symbol}>
+                  <p><strong>{token.symbol}</strong></p>
+                  <p>
+                    Contrat : {token.verified
+                      ? "VÉRIFIÉ"
+                      : "NON VÉRIFIÉ"}
+                  </p>
+                  <p>{token.address}</p>
+                </div>
+              ))
+            )}
+          </div>
+        );
+      })}
+    </div>
+
+    <div className="hn-section-heading">
+      <h2>SUPPLY & MINT CONTROL</h2>
+      <span>CONTRÔLE DES ÉMISSIONS</span>
+    </div>
+
+    <div className="hn-metrics">
+      {TOKEN_ROLE_SYMBOLS.map(symbol => {
+        const result = tokenRoleStatus[symbol];
+
+        return (
+          <div className="hn-info-panel" key={symbol}>
+            <h3>{symbol}</h3>
+            <p>Supply totale : En attente du contrat</p>
+            <p>Supply maximale : 1 milliard prévu</p>
+            <p>Décimales : À confirmer sur le contrat</p>
+            <p>
+              MINTER_ROLE : {result?.status === "VÉRIFIÉ"
+                ? result.isMinter ? "ACTIF" : "NON ACCORDÉ"
+                : "NON VÉRIFIÉ"}
+            </p>
+            <p className="hn-muted">
+              Mint désactivé jusqu'au déploiement et à la vérification.
+            </p>
+          </div>
+        );
+      })}
+    </div>
+
+    <div className="hn-info-panel">
+      <h3>COMMANDES ADMINISTRATEUR</h3>
+      <p>Gestion des permissions MINTER.</p>
+      <p>Attribution et révocation des rôles.</p>
+      <p>Contrôle des émissions et des plafonds.</p>
+      <p className="hn-muted">
+        Toutes les transactions sont désactivées pour le moment.
+        Aucune émission réelle ne peut être déclenchée depuis cet écran.
+      </p>
+    </div>
+  </>
+)}
 
           {active === "security" && (
             <>
