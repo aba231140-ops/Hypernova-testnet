@@ -244,7 +244,7 @@ return (
 
     {tokens.length === 0 ? (
       <Text style={s.muted}>
-        Aucun token vérifié enregistré sur ce réseau.
+        Aucun token enregistré sur ce réseau.
       </Text>
     ) : (
       tokens.map((token, index) => (
