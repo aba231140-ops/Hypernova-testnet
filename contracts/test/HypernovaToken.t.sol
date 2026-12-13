@@ -239,4 +239,51 @@ contract HypernovaTokenTest {
         );
     }
 
+    // Test 14: Six decimals are supported for HN-USDT.
+    function testSixDecimalsCap() public {
+        HypernovaToken sixDecimalToken = new HypernovaToken(
+            "HYPERNOVA USD",
+            "HN-USDT",
+            6,
+            ADMIN
+        );
+
+        require(sixDecimalToken.decimals() == 6, "Incorrect decimals");
+        require(
+            sixDecimalToken.cap() == 1_000_000_000 * 10 ** 6,
+            "Incorrect six-decimal cap"
+        );
+    }
+
+    // Test 15: Decimals above 18 must be rejected.
+    function testConstructorRejectsDecimalsAbove18() public {
+        bytes memory deploymentCode = abi.encodePacked(
+            type(HypernovaToken).creationCode,
+            abi.encode("Invalid", "BAD", uint8(19), ADMIN)
+        );
+
+        address deployed;
+        assembly {
+            deployed := create(0, add(deploymentCode, 0x20), mload(deploymentCode))
+        }
+
+        require(deployed == address(0), "Decimals above 18 accepted");
+    }
+
+    // Test 16: A zero admin address must be rejected.
+    function testConstructorRejectsZeroAdmin() public {
+        bytes memory deploymentCode = abi.encodePacked(
+            type(HypernovaToken).creationCode,
+            abi.encode("Invalid", "BAD", uint8(18), address(0))
+        );
+
+        address deployed;
+        assembly {
+            deployed := create(0, add(deploymentCode, 0x20), mload(deploymentCode))
+        }
+
+        require(deployed == address(0), "Zero admin accepted");
+    }
+
+
 }
