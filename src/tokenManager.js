@@ -122,6 +122,63 @@ export async function getTokenInfo(
     network: network.name
   };
 }
+function formatTokenUnits(value, decimals) {
+  const raw = BigInt(value).toString();
+
+  if (decimals === 0) return raw;
+
+  const padded = raw.padStart(decimals + 1, "0");
+  const whole = padded.slice(0, -decimals);
+  const fraction = padded.slice(-decimals).replace(/0+$/, "");
+
+  return fraction ? `${whole}.${fraction}` : whole;
+}
+
+export async function getTokenSupplyInfo(
+  tokenAddress,
+  networkKey
+) {
+  if (!/^0x[a-fA-F0-9]{40}$/.test(tokenAddress)) {
+    throw new Error("Adresse du contrat invalide.");
+  }
+
+  const network = getNetwork(networkKey);
+
+  const capSelector = keccak256(
+    toUtf8Bytes("cap()")
+  ).slice(0, 10);
+
+  const [supplyResult, capResult, decimalsResult] =
+    await Promise.all([
+      callContract(network.rpcUrl, tokenAddress, "0x18160ddd"),
+      callContract(network.rpcUrl, tokenAddress, capSelector),
+      callContract(network.rpcUrl, tokenAddress, "0x313ce567")
+    ]);
+
+  const totalSupplyRaw = BigInt(supplyResult);
+  const maxSupplyRaw = BigInt(capResult);
+  const decimals = Number(BigInt(decimalsResult));
+
+  if (!Number.isInteger(decimals) || decimals > 18) {
+    throw new Error("Décimales du token invalides.");
+  }
+
+  if (totalSupplyRaw > maxSupplyRaw) {
+    throw new Error("Supply supérieure au plafond du contrat.");
+  }
+
+  const remainingSupplyRaw = maxSupplyRaw - totalSupplyRaw;
+
+  return {
+    decimals,
+    totalSupplyRaw: totalSupplyRaw.toString(),
+    maxSupplyRaw: maxSupplyRaw.toString(),
+    remainingSupplyRaw: remainingSupplyRaw.toString(),
+    totalSupply: formatTokenUnits(totalSupplyRaw, decimals),
+    maxSupply: formatTokenUnits(maxSupplyRaw, decimals),
+    remainingSupply: formatTokenUnits(remainingSupplyRaw, decimals)
+  };
+}
 const DEFAULT_ADMIN_ROLE =
   "0x" + "0".repeat(64);
 
