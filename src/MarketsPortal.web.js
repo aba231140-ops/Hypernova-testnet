@@ -471,6 +471,40 @@ if (token0.address?.toLowerCase() === ethAddress) {
                 Aucun réseau ne correspond à cette recherche.
               </Text>
             ) : null}
+<View style={{ marginTop: 16 }}>
+  <Text style={s.panelTitle}>TOKENS ENREGISTRÉS</Text>
+  {(() => {
+    const networkId = Number(activeNetwork?.id || 998);
+    const networkKey =
+      networkId === 998 ? "hyperevm" :
+      networkId === 11155111 ? "ethereum" :
+      networkId === 97 ? "bnb" :
+      networkId === 80002 ? "polygon" :
+      networkId === 421614 ? "arbitrum" : null;
+
+    const tokens = networkKey
+      ? getTokens(networkKey).filter(token => token.verified === true)
+      : [];
+
+    return tokens.length === 0 ? (
+      <Text style={s.empty}>
+        Aucun token validé enregistré sur ce réseau.
+      </Text>
+    ) : (
+      tokens.map((token, index) => (
+        <View key={token.address || index} style={s.networkCard}>
+          <View style={s.networkInfo}>
+            <Text style={s.networkName}>
+              {token.symbol || token.name || "Token"}
+            </Text>
+            <Text style={s.networkDetail}>{token.address}</Text>
+          </View>
+          <Text style={s.networkState}>VALIDÉ</Text>
+        </View>
+      ))
+    );
+  })()}
+</View>
           </>
                 ) : section === "Pools" ? (
           <>
