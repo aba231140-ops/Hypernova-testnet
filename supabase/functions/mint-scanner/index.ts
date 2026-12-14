@@ -364,7 +364,7 @@ if (!Number.isSafeInteger(timestampSeconds) || timestampSeconds <= 0) {
   throw new Error("Timestamp du bloc invalide.");
 }
         block_timestamp: new Date(
-          hexNumber(block.timestamp) * 1000,
+          timestampSeconds * 1000,
         ).toISOString(),
       });
     }
