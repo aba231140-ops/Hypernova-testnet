@@ -298,6 +298,12 @@ typeof log.logIndex !== "string" ||
       ) {
         throw new Error("Événement Mint invalide ou contrat incorrect.");
       }
+          if (
+  typeof log.blockNumber !== "string" ||
+  !/^0x[0-9a-fA-F]+$/.test(log.blockNumber)
+) {
+  throw new Error("Numéro de bloc Mint invalide.");
+          }
 
       const blockNumber = hexNumber(log.blockNumber);
           if (
