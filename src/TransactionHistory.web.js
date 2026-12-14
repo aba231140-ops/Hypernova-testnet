@@ -182,9 +182,16 @@ export default function TransactionHistory({
               <Text style={styles.status}>{item.status}</Text>
             </View>
 
-            <Text style={styles.amount}>
-              {item.amount} {item.symbol}
-            </Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+  <TokenIcon
+    symbol={item.symbol}
+    chainId={item.chainId}
+    size={28}
+  />
+  <Text style={styles.amount}>
+    {item.amount} {item.symbol}
+  </Text>
+</View>
 
             <Text style={styles.text}>{item.network}</Text>
             <Text style={styles.small}>
