@@ -197,14 +197,21 @@ Deno.serve(async (req) => {
       }, 400);
         }
 
-    const lastScannedBlock = scan?.last_scanned_block == null
+        const lastScannedBlock = scan?.last_scanned_block == null
       ? deploymentBlock - 1
       : Number(scan.last_scanned_block);
 
-    const previousBlock = Math.max(
-      lastScannedBlock,
-      deploymentBlock - 1
-    );
+    if (
+      !Number.isSafeInteger(lastScannedBlock) ||
+      lastScannedBlock < deploymentBlock - 1 ||
+      lastScannedBlock > latestBlock
+    ) {
+      return json({
+        error: "Curseur de scan invalide. Vérification administrateur requise.",
+      }, 409);
+    }
+
+    const previousBlock = lastScannedBlock;
 
     const startBlock = previousBlock + 1;
     const endBlock = Math.min(latestBlock, previousBlock + BATCH_SIZE);
