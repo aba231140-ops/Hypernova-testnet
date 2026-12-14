@@ -604,8 +604,18 @@ setMessage(
   ))}
 </select>
 
-<div style={styles.info}>
-  <strong>Réseau actif : </strong>{networkName} ({chainId || "Non détecté"})
+<div style={styles.networkIdentity}>
+  <TokenIcon
+    symbol={symbol}
+    chainId={chainId}
+    size={38}
+  />
+  <div>
+    <strong>{networkName}</strong>
+    <div style={styles.networkIdentityDetail}>
+      Actif natif · {symbol} · Chain ID {chainId || "—"}
+    </div>
+  </div>
 </div>
 
         <div style={styles.info}>
