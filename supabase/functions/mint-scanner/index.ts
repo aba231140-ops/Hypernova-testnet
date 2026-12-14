@@ -357,7 +357,7 @@ if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
         token_symbol: symbol,
         token_address: tokenAddress,
         transaction_hash: log.transactionHash,
-        event_index: hexNumber(log.logIndex),
+        event_index: eventIndex,
         block_number: blockNumber,
         minter_address: null,
         recipient_address: recipientAddress,
