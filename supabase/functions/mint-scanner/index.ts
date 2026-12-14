@@ -320,6 +320,9 @@ typeof log.logIndex !== "string" ||
           "0x" + blockNumber.toString(16),
           false,
         ]);
+        if (!block) {
+  throw new Error(`Bloc ${blockNumber} indisponible.`);
+        }
 
         if (
   typeof block.timestamp !== "string" ||
