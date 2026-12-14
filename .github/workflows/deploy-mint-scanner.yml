@@ -3,10 +3,6 @@ name: Deploy HYPERNOVA mint scanner
 
 on:
   workflow_dispatch:
-  name: Deploy HYPERNOVA mint scanner
-
-on:
-  workflow_dispatch:
 
 permissions:
   contents: read
