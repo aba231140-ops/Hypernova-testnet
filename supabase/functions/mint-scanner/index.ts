@@ -358,9 +358,7 @@ if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
         recipient_address: recipientAddress,
         amount_raw: amountRaw.toString(),
         amount_formatted: formatAmount(amountRaw, decimals),
-        block_timestamp: new Date(
-          timestampSeconds * 1000,
-        ).toISOString(),
+                block_timestamp: new Date(hexNumber(block.timestamp) * 1000).toISOString(),
       });
     }
 
