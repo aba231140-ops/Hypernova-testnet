@@ -7,16 +7,35 @@ import deployedHyperEvm from "./deployedTokens/hyperevm-testnet-998.json";
 // et le contrat officiel du token.
 
 export const TOKEN_REGISTRY = {
-  hyperevm: Object.entries(deployedHyperEvm.tokens || {}).map(
-    ([symbol, address]) => ({
-      name:
-        symbol === "HNOVA" ? "HYPERNOVA" :
-        symbol === "HN-USDT" ? "HYPERNOVA USD" :
-        "HYPERNOVA ETH",
-      symbol,
-      address,
-      verified: false
-    })
+    hyperevm: Object.entries(deployedHyperEvm.tokens || {}).map(
+    ([symbol, entry]) => {
+      const tokenData = typeof entry === "string"
+        ? { address: entry }
+        : entry || {};
+
+      const address = tokenData.address || "";
+      const deploymentBlock = Number(tokenData.deploymentBlock);
+
+      const validDeploymentBlock =
+        Number.isSafeInteger(deploymentBlock) &&
+        deploymentBlock >= 1
+          ? deploymentBlock
+          : null;
+
+      return {
+        name:
+          symbol === "HNOVA" ? "HYPERNOVA" :
+          symbol === "HN-USDT" ? "HYPERNOVA USD" :
+          "HYPERNOVA ETH",
+        symbol,
+        address,
+        deploymentBlock: validDeploymentBlock,
+        verified:
+          tokenData.verified === true &&
+          /^0x[a-fA-F0-9]{40}$/.test(address) &&
+          validDeploymentBlock !== null
+      };
+    }
   ),
   ethereum: [],
   bnb: [],
