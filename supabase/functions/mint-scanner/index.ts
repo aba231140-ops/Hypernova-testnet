@@ -181,20 +181,25 @@ Deno.serve(async (req) => {
 
     if (scanError) throw scanError;
 
-        const requestedStartBlock = Number(body.start_block);
+            const deploymentBlock = Number(registeredToken.deployment_block);
 
     if (
-      !Number.isSafeInteger(requestedStartBlock) ||
-      requestedStartBlock < 1
+      !Number.isSafeInteger(deploymentBlock) ||
+      deploymentBlock < 1
     ) {
       return json({
-        error: "Le bloc de déploiement du token est requis.",
-      }, 400);
+        error: "Bloc de déploiement invalide dans le registre.",
+      }, 500);
     }
 
-    const previousBlock = scan?.last_scanned_block == null
-      ? requestedStartBlock - 1
+    const lastScannedBlock = scan?.last_scanned_block == null
+      ? deploymentBlock - 1
       : Number(scan.last_scanned_block);
+
+    const previousBlock = Math.max(
+      lastScannedBlock,
+      deploymentBlock - 1
+    );
 
     const startBlock = previousBlock + 1;
     const endBlock = Math.min(latestBlock, previousBlock + BATCH_SIZE);
