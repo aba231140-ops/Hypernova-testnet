@@ -321,8 +321,11 @@ typeof log.logIndex !== "string" ||
           false,
         ]);
 
-        if (!block) {
-          throw new Error(`Bloc ${blockNumber} indisponible.`);
+        if (
+  typeof block.timestamp !== "string" ||
+  !/^0x[0-9a-fA-F]+$/.test(block.timestamp)
+) {
+  throw new Error("Horodatage du bloc Mint invalide.");
         }
 
         blockCache.set(blockNumber, block);
