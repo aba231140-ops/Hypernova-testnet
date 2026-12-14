@@ -3,13 +3,10 @@ name: Deploy HYPERNOVA mint scanner
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - feature/control-center-clean
-    paths:
-      - "supabase/functions/mint-scanner/**"
-      - "supabase/config.toml"
-      - ".github/workflows/deploy-mint-scanner.yml"
+  name: Deploy HYPERNOVA mint scanner
+
+on:
+  workflow_dispatch:
 
 permissions:
   contents: read
