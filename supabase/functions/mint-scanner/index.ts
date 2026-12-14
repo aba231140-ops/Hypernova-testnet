@@ -324,11 +324,6 @@ if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
 }
 
       const amountRaw = BigInt(log.data || "0x0");
-          const recipient_address: recipientAddress,
-
-if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
-  throw new Error("Adresse du destinataire Mint invalide.");
-}
 
       events.push({
         chain_id: chainId,
