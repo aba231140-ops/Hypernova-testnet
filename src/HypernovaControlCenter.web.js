@@ -503,8 +503,6 @@ const activeModule = MODULES.find(item => item.id === active);
           </div>
         );
       })}
-  );
-})}
 </div>
 
 <div className="hn-info-panel">
