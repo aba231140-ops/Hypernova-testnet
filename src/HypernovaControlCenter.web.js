@@ -22,7 +22,8 @@ const TABLES = [
   { key: "alerts", table: "security_alerts", label: "Alertes sécurité" },
   { key: "advertisers", table: "advertisers", label: "Annonceurs" },
   { key: "campaigns", table: "partner_campaigns", label: "Campagnes" },
-  { key: "payments", table: "partner_payments", label: "Paiements" }
+  { key: "payments", table: "partner_payments", label: "Paiements" },
+  { key: "mintEvents", table: "hypernova_mint_events", label: "Historique mint" }
 ];
 const ADMIN_ROLE_WALLET = "0x7E9fe04B3317322BB26aEa93E058328304E28508";
 
