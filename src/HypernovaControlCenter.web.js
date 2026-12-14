@@ -603,6 +603,30 @@ const activeModule = MODULES.find(item => item.id === active);
     </div>
 
     <div className="hn-section-heading">
+          <div className="hn-section-heading">
+      <h2>MINT SCANNER</h2>
+      <span>SURVEILLANCE DES ÉMISSIONS · TESTNET</span>
+    </div>
+
+    <div className="hn-info-panel">
+      <h3>ANALYSE AUTOMATIQUE DES MINTS</h3>
+      <p>Réseau : HyperEVM Testnet · Chain ID 998</p>
+      <p>
+        Contrats disponibles :{" "}
+        {getTokens("hyperevm").filter(token => token.verified).length}
+      </p>
+      <p className="hn-muted">
+        {getTokens("hyperevm").some(token => token.verified)
+          ? "Contrat vérifié disponible. Le bloc de déploiement doit encore être configuré avant le premier scan."
+          : "EN ATTENTE : aucun contrat vérifié n'est enregistré. Le scanner reste désactivé."}
+      </p>
+      <button type="button" disabled>
+        ANALYSE DES MINTS — INDISPONIBLE
+      </button>
+      <p className="hn-muted">
+        Aucun scan ni appel RPC ne sera lancé avant l'enregistrement du contrat vérifié et de son bloc de déploiement.
+      </p>
+    </div>
       <h2>SUPPLY & MINT CONTROL</h2>
       <span>CONTRÔLE DES ÉMISSIONS</span>
     </div>
