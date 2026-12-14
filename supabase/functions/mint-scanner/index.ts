@@ -221,17 +221,19 @@ Deno.serve(async (req) => {
     const events: Record<string, unknown>[] = [];
     const blockCache = new Map<number, any>();
 
-    for (const log of logs || []) {
-      const blockNumber = hexNumber(log.blockNumber);
-      const transaction = await rpc(
-        "eth_getTransactionByHash",
-        [log.transactionHash],
-      );
-
-      if (!transaction) {
-        throw new Error("Transaction de mint introuvable.");
+        for (const log of logs || []) {
+      if (
+        !Array.isArray(log.topics) ||
+        log.topics.length < 3 ||
+        typeof log.topics[2] !== "string" ||
+        !/^0x[a-fA-F0-9]{64}$/.test(log.topics[2]) ||
+        typeof log.data !== "string" ||
+        !/^0x[a-fA-F0-9]{64}$/.test(log.data)
+      ) {
+        throw new Error("Événement Transfer invalide ou destinataire absent.");
       }
 
+      const blockNumber = hexNumber(log.blockNumber);
       let block = blockCache.get(blockNumber);
 
       if (!block) {
