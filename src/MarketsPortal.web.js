@@ -440,11 +440,11 @@ if (token0.address?.toLowerCase() === ethAddress) {
                     selected && s.networkCardSelected
                   ]}
                 >
-                  <View style={s.networkIcon}>
-                    <Text style={s.networkIconText}>
-                      {network.nativeCurrency.symbol.slice(0, 1)}
-                    </Text>
-                  </View>
+                  <TokenIcon
+  symbol={network.nativeCurrency.symbol}
+  chainId={network.id}
+  size={40}
+/>
 
                   <View style={s.networkInfo}>
                     <Text style={s.networkName}>
