@@ -1091,13 +1091,25 @@ async function disconnectWallet() {
       ACTIFS ERC-20
     </Text>
     {tokenBalances.map(token => (
-      <Text
-        key={token.address}
-        style={{ color: "#A8B8CC", fontSize: 13, marginTop: 4 }}
-      >
-        {token.amount} {token.symbol}
-      </Text>
-    ))}
+  <View
+    key={token.address}
+    style={{
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginTop: 6
+    }}
+  >
+    <TokenIcon
+      symbol={token.symbol}
+      chainId={activeNetwork.id}
+      size={24}
+    />
+    <Text style={{ color: "#A8B8CC", fontSize: 13 }}>
+      {token.amount} {token.symbol}
+    </Text>
+  </View>
+))}
   </View>
 ) : null}
 
