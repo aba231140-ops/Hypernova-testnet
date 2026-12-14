@@ -626,6 +626,7 @@ const activeModule = MODULES.find(item => item.id === active);
         Aucun scan ni appel RPC ne sera lancé avant l'enregistrement du contrat vérifié et de son bloc de déploiement.
       </p>
     </div>
+        <div className="hn-section-heading">
       <h2>SUPPLY & MINT CONTROL</h2>
       <span>CONTRÔLE DES ÉMISSIONS</span>
     </div>
