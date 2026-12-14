@@ -1,3 +1,4 @@
+
 name: Check HYPERNOVA mint scanner
 
 on:
@@ -17,11 +18,7 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-                - name: Enable automatic npm dependencies
-        run: deno install --node-modules-dir=auto
 
       - name: Check mint scanner TypeScript
         run: deno check --node-modules-dir=auto supabase/functions/mint-scanner/index.ts
-
-      - name: Check mint scanner TypeScript
-        run: deno check supabase/functions/mint-scanner/index.ts
+        
