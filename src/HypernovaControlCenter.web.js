@@ -602,7 +602,6 @@ const activeModule = MODULES.find(item => item.id === active);
       })}
     </div>
 
-    <div className="hn-section-heading">
           <div className="hn-section-heading">
       <h2>MINT SCANNER</h2>
       <span>SURVEILLANCE DES ÉMISSIONS · TESTNET</span>
