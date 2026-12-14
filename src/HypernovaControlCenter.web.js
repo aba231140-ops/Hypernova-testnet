@@ -650,10 +650,11 @@ const activeModule = MODULES.find(item => item.id === active);
                 Supply : {tokenSupplyStatus[symbol]?.status || "EN ATTENTE DU CONTRAT"}
               </p>
             )}
+                          <p>
               MINTER_ROLE : {result?.status === "VÉRIFIÉ"
                 ? result.isMinter ? "ACTIF" : "NON ACCORDÉ"
                 : "NON VÉRIFIÉ"}
-        <p>
+            </p>
             </p>
             <p className="hn-muted">
               Mint désactivé jusqu'au déploiement et à la vérification.
