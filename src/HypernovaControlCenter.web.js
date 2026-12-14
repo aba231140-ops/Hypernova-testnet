@@ -453,36 +453,56 @@ const activeModule = MODULES.find(item => item.id === active);
 </div>
 
 <div className="hn-metrics">
-  {TOKEN_ROLE_SYMBOLS.map(symbol => {
-  const result = tokenRoleStatus[symbol];
+        {TOKEN_ROLE_SYMBOLS.map(symbol => {
+        const result = tokenRoleStatus[symbol];
+        const supply = tokenSupplyStatus[symbol];
 
-  return (
-    <div className="hn-info-panel" key={symbol}>
-      <h3>{symbol}</h3>
-      <p>Réseau : HyperEVM Testnet</p>
+        return (
+          <div className="hn-info-panel" key={symbol}>
+            <h3>{symbol}</h3>
 
-      <p>
-        Contrat : {result?.status === "VÉRIFIÉ"
-          ? "ENREGISTRÉ"
-          : result?.status || "CONTRÔLE EN ATTENTE"}
-      </p>
+            <p>
+              Supply totale : {supply?.status === "VÉRIFIÉ"
+                ? supply.totalSupply
+                : supply?.status || "EN ATTENTE"}
+            </p>
 
-      <p>
-        DEFAULT_ADMIN_ROLE : {result?.status === "VÉRIFIÉ"
-          ? result.isAdmin ? "ACTIF" : "NON ACCORDÉ"
-          : "EN ATTENTE"}
-      </p>
+            <p>
+              Supply maximale : {supply?.status === "VÉRIFIÉ"
+                ? supply.maxSupply
+                : "NON DISPONIBLE"}
+            </p>
 
-      <p>
-        MINTER_ROLE : {result?.status === "VÉRIFIÉ"
-          ? result.isMinter ? "ACTIF" : "NON ACCORDÉ"
-          : "EN ATTENTE"}
-      </p>
+            <p>
+              Supply restante : {supply?.status === "VÉRIFIÉ"
+                ? supply.remainingSupply
+                : "NON DISPONIBLE"}
+            </p>
 
-      {result?.error && (
-        <p className="hn-error">{result.error}</p>
-      )}
-    </div>
+            <p>
+              Décimales : {supply?.status === "VÉRIFIÉ"
+                ? supply.decimals
+                : "NON DISPONIBLES"}
+            </p>
+
+            <p>
+              DEFAULT_ADMIN_ROLE : {result?.status === "VÉRIFIÉ"
+                ? result.isAdmin ? "ACTIF" : "NON ACCORDÉ"
+                : "NON VÉRIFIÉ"}
+            </p>
+
+            <p>
+              MINTER_ROLE : {result?.status === "VÉRIFIÉ"
+                ? result.isMinter ? "ACTIF" : "NON ACCORDÉ"
+                : "NON VÉRIFIÉ"}
+            </p>
+
+            <p className="hn-muted">
+              Mint désactivé. Aucune transaction autorisée depuis ce panneau.
+            </p>
+          </div>
+        );
+      })}
   );
 })}
 </div>
