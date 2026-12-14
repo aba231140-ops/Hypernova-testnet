@@ -1122,8 +1122,8 @@ async function disconnectWallet() {
           )}
 
           {panel(
-            "RÉSEAUX TESTNET",
-            networks.map(n => (
+  "RÉSEAUX TESTNET",
+  networks.map(n => (
   <TouchableOpacity
     key={n.id}
     style={s.networkRow}
