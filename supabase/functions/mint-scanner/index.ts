@@ -276,9 +276,8 @@ Deno.serve(async (req) => {
     }]);
 
     const events: Record<string, unknown>[] = [];
-    const blockCache = new Map<number, any>();
-
-              if (
+        for (const log of logs || []) {
+      if (
         !Array.isArray(log.topics) ||
         log.topics.length !== 3 ||
         typeof log.topics[0] !== "string" ||
@@ -293,23 +292,7 @@ Deno.serve(async (req) => {
         log.address.toLowerCase() !== tokenAddress
       ) {
         throw new Error("Événement Mint invalide ou contrat incorrect.");
-              }
-              if (
-        !Array.isArray(log.topics) ||
-        log.topics.length !== 3 ||
-        typeof log.topics[0] !== "string" ||
-        log.topics[0].toLowerCase() !== TRANSFER_TOPIC ||
-        typeof log.topics[1] !== "string" ||
-        log.topics[1].toLowerCase() !== ZERO_ADDRESS_TOPIC ||
-        typeof log.topics[2] !== "string" ||
-        !/^0x[a-fA-F0-9]{64}$/.test(log.topics[2]) ||
-        typeof log.data !== "string" ||
-        !/^0x[a-fA-F0-9]{64}$/.test(log.data) ||
-        typeof log.address !== "string" ||
-        log.address.toLowerCase() !== tokenAddress
-      ) {
-        throw new Error("Événement Mint invalide ou contrat incorrect.");
-              }
+      }
 
       const blockNumber = hexNumber(log.blockNumber);
       let block = blockCache.get(blockNumber);
