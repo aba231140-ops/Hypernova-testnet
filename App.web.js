@@ -1123,22 +1123,32 @@ async function disconnectWallet() {
 
           {panel(
             "RÉSEAUX TESTNET",
-            networks.map(n => (
-              <TouchableOpacity
-                key={n.id}
-                style={s.networkRow}
-                onPress={() => changeNetwork(n.id)}
-              >
-                <Text style={s.white}>
-                  {n.name}
-                </Text>
+            {networks.map(n => (
+  <TouchableOpacity
+    key={n.id}
+    style={s.networkRow}
+    onPress={() => changeNetwork(n.id)}
+  >
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+      <TokenIcon
+        symbol={n.nativeCurrency.symbol}
+        chainId={n.id}
+        size={30}
+      />
 
-                <Text style={s.muted}>
-                  Chain ID {n.id}
-                  {chainId === n.id ? " · ACTIF" : ""}
-                </Text>
-              </TouchableOpacity>
-            ))
+      <View>
+        <Text style={s.white}>
+          {n.name}
+        </Text>
+
+        <Text style={s.muted}>
+          {n.nativeCurrency.symbol} · Chain ID {n.id}
+          {chainId === n.id ? " · ACTIF" : ""}
+        </Text>
+      </View>
+    </View>
+  </TouchableOpacity>
+))}
           )}
         </>
       );
