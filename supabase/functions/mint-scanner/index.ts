@@ -289,6 +289,10 @@ Deno.serve(async (req) => {
         !/^0x[a-fA-F0-9]{64}$/.test(log.topics[2]) ||
         typeof log.data !== "string" ||
         !/^0x[a-fA-F0-9]{64}$/.test(log.data) ||
+        typeof log.transactionHash !== "string" ||
+!/^0x[a-fA-F0-9]{64}$/.test(log.transactionHash) ||
+typeof log.logIndex !== "string" ||
+!/^0x[0-9a-fA-F]+$/.test(log.logIndex) ||
         typeof log.address !== "string" ||
         log.address.toLowerCase() !== tokenAddress
       ) {
