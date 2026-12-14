@@ -343,6 +343,9 @@ if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
           if (amountRaw <= 0n) {
   throw new Error("Montant Mint invalide ou nul.");
           }
+          if (!Number.isSafeInteger(decimals) || decimals < 0 || decimals > 255) {
+  throw new Error("Nombre de décimales du token invalide.");
+          }
 
       events.push({
         chain_id: chainId,
