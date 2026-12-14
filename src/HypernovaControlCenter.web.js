@@ -452,40 +452,6 @@ const activeModule = MODULES.find(item => item.id === active);
                   <ModuleCard key={item.title} item={item} />
                 ))}
               </div>
-                                                                   <div className="hn-section-heading">
-      <h2>HISTORIQUE DES MINTS</h2>
-      <span>20 DERNIERS ÉVÉNEMENTS</span>
-    </div>
-
-    <div className="hn-alert-list">
-      {mintEvents.length === 0 ? (
-        <div className="hn-alert-empty">
-          Aucun événement de mint enregistré.
-        </div>
-      ) : (
-        mintEvents.map(event => (
-          <div className="hn-alert-item" key={event.id}>
-            <div className="hn-alert-title">
-              <strong>{event.token_symbol}</strong>
-              <span>CHAIN {event.chain_id}</span>
-            </div>
-
-            <p>Montant : {event.amount_formatted || "Non renseigné"}</p>
-            <p>Destinataire : {event.recipient_address}</p>
-            <p>Minter : {event.minter_address || "Non renseigné"}</p>
-            <p>Bloc : {event.block_number}</p>
-            <p>Contrat : {event.token_address}</p>
-            <p>Transaction : {event.transaction_hash}</p>
-
-            <small>
-              Date : {event.block_timestamp
-                ? new Date(event.block_timestamp).toLocaleString("fr-FR")
-                : "Non renseignée"}
-            </small>
-          </div>
-        ))
-      )}
-    </div>
             </>
           )}
 
