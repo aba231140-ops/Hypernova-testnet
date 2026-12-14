@@ -660,6 +660,21 @@ setMessage(
           placeholder="0x..."
           autoComplete="off"
         />
+            <div style={styles.networkIdentity}>
+  <TokenIcon
+    symbol={amountSymbol}
+    chainId={chainId}
+    size={30}
+  />
+  <div>
+    <strong>{amountSymbol}</strong>
+    <div style={styles.networkIdentityDetail}>
+      {selectedTokenForDisplay
+        ? "Token sélectionné"
+        : "Actif natif du réseau"}
+    </div>
+  </div>
+</div>
             <label style={styles.label}>CRYPTO À ENVOYER</label>
 <select
   style={styles.input}
