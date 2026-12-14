@@ -152,6 +152,21 @@ Deno.serve(async (req) => {
     }
 
     const admin = createClient(supabaseUrl, serviceKey);
+        const { data: registeredToken, error: registryError } = await admin
+      .from("hypernova_token_registry")
+      .select("token_symbol, token_address, deployment_block, verified")
+      .eq("chain_id", chainId)
+      .eq("token_address", tokenAddress)
+      .eq("verified", true)
+      .maybeSingle();
+
+    if (registryError) throw registryError;
+
+    if (!registeredToken) {
+      return json({
+        error: "Contrat absent du registre ou non vérifié.",
+      }, 403);
+    }
 
     const latestBlock = hexNumber(
       await rpc("eth_blockNumber", []),
