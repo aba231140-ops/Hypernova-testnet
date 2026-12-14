@@ -358,11 +358,6 @@ if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
         recipient_address: recipientAddress,
         amount_raw: amountRaw.toString(),
         amount_formatted: formatAmount(amountRaw, decimals),
-        const timestampSeconds = hexNumber(block.timestamp);
-
-if (!Number.isSafeInteger(timestampSeconds) || timestampSeconds <= 0) {
-  throw new Error("Timestamp du bloc invalide.");
-}
         block_timestamp: new Date(
           timestampSeconds * 1000,
         ).toISOString(),
