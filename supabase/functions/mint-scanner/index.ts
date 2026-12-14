@@ -354,9 +354,6 @@ if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
         minter_address: null,
         recipient_address: recipientAddress,
         amount_raw: amountRaw.toString(),
-        if (!Number.isSafeInteger(decimals) || decimals < 0 || decimals > 255) {
-  throw new Error("Nombre de décimales du token invalide.");
-      }
         amount_formatted: formatAmount(amountRaw, decimals),
         block_timestamp: new Date(
           hexNumber(block.timestamp) * 1000,
