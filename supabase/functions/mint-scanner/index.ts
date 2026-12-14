@@ -191,6 +191,11 @@ Deno.serve(async (req) => {
         error: "Bloc de déploiement invalide dans le registre.",
       }, 500);
     }
+        if (deploymentBlock > latestBlock) {
+      return json({
+        error: "Le bloc de déploiement est supérieur au dernier bloc du réseau.",
+      }, 400);
+        }
 
     const lastScannedBlock = scan?.last_scanned_block == null
       ? deploymentBlock - 1
