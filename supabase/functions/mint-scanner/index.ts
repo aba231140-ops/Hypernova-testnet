@@ -255,15 +255,12 @@ Deno.serve(async (req) => {
     }
 
     try {
-      decimals = Math.min(
-        255,
-        hexNumber(
-          await rpc("eth_call", [
-            { to: tokenAddress, data: "0x313ce567" },
-            "latest",
-          ]),
-        ),
-      );
+      decimals = hexNumber(
+  await rpc("eth_call", [
+    { to: tokenAddress, data: "0x313ce567" },
+    "latest",
+  ]),
+);
     } catch {
       // Valeur par défaut.
     }
