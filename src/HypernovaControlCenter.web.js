@@ -150,6 +150,29 @@ const [tokenRoleLoading, setTokenRoleLoading] = useState(false);
     checkTokenRoles();
   }
 }, [authorized, active, checkTokenRoles]);
+  useEffect(() => {
+  if (!authorized || active !== "tokens") return;
+
+  const loadMintEvents = async () => {
+    const { data, error } = await supabase
+      .from("hypernova_mint_events")
+      .select("id, chain_id, token_symbol, token_address, transaction_hash, event_index, block_number, minter_address, recipient_address, amount_formatted, block_timestamp, created_at")
+      .order("block_number", { ascending: false })
+      .limit(20);
+
+    if (error) {
+      setErrors(current => [
+        ...current,
+        "Historique mint : " + error.message
+      ]);
+      return;
+    }
+
+    setMintEvents(data || []);
+  };
+
+  loadMintEvents();
+}, [authorized, active]);
 
   const loadControlCenter = useCallback(async () => {
     setLoading(true);
