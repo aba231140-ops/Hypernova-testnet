@@ -816,6 +816,13 @@ const styles = {
     fontSize: 13,
     fontWeight: 700,
   },
+  balanceRow: {
+  display: "flex",
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 10,
+  marginBottom: 8,
+},
   primaryButton: {
     width: "100%",
     padding: 15,
