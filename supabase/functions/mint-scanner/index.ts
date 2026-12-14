@@ -333,7 +333,7 @@ if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
         event_index: hexNumber(log.logIndex),
         block_number: blockNumber,
         minter_address: null,
-        recipient_address: "0x" + log.topics[2].slice(-40),
+        recipient_address: recipientAddress,
         amount_raw: amountRaw.toString(),
         amount_formatted: formatAmount(amountRaw, decimals),
         block_timestamp: new Date(
