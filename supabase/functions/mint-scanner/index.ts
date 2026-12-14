@@ -301,6 +301,12 @@ typeof log.logIndex !== "string" ||
 
       const blockNumber = hexNumber(log.blockNumber);
           if (
+  typeof log.blockNumber !== "string" ||
+  !/^0x[0-9a-fA-F]+$/.test(log.blockNumber)
+) {
+  throw new Error("Numéro de bloc Mint invalide.");
+          }
+          if (
   !Number.isSafeInteger(blockNumber) ||
   blockNumber < startBlock ||
   blockNumber > endBlock
