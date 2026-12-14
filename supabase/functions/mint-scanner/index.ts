@@ -256,7 +256,7 @@ Deno.serve(async (req) => {
         transaction_hash: log.transactionHash,
         event_index: hexNumber(log.logIndex),
         block_number: blockNumber,
-        minter_address: transaction.from?.toLowerCase() || null,
+        minter_address: null,
         recipient_address: "0x" + log.topics[2].slice(-40),
         amount_raw: amountRaw.toString(),
         amount_formatted: formatAmount(amountRaw, decimals),
