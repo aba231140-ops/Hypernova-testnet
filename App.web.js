@@ -1147,8 +1147,8 @@ async function disconnectWallet() {
         </Text>
       </View>
     </View>
-  </TouchableOpacity>
-))}
+    </TouchableOpacity>
+))
           )}
         </>
       );
