@@ -494,7 +494,12 @@ if (token0.address?.toLowerCase() === ethAddress) {
     ) : (
       tokens.map((token, index) => (
         <View key={token.address || index} style={s.networkCard}>
-          <View style={s.networkInfo}>
+  <TokenIcon
+    symbol={token.symbol || "TOKEN"}
+    chainId={networkId}
+    size={36}
+  />
+  <View style={s.networkInfo}>
             <Text style={s.networkName}>
               {token.symbol || token.name || "Token"}
             </Text>
