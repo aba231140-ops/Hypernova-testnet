@@ -167,8 +167,8 @@ Deno.serve(async (req) => {
     if (scanError) throw scanError;
 
     const previousBlock = scan?.last_scanned_block == null
-      ? Math.max(0, latestBlock - 100)
-      : Number(scan.last_scanned_block);
+  ? 0
+  : Number(scan.last_scanned_block);
 
     const startBlock = previousBlock + 1;
     const endBlock = Math.min(latestBlock, previousBlock + BATCH_SIZE);
