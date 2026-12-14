@@ -166,9 +166,20 @@ Deno.serve(async (req) => {
 
     if (scanError) throw scanError;
 
+        const requestedStartBlock = Number(body.start_block);
+
+    if (
+      !Number.isSafeInteger(requestedStartBlock) ||
+      requestedStartBlock < 1
+    ) {
+      return json({
+        error: "Le bloc de déploiement du token est requis.",
+      }, 400);
+    }
+
     const previousBlock = scan?.last_scanned_block == null
-  ? 0
-  : Number(scan.last_scanned_block);
+      ? requestedStartBlock - 1
+      : Number(scan.last_scanned_block);
 
     const startBlock = previousBlock + 1;
     const endBlock = Math.min(latestBlock, previousBlock + BATCH_SIZE);
