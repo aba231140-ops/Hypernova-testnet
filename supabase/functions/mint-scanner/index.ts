@@ -296,6 +296,13 @@ Deno.serve(async (req) => {
       }
 
       const blockNumber = hexNumber(log.blockNumber);
+          if (
+  !Number.isSafeInteger(blockNumber) ||
+  blockNumber < startBlock ||
+  blockNumber > endBlock
+) {
+  throw new Error("Événement Mint hors de la plage de scan.");
+          }
       let block = blockCache.get(blockNumber);
 
       if (!block) {
