@@ -30,6 +30,7 @@ import DepositPortal from "./src/DepositPortal.web";
 import WithdrawalPortal from "./src/WithdrawalPortal.web";
 import TransactionHistory from "./src/TransactionHistory.web";
 import MarketsPortal from "./src/MarketsPortal.web";
+import TokenIcon from "./src/TokenIcon";
 import useWalletGuardian from "./WalletGuardian.web";
 import { BrowserProvider, getAddress } from "ethers";
 
