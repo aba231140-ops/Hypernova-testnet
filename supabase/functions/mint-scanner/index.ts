@@ -276,6 +276,7 @@ Deno.serve(async (req) => {
     }]);
 
     const events: Record<string, unknown>[] = [];
+        const blockCache = new Map<number, any>();
         for (const log of logs || []) {
       if (
         !Array.isArray(log.topics) ||
