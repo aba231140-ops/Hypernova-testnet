@@ -656,7 +656,12 @@ if (token0.address?.toLowerCase() === ethAddress) {
     onPress={() => loadPoolChart(pool)}
     style={s.networkCard}
     activeOpacity={0.8}
-  >
+    >
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 }}>
+      <TokenIcon symbol={pool.base_token_symbol || "TOKEN"} size={26} />
+      <TokenIcon symbol={pool.quote_token_symbol || "TOKEN"} size={26} />
+    </View>
+
     <View style={s.networkInfo}>
       <Text style={s.networkName}>
         {pool.pool_name ||
