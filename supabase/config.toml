@@ -5,3 +5,5 @@ project_id = "knoenrgxdegsqmhlxobx"
 verify_jwt = false
 [functions.market-data-worker]
 verify_jwt = false
+[functions.mint-scanner]
+verify_jwt = true
