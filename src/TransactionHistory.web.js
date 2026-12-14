@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { formatUnits } from "ethers";
 import { supabase } from "./supabase";
+import TokenIcon from "./TokenIcon";
 
 export default function TransactionHistory({
   address,
