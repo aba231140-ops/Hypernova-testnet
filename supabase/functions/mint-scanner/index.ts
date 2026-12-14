@@ -254,16 +254,16 @@ Deno.serve(async (req) => {
       // Le symbole est facultatif.
     }
 
-    try {
-      decimals = hexNumber(
+    decimals = hexNumber(
   await rpc("eth_call", [
     { to: tokenAddress, data: "0x313ce567" },
     "latest",
   ]),
 );
-    } catch {
-      // Valeur par défaut.
-    }
+
+if (!Number.isSafeInteger(decimals) || decimals < 0 || decimals > 255) {
+  throw new Error("Nombre de décimales du token invalide.");
+}
 
     const logs = await rpc("eth_getLogs", [{
       address: tokenAddress,
