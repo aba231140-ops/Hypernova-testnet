@@ -635,14 +635,21 @@ setMessage(
         </button>
 
         {balance !== "" && (
-          <p style={styles.balance}>
-            Solde : {balance} {symbol}
-          </p>
-        )}
+  <div style={styles.balanceRow}>
+    <TokenIcon symbol={symbol} chainId={chainId} size={30} />
+    <p style={styles.balance}>
+      Solde : {balance} {symbol}
+    </p>
+  </div>
+)}
+
 {tokenBalances.map((token) => (
-  <p key={token.address} style={styles.balance}>
-    Token : {token.amount} {token.symbol}
-  </p>
+  <div key={token.address} style={styles.balanceRow}>
+    <TokenIcon symbol={token.symbol} chainId={chainId} size={30} />
+    <p style={styles.balance}>
+      Token : {token.amount} {token.symbol}
+    </p>
+  </div>
 ))}
 
         <label style={styles.label}>ADRESSE DE DESTINATION</label>
