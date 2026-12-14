@@ -171,6 +171,20 @@ Deno.serve(async (req) => {
     const latestBlock = hexNumber(
       await rpc("eth_blockNumber", []),
     );
+        const contractCode = await rpc("eth_getCode", [
+      tokenAddress,
+      "latest",
+    ]);
+
+    if (
+      typeof contractCode !== "string" ||
+      contractCode === "0x" ||
+      /^0x0*$/.test(contractCode)
+    ) {
+      return json({
+        error: "Aucun contrat déployé à cette adresse sur HyperEVM Testnet.",
+      }, 400);
+    }
 
     const { data: scan, error: scanError } = await admin
       .from("hypernova_mint_scans")
