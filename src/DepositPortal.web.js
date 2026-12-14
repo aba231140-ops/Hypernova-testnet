@@ -207,6 +207,19 @@ const scanInProgress = useRef(false);
             </option>
           ))}
         </select>
+                    <div style={styles.networkIdentity}>
+          <TokenIcon
+            symbol={activeNetwork?.nativeCurrency?.symbol || "TOKEN"}
+            chainId={chainId}
+            size={38}
+          />
+          <div>
+            <strong>{activeNetwork?.name || "Réseau sélectionné"}</strong>
+            <div style={styles.networkIdentityDetail}>
+              Actif natif · {activeNetwork?.nativeCurrency?.symbol || "—"} · Chain ID {chainId || "—"}
+            </div>
+          </div>
+        </div>
 
         <h4 style={styles.label}>ADRESSE DE RÉCEPTION</h4>
         <div style={styles.addressBox}>
