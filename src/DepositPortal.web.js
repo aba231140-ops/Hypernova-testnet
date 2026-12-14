@@ -323,6 +323,22 @@ const styles = {
     borderRadius: 8,
     fontSize: 14,
   },
+    networkIdentity: {
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 12,
+    marginBottom: 18,
+    backgroundColor: "#0b1728",
+    border: "1px solid #34445d",
+    borderRadius: 9,
+  },
+  networkIdentityDetail: {
+    color: "#9aabc2",
+    fontSize: 12,
+    marginTop: 4,
+  },
   label: {
     fontSize: 11,
     color: "#9aabc2",
