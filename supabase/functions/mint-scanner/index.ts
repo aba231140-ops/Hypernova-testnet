@@ -304,6 +304,11 @@ typeof log.logIndex !== "string" ||
 ) {
   throw new Error("Numéro de bloc Mint invalide.");
           }
+          const eventIndex = hexNumber(log.logIndex);
+
+if (!Number.isSafeInteger(eventIndex) || eventIndex < 0) {
+  throw new Error("Index de l'événement Mint invalide.");
+}
 
       const blockNumber = hexNumber(log.blockNumber);
           if (
