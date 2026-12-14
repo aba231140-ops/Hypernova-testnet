@@ -319,6 +319,11 @@ Deno.serve(async (req) => {
       }
 
       const amountRaw = BigInt(log.data || "0x0");
+          const recipientAddress = "0x" + log.topics[2].slice(-40);
+
+if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
+  throw new Error("Adresse du destinataire Mint invalide.");
+}
 
       events.push({
         chain_id: chainId,
