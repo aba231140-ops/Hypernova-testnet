@@ -1071,7 +1071,6 @@ async function disconnectWallet() {
           {panel(
             "SOLDE DU PORTEFEUILLE",
             <>
-              <Text style={s.big}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
   <TokenIcon
     symbol={activeNetwork.nativeCurrency.symbol}
