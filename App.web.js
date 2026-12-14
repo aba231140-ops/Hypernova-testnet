@@ -1072,11 +1072,20 @@ async function disconnectWallet() {
             "SOLDE DU PORTEFEUILLE",
             <>
               <Text style={s.big}>
-                {busy
-                  ? "Chargement..."
-                  : balance + " " +
-                    activeNetwork.nativeCurrency.symbol}
-              </Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+  <TokenIcon
+    symbol={activeNetwork.nativeCurrency.symbol}
+    chainId={activeNetwork.id}
+    size={34}
+  />
+
+  <Text style={s.big}>
+    {busy
+      ? "Chargement..."
+      : balance + " " +
+        activeNetwork.nativeCurrency.symbol}
+  </Text>
+</View>
 {tokenBalances.length > 0 ? (
   <View style={{ marginTop: 12 }}>
     <Text style={{ color: "#00D5FF", fontWeight: "bold", marginBottom: 6 }}>
