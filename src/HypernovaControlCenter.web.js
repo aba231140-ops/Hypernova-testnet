@@ -655,7 +655,6 @@ const activeModule = MODULES.find(item => item.id === active);
                 ? result.isMinter ? "ACTIF" : "NON ACCORDÉ"
                 : "NON VÉRIFIÉ"}
             </p>
-            </p>
             <p className="hn-muted">
               Mint désactivé jusqu'au déploiement et à la vérification.
             </p>
