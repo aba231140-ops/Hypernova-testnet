@@ -85,6 +85,64 @@ const [mintScanResults, setMintScanResults] = useState([]);
 const [mintScanError, setMintScanError] = useState("");
 const [tokenRoleLoading, setTokenRoleLoading] = useState(false);
   const TOKEN_ROLE_SYMBOLS = ["HN-USDT", "HN-ETH", "HNOVA"];
+  const scanVerifiedTokens = async () => {
+  const tokens = getTokens("hyperevm").filter(
+    token =>
+      token.verified &&
+      Number.isSafeInteger(token.deploymentBlock) &&
+      token.deploymentBlock > 0
+  );
+
+  if (tokens.length !== 3) {
+    setMintScanError("Les trois contrats vérifiés ne sont pas disponibles.");
+    return;
+  }
+
+  setMintScanBusy(true);
+  setMintScanError("");
+  setMintScanResults([]);
+
+  const results = [];
+
+  try {
+    for (const token of tokens) {
+      const { data, error } = await supabase.functions.invoke(
+        "mint-scanner",
+        {
+          body: {
+            chain_id: 998,
+            token_address: token.address
+          }
+        }
+      );
+
+      if (error) throw new Error(`${token.symbol} : ${error.message}`);
+
+      if (!data || data.error || data.success !== true) {
+        throw new Error(
+          `${token.symbol} : ${data?.error || "Réponse invalide du scanner."}`
+        );
+      }
+
+      results.push({ symbol: token.symbol, ...data });
+      setMintScanResults([...results]);
+    }
+
+    const { data: events, error: eventsError } = await supabase
+      .from("hypernova_mint_events")
+      .select("id, chain_id, token_symbol, token_address, transaction_hash, event_index, block_number, minter_address, recipient_address, amount_formatted, block_timestamp, created_at")
+      .order("block_number", { ascending: false })
+      .limit(20);
+
+    if (eventsError) throw eventsError;
+
+    setMintEvents(events || []);
+  } catch (error) {
+    setMintScanError(error.message || "Erreur pendant le scan.");
+  } finally {
+    setMintScanBusy(false);
+  }
+};
   const checkTokenRoles = useCallback(async () => {
   setTokenRoleLoading(true);
 
