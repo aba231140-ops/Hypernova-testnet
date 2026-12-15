@@ -288,6 +288,9 @@ if (!Number.isSafeInteger(decimals) || decimals < 0 || decimals > 255) {
         !/^0x[a-fA-F0-9]{64}$/.test(log.data) ||
         typeof log.transactionHash !== "string" ||
 !/^0x[a-fA-F0-9]{64}$/.test(log.transactionHash) ||
+        typeof log.blockHash !== "string" ||
+!/^0x[a-fA-F0-9]{64}$/.test(log.blockHash) ||
+log.removed === true ||
 typeof log.logIndex !== "string" ||
 !/^0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)$/.test(log.logIndex) ||
         typeof log.address !== "string" ||
