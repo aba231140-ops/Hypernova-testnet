@@ -677,7 +677,7 @@ const activeModule = MODULES.find(item => item.id === active);
       </p>
       <p className="hn-muted">
         {getTokens("hyperevm").some(token => token.verified)
-          ? "Contrat vérifié disponible. Le bloc de déploiement doit encore être configuré avant le premier scan."
+          Trois contrats vérifiés et blocs de déploiement configurés. Chaque passage analyse jusqu'à 10 blocs par contrat.
           : "EN ATTENTE : aucun contrat vérifié n'est enregistré. Le scanner reste désactivé."}
       </p>
       <button
