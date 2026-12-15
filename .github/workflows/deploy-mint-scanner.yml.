@@ -1,1 +1,27 @@
 
+name: Deploy HYPERNOVA mint scanner
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-mint-scanner:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_ID: knoenrgxdegsqmhlxobx
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Deploy mint-scanner
+        run: supabase functions deploy mint-scanner --project-ref "$SUPABASE_PROJECT_ID" --use-api --yes
