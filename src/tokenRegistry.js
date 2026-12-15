@@ -28,6 +28,7 @@ export const TOKEN_REGISTRY = {
           symbol === "HN-USDT" ? "HYPERNOVA USD" :
           "HYPERNOVA ETH",
         symbol,
+          decimals: Number(tokenData.decimals ?? 18),
         address,
         deploymentBlock: validDeploymentBlock,
         verified:
