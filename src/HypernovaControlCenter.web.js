@@ -707,7 +707,7 @@ const activeModule = MODULES.find(item => item.id === active);
   </div>
 ))}
       <p className="hn-muted">
-        Aucun scan ni appel RPC ne sera lancé avant l'enregistrement du contrat vérifié et de son bloc de déploiement.
+        Analyse en lecture seule : aucun mint ni aucune transaction ne sera exécuté.
       </p>
     </div>
         <div className="hn-section-heading">
