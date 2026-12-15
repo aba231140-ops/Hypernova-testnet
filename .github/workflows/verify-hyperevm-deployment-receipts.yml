@@ -11,7 +11,7 @@ jobs:
   verify-deployment-receipts:
     name: Find and verify deployment transactions
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     steps:
       - name: Check out repository
@@ -33,7 +33,6 @@ jobs:
           import urllib.request
           import urllib.error
           from datetime import datetime, timezone
-          from concurrent.futures import ThreadPoolExecutor, as_completed
 
           RPC = os.environ["RPC_URL"]
           DEPLOYER = "0x7e9fe04b3317322bb26aea93e058328304e28508"
@@ -44,14 +43,22 @@ jobs:
               "HNOVA": "0x887001502Ac14a1D1844E704Cc55D09e9B0CCA4D",
           }
 
-          START = int(datetime(2026, 12, 15, 1, 8, 22, tzinfo=timezone.utc).timestamp())
-          END = int(datetime(2026, 12, 15, 1, 18, 22, tzinfo=timezone.utc).timestamp())
+          START = int(datetime(
+              2026, 12, 15, 1, 8, 22,
+              tzinfo=timezone.utc
+          ).timestamp())
+
+          END = int(datetime(
+              2026, 12, 15, 1, 18, 22,
+              tzinfo=timezone.utc
+          ).timestamp())
 
           request_id = 0
 
           def rpc(method, params):
               global request_id
               request_id += 1
+
               payload = json.dumps({
                   "jsonrpc": "2.0",
                   "id": request_id,
@@ -59,7 +66,7 @@ jobs:
                   "params": params
               }).encode()
 
-              for attempt in range(5):
+              for attempt in range(8):
                   try:
                       req = urllib.request.Request(
                           RPC,
@@ -67,25 +74,50 @@ jobs:
                           headers={"Content-Type": "application/json"},
                           method="POST"
                       )
-                      with urllib.request.urlopen(req, timeout=25) as response:
-                          result = json.loads(response.read().decode())
+
+                      with urllib.request.urlopen(
+                          req, timeout=30
+                      ) as response:
+                          result = json.loads(
+                              response.read().decode()
+                          )
 
                       if "error" in result:
-                          raise RuntimeError(str(result["error"]))
+                          error = result["error"]
+                          message = str(error).lower()
+
+                          if (
+                              "rate limit" in message
+                              or "too many" in message
+                              or error.get("code") == -32005
+                          ):
+                              raise RuntimeError(str(error))
+
+                          raise RuntimeError(str(error))
 
                       return result["result"]
 
-                  except Exception:
-                      if attempt == 4:
+                  except Exception as error:
+                      if attempt == 7:
                           raise
-                      time.sleep(2 * (attempt + 1))
+
+                      delay = min(60, 5 * (2 ** attempt))
+                      print(
+                          f"RPC retry {attempt + 1}/7: "
+                          f"{error}. Waiting {delay}s."
+                      )
+                      time.sleep(delay)
 
           def block_by_number(number):
-              return rpc("eth_getBlockByNumber", [hex(number), True])
+              return rpc(
+                  "eth_getBlockByNumber",
+                  [hex(number), True]
+              )
 
           def find_first_block(target):
               latest = int(rpc("eth_blockNumber", []), 16)
-              low, high = 0, latest
+              low = 0
+              high = latest
 
               while low < high:
                   mid = (low + high) // 2
@@ -99,30 +131,44 @@ jobs:
               return low, latest
 
           chain_id = int(rpc("eth_chainId", []), 16)
+
           if chain_id != 998:
-              raise RuntimeError(f"Wrong chain ID: {chain_id}; expected 998")
+              raise RuntimeError(
+                  f"Wrong chain ID: {chain_id}; expected 998"
+              )
 
           print("HyperEVM Testnet confirmed: chain ID 998")
           print("Deployment window UTC:", START, "to", END)
 
           first, latest = find_first_block(START)
+
           print("First block in time window:", first)
           print("Latest available block:", latest)
 
           found = {}
           scanned = 0
           max_blocks = 2500
+          end_block = latest
 
-          def inspect_block(number):
+          print("Scanning deployment blocks...")
+
+          for number in range(first, latest + 1):
+              if scanned >= max_blocks:
+                  print("WARNING: scan limit reached.")
+                  break
+
               block = block_by_number(number)
+
               if not block:
-                  return []
+                  continue
 
               timestamp = int(block["timestamp"], 16)
-              if timestamp > END:
-                  return []
 
-              matches = []
+              if timestamp > END:
+                  end_block = number - 1
+                  break
+
+              scanned += 1
 
               for tx in block.get("transactions", []):
                   if not isinstance(tx, dict):
@@ -132,88 +178,51 @@ jobs:
                       continue
 
                   sender = (tx.get("from") or "").lower()
+
                   if sender != DEPLOYER:
                       continue
 
-                  receipt = rpc("eth_getTransactionReceipt", [tx["hash"]])
+                  receipt = rpc(
+                      "eth_getTransactionReceipt",
+                      [tx["hash"]]
+                  )
+
                   if not receipt:
                       continue
 
-                  address = (receipt.get("contractAddress") or "").lower()
+                  address = (
+                      receipt.get("contractAddress") or ""
+                  ).lower()
 
                   for name, expected in CONTRACTS.items():
                       if address == expected.lower():
-                          matches.append({
+                          found[name] = {
                               "token": name,
                               "contract_address": expected,
                               "transaction_hash": tx["hash"],
-                              "block_number": int(receipt["blockNumber"], 16),
+                              "block_number": int(
+                                  receipt["blockNumber"], 16
+                              ),
                               "block_timestamp_utc": datetime.fromtimestamp(
                                   timestamp, timezone.utc
                               ).isoformat(),
                               "transaction_from": tx["from"],
-                              "receipt_status": int(receipt["status"], 16),
-                              "gas_used": int(receipt["gasUsed"], 16),
-                          })
+                              "receipt_status": int(
+                                  receipt["status"], 16
+                              ),
+                              "gas_used": int(
+                                  receipt["gasUsed"], 16
+                              )
+                          }
 
-              return matches
+                          print(
+                              "FOUND:", name, tx["hash"]
+                          )
 
-          end_block = latest
-          print("Scanning deployment blocks...")
+              if scanned % 25 == 0:
+                  print("Blocks scanned:", scanned)
 
-          with ThreadPoolExecutor(max_workers=4) as executor:
-              for number in range(first, latest + 1):
-                  if scanned >= max_blocks:
-                      print("WARNING: scan limit reached.")
-                      break
-
-                  block = block_by_number(number)
-                  if not block:
-                      continue
-
-                  timestamp = int(block["timestamp"], 16)
-                  if timestamp > END:
-                      end_block = number - 1
-                      break
-
-                  scanned += 1
-
-                  for tx in block.get("transactions", []):
-                      if not isinstance(tx, dict):
-                          continue
-                      if tx.get("to") is not None:
-                          continue
-                      if (tx.get("from") or "").lower() != DEPLOYER:
-                          continue
-
-                      future = executor.submit(
-                          rpc, "eth_getTransactionReceipt", [tx["hash"]]
-                      )
-                      receipt = future.result()
-
-                      if not receipt:
-                          continue
-
-                      address = (receipt.get("contractAddress") or "").lower()
-
-                      for name, expected in CONTRACTS.items():
-                          if address == expected.lower():
-                              found[name] = {
-                                  "token": name,
-                                  "contract_address": expected,
-                                  "transaction_hash": tx["hash"],
-                                  "block_number": int(receipt["blockNumber"], 16),
-                                  "block_timestamp_utc": datetime.fromtimestamp(
-                                      timestamp, timezone.utc
-                                  ).isoformat(),
-                                  "transaction_from": tx["from"],
-                                  "receipt_status": int(receipt["status"], 16),
-                                  "gas_used": int(receipt["gasUsed"], 16),
-                              }
-                              print("FOUND:", name, tx["hash"])
-
-                  if scanned % 25 == 0:
-                      print("Blocks scanned:", scanned)
+              time.sleep(0.25)
 
           output = {
               "network": "HyperEVM Testnet",
@@ -230,8 +239,9 @@ jobs:
               "blocks_scanned": scanned,
               "results": found,
               "missing_tokens": [
-                  name for name in CONTRACTS if name not in found
-              ],
+                  name for name in CONTRACTS
+                  if name not in found
+              ]
           }
 
           os.makedirs("verification", exist_ok=True)
@@ -249,10 +259,17 @@ jobs:
                   "No transaction was sent."
               )
 
-          if any(item["receipt_status"] != 1 for item in found.values()):
-              raise SystemExit("At least one deployment receipt failed.")
+          if any(
+              item["receipt_status"] != 1
+              for item in found.values()
+          ):
+              raise SystemExit(
+                  "At least one deployment receipt failed."
+              )
 
-          print("SUCCESS: All three deployment receipts verified.")
+          print(
+              "SUCCESS: All three deployment receipts verified."
+          )
           PY
 
           python verify_receipts.py
