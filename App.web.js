@@ -1100,31 +1100,40 @@ async function disconnectWallet() {
         activeNetwork.nativeCurrency.symbol}
   </Text>
 </View>
-{tokenBalances.length > 0 ? (
+{(chainId === 998 ? getTokens("hyperevm") : tokenBalances).length > 0 ? (
   <View style={{ marginTop: 12 }}>
     <Text style={{ color: "#00D5FF", fontWeight: "bold", marginBottom: 6 }}>
       ACTIFS ERC-20
     </Text>
-    {tokenBalances.map(token => (
-  <View
-    key={token.address}
-    style={{
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-      marginTop: 6
-    }}
-  >
-    <TokenIcon
-      symbol={token.symbol}
-      chainId={activeNetwork.id}
-      size={24}
-    />
-    <Text style={{ color: "#A8B8CC", fontSize: 13 }}>
-      {token.amount} {token.symbol}
-    </Text>
-  </View>
-))}
+
+    {(chainId === 998
+      ? getTokens("hyperevm").map(token => ({
+          ...token,
+          amount: tokenBalances.find(
+            item => item.address?.toLowerCase() === token.address.toLowerCase()
+          )?.amount ?? "—"
+        }))
+      : tokenBalances
+    ).map(token => (
+      <View
+        key={token.address}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 8,
+          marginTop: 6
+        }}
+      >
+        <TokenIcon
+          symbol={token.symbol}
+          chainId={activeNetwork.id}
+          size={24}
+        />
+        <Text style={{ color: "#A8B8CC", fontSize: 13 }}>
+          {token.amount} {token.symbol}
+        </Text>
+      </View>
+    ))}
   </View>
 ) : null}
 
