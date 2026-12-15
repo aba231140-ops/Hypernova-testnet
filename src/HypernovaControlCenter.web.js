@@ -674,6 +674,7 @@ const activeModule = MODULES.find(item => item.id === active);
       <p>
         Contrats disponibles :{" "}
         {getTokens("hyperevm").filter(token => token.verified).length}
+</p>
       <p className="hn-muted">
   {getTokens("hyperevm").filter(
     token =>
