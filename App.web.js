@@ -31,6 +31,7 @@ import WithdrawalPortal from "./src/WithdrawalPortal.web";
 import TransactionHistory from "./src/TransactionHistory.web";
 import MarketsPortal from "./src/MarketsPortal.web";
 import TokenIcon from "./src/TokenIcon";
+import { getTokens } from "./src/tokenRegistry";
 import useWalletGuardian from "./WalletGuardian.web";
 import { BrowserProvider, getAddress } from "ethers";
 
@@ -291,15 +292,29 @@ const [xpError, setXpError] = useState("");
 
 if (tokenQueryError) throw tokenQueryError;
 
+const deployedTokens = Number(chainId) === 998
+  ? getTokens("hyperevm").map(token => ({
+      token_address: token.address,
+      token_symbol: token.symbol,
+      token_decimals: token.symbol === "HN-USDT" ? 6 : 18
+    }))
+  : [];
+
+const allTokens = [
+  ...(tokenRows || []),
+  ...deployedTokens
+];
+
 const uniqueTokens = Array.from(
   new Map(
-    (tokenRows || []).map(token => [
-      token.token_address.toLowerCase(),
-      token
-    ])
+    allTokens
+      .filter(token => token.token_address)
+      .map(token => [
+        token.token_address.toLowerCase(),
+        token
+      ])
   ).values()
 );
-
 const tokenResults = await Promise.all(
   uniqueTokens.map(async token => {
     try {
