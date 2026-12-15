@@ -296,7 +296,7 @@ const deployedTokens = Number(chainId) === 998
   ? getTokens("hyperevm").map(token => ({
       token_address: token.address,
       token_symbol: token.symbol,
-      token_decimals: token.symbol === "HN-USDT" ? 6 : 18
+      token_decimals: token.decimals ?? 18
     }))
   : [];
 
