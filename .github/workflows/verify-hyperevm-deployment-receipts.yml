@@ -1,0 +1,268 @@
+
+name: HYPERNOVA Verify Deployment Receipts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-deployment-receipts:
+    name: Find and verify deployment transactions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Scan HyperEVM deployment blocks
+        env:
+          RPC_URL: https://rpc.hyperliquid-testnet.xyz/evm
+        run: |
+          cat > verify_receipts.py <<'PY'
+          import json
+          import os
+          import time
+          import urllib.request
+          import urllib.error
+          from datetime import datetime, timezone
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+
+          RPC = os.environ["RPC_URL"]
+          DEPLOYER = "0x7e9fe04b3317322bb26aea93e058328304e28508"
+
+          CONTRACTS = {
+              "HN-USDT": "0x6307C381D75a594B1fdE68b3a805CE3ea68E6548",
+              "HN-ETH": "0xF9159dC3A82d56A0Ddd6601D024C41774448C13b",
+              "HNOVA": "0x887001502Ac14a1D1844E704Cc55D09e9B0CCA4D",
+          }
+
+          START = int(datetime(2026, 12, 15, 1, 8, 22, tzinfo=timezone.utc).timestamp())
+          END = int(datetime(2026, 12, 15, 1, 18, 22, tzinfo=timezone.utc).timestamp())
+
+          request_id = 0
+
+          def rpc(method, params):
+              global request_id
+              request_id += 1
+              payload = json.dumps({
+                  "jsonrpc": "2.0",
+                  "id": request_id,
+                  "method": method,
+                  "params": params
+              }).encode()
+
+              for attempt in range(5):
+                  try:
+                      req = urllib.request.Request(
+                          RPC,
+                          data=payload,
+                          headers={"Content-Type": "application/json"},
+                          method="POST"
+                      )
+                      with urllib.request.urlopen(req, timeout=25) as response:
+                          result = json.loads(response.read().decode())
+
+                      if "error" in result:
+                          raise RuntimeError(str(result["error"]))
+
+                      return result["result"]
+
+                  except Exception:
+                      if attempt == 4:
+                          raise
+                      time.sleep(2 * (attempt + 1))
+
+          def block_by_number(number):
+              return rpc("eth_getBlockByNumber", [hex(number), True])
+
+          def find_first_block(target):
+              latest = int(rpc("eth_blockNumber", []), 16)
+              low, high = 0, latest
+
+              while low < high:
+                  mid = (low + high) // 2
+                  block = block_by_number(mid)
+
+                  if int(block["timestamp"], 16) < target:
+                      low = mid + 1
+                  else:
+                      high = mid
+
+              return low, latest
+
+          chain_id = int(rpc("eth_chainId", []), 16)
+          if chain_id != 998:
+              raise RuntimeError(f"Wrong chain ID: {chain_id}; expected 998")
+
+          print("HyperEVM Testnet confirmed: chain ID 998")
+          print("Deployment window UTC:", START, "to", END)
+
+          first, latest = find_first_block(START)
+          print("First block in time window:", first)
+          print("Latest available block:", latest)
+
+          found = {}
+          scanned = 0
+          max_blocks = 2500
+
+          def inspect_block(number):
+              block = block_by_number(number)
+              if not block:
+                  return []
+
+              timestamp = int(block["timestamp"], 16)
+              if timestamp > END:
+                  return []
+
+              matches = []
+
+              for tx in block.get("transactions", []):
+                  if not isinstance(tx, dict):
+                      continue
+
+                  if tx.get("to") is not None:
+                      continue
+
+                  sender = (tx.get("from") or "").lower()
+                  if sender != DEPLOYER:
+                      continue
+
+                  receipt = rpc("eth_getTransactionReceipt", [tx["hash"]])
+                  if not receipt:
+                      continue
+
+                  address = (receipt.get("contractAddress") or "").lower()
+
+                  for name, expected in CONTRACTS.items():
+                      if address == expected.lower():
+                          matches.append({
+                              "token": name,
+                              "contract_address": expected,
+                              "transaction_hash": tx["hash"],
+                              "block_number": int(receipt["blockNumber"], 16),
+                              "block_timestamp_utc": datetime.fromtimestamp(
+                                  timestamp, timezone.utc
+                              ).isoformat(),
+                              "transaction_from": tx["from"],
+                              "receipt_status": int(receipt["status"], 16),
+                              "gas_used": int(receipt["gasUsed"], 16),
+                          })
+
+              return matches
+
+          end_block = latest
+          print("Scanning deployment blocks...")
+
+          with ThreadPoolExecutor(max_workers=4) as executor:
+              for number in range(first, latest + 1):
+                  if scanned >= max_blocks:
+                      print("WARNING: scan limit reached.")
+                      break
+
+                  block = block_by_number(number)
+                  if not block:
+                      continue
+
+                  timestamp = int(block["timestamp"], 16)
+                  if timestamp > END:
+                      end_block = number - 1
+                      break
+
+                  scanned += 1
+
+                  for tx in block.get("transactions", []):
+                      if not isinstance(tx, dict):
+                          continue
+                      if tx.get("to") is not None:
+                          continue
+                      if (tx.get("from") or "").lower() != DEPLOYER:
+                          continue
+
+                      future = executor.submit(
+                          rpc, "eth_getTransactionReceipt", [tx["hash"]]
+                      )
+                      receipt = future.result()
+
+                      if not receipt:
+                          continue
+
+                      address = (receipt.get("contractAddress") or "").lower()
+
+                      for name, expected in CONTRACTS.items():
+                          if address == expected.lower():
+                              found[name] = {
+                                  "token": name,
+                                  "contract_address": expected,
+                                  "transaction_hash": tx["hash"],
+                                  "block_number": int(receipt["blockNumber"], 16),
+                                  "block_timestamp_utc": datetime.fromtimestamp(
+                                      timestamp, timezone.utc
+                                  ).isoformat(),
+                                  "transaction_from": tx["from"],
+                                  "receipt_status": int(receipt["status"], 16),
+                                  "gas_used": int(receipt["gasUsed"], 16),
+                              }
+                              print("FOUND:", name, tx["hash"])
+
+                  if scanned % 25 == 0:
+                      print("Blocks scanned:", scanned)
+
+          output = {
+              "network": "HyperEVM Testnet",
+              "chain_id": chain_id,
+              "deployer": DEPLOYER,
+              "window_start_utc": datetime.fromtimestamp(
+                  START, timezone.utc
+              ).isoformat(),
+              "window_end_utc": datetime.fromtimestamp(
+                  END, timezone.utc
+              ).isoformat(),
+              "first_block": first,
+              "last_block_scanned": end_block,
+              "blocks_scanned": scanned,
+              "results": found,
+              "missing_tokens": [
+                  name for name in CONTRACTS if name not in found
+              ],
+          }
+
+          os.makedirs("verification", exist_ok=True)
+
+          with open(
+              "verification/deployment-receipts.json", "w"
+          ) as file:
+              json.dump(output, file, indent=2)
+
+          print(json.dumps(output, indent=2))
+
+          if len(found) != 3:
+              raise SystemExit(
+                  "Not all three deployment receipts were found. "
+                  "No transaction was sent."
+              )
+
+          if any(item["receipt_status"] != 1 for item in found.values()):
+              raise SystemExit("At least one deployment receipt failed.")
+
+          print("SUCCESS: All three deployment receipts verified.")
+          PY
+
+          python verify_receipts.py
+
+      - name: Upload verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hyperevm-deployment-receipts
+          path: verification/deployment-receipts.json
+          if-no-files-found: warn
+          retention-days: 30
+          
