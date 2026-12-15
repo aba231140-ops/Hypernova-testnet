@@ -23,6 +23,11 @@ jobs:
           echo "Detected Chain ID: $CHAIN_ID"
           test "$CHAIN_ID" = "998"
 
+      - name: Compute role identifiers
+        run: |
+          echo "MINTER_ROLE=$(cast keccak 'MINTER_ROLE')" >> "$GITHUB_ENV"
+          echo "CAP_SELECTOR=$(cast sig 'cap()')" >> "$GITHUB_ENV"
+
       - name: Prepare token addresses
         run: |
           mkdir -p verification
@@ -33,7 +38,7 @@ jobs:
             "HNOVA": "0x887001502Ac14a1D1844E704Cc55D09e9B0CCA4D"
           }
           EOF
-          
+
       - name: Read-only contract verification
         env:
           RPC_URL: https://rpc.hyperliquid-testnet.xyz/evm
@@ -48,6 +53,8 @@ jobs:
 
           const rpc = process.env.RPC_URL;
           const admin = process.env.ADMIN.toLowerCase();
+          const minterRole = process.env.MINTER_ROLE;
+          const capSelector = process.env.CAP_SELECTOR;
 
           async function call(method, params) {
             const response = await fetch(rpc, {
@@ -61,12 +68,24 @@ jobs:
               })
             });
 
+            if (!response.ok) {
+              throw new Error(`RPC HTTP ${response.status}`);
+            }
+
             const data = await response.json();
-            if (data.error) throw new Error(data.error.message);
+
+            if (data.error) {
+              throw new Error(data.error.message);
+            }
+
             return data.result;
           }
 
           function word(value) {
+            if (typeof value !== "string") {
+              throw new Error("Invalid ABI word");
+            }
+
             return value.replace(/^0x/, "").padStart(64, "0");
           }
 
@@ -76,53 +95,118 @@ jobs:
 
           function decodeText(value) {
             const hex = value.slice(2);
-            const offset = Number(BigInt("0x" + hex.slice(0, 64))) * 2;
-            const length = Number(BigInt("0x" + hex.slice(offset, offset + 64)));
+
+            if (!hex) return "";
+
+            const offset = Number(
+              BigInt("0x" + hex.slice(0, 64))
+            ) * 2;
+
+            if (
+              Number.isSafeInteger(offset) &&
+              offset >= 64 &&
+              offset + 64 <= hex.length
+            ) {
+              const length = Number(
+                BigInt("0x" + hex.slice(offset, offset + 64))
+              );
+
+              const start = offset + 64;
+
+              if (
+                Number.isSafeInteger(length) &&
+                start + length * 2 <= hex.length
+              ) {
+                return Buffer.from(
+                  hex.slice(start, start + length * 2),
+                  "hex"
+                ).toString("utf8");
+              }
+            }
+
             return Buffer.from(
-              hex.slice(offset + 64, offset + 64 + length * 2),
+              hex.slice(0, 64),
               "hex"
-            ).toString("utf8");
+            ).toString("utf8").replace(/\0+$/, "");
+          }
+
+          function formatUnits(raw, decimals) {
+            const value = BigInt(raw);
+            const divisor = 10n ** BigInt(decimals);
+            const whole = value / divisor;
+            const fraction = (value % divisor)
+              .toString()
+              .padStart(decimals, "0")
+              .replace(/0+$/, "");
+
+            return fraction
+              ? `${whole}.${fraction}`
+              : whole.toString();
           }
 
           async function read(address, data) {
-            return call("eth_call", [{ to: address, data }, "latest"]);
+            return call("eth_call", [
+              { to: address, data },
+              "latest"
+            ]);
           }
 
           async function verify(name, address) {
             console.log(`\nChecking ${name}: ${address}`);
 
-            const code = await call("eth_getCode", [address, "latest"]);
+            const code = await call("eth_getCode", [
+              address,
+              "latest"
+            ]);
+
             if (!code || code === "0x") {
               throw new Error(`${name}: contract code missing`);
             }
 
-            const tokenName = decodeText(await read(address, "0x06fdde03"));
-            const symbol = decodeText(await read(address, "0x95d89b41"));
-            const decimals = Number(decodeUint(
-              await read(address, "0x313ce567")
-            ));
+            const tokenName = decodeText(
+              await read(address, "0x06fdde03")
+            );
+
+            const symbol = decodeText(
+              await read(address, "0x95d89b41")
+            );
+
+            const decimals = Number(
+              decodeUint(
+                await read(address, "0x313ce567")
+              )
+            );
+
             const supply = decodeUint(
               await read(address, "0x18160ddd")
             );
+
             const cap = decodeUint(
-              await read(address, "0x355274ea")
+              await read(address, capSelector)
             );
 
-            const DEFAULT_ADMIN_ROLE = "0x" + "0".repeat(64);
+            const adminRole = await read(
+              address,
+              "0x91d14854" +
+              word("0x" + "0".repeat(64)) +
+              word(admin)
+            );
 
-const adminRole = await read(
-  address,
-  "0x91d14854" + word(DEFAULT_ADMIN_ROLE) + word(admin)
-);
-
-            const minterRoleHash = process.env.MINTER_ROLE;
             const minter = await read(
               address,
-              "0x91d14854" + word(minterRoleHash) + word(admin)
+              "0x91d14854" +
+              word(minterRole) +
+              word(admin)
             );
 
             const adminOk = BigInt(adminRole) === 1n;
             const minterOk = BigInt(minter) === 1n;
+
+            const expectedCap =
+              1000000000n * (10n ** BigInt(decimals));
+
+            const capOk = BigInt(cap) === expectedCap;
+            const symbolOk = symbol === name;
 
             const result = {
               name,
@@ -130,22 +214,93 @@ const adminRole = await read(
               codePresent: true,
               tokenName,
               symbol,
+              symbolOk,
               decimals,
               totalSupplyRaw: supply,
+              totalSupply: formatUnits(supply, decimals),
               capRaw: cap,
+              cap: formatUnits(cap, decimals),
+              capOk,
               adminRole: adminOk,
               minterRole: minterOk
             };
 
             console.log(JSON.stringify(result, null, 2));
 
-            if (!adminOk || !minterOk) {
-              throw new Error(`${name}: admin or minter role missing`);
+            if (
+              !adminOk ||
+              !minterOk ||
+              !capOk ||
+              !symbolOk
+            ) {
+              throw new Error(
+                `${name}: one or more verification checks failed`
+              );
             }
 
             return result;
           }
 
+          async function main() {
+            const chainId = await call("eth_chainId", []);
+
+            if (BigInt(chainId) !== 998n) {
+              throw new Error(
+                `Wrong network: ${chainId}`
+              );
+            }
+
+            const results = [];
+            const errors = [];
+
+            for (const [name, address] of Object.entries(tokens)) {
+              try {
+                results.push(await verify(name, address));
+              } catch (error) {
+                console.error(
+                  `Verification failed for ${name}:`,
+                  error.message
+                );
+
+                errors.push({
+                  name,
+                  address,
+                  error: error.message
+                });
+              }
+            }
+
+            const report = {
+              chainId: 998,
+              admin,
+              checkedAt: new Date().toISOString(),
+              tokens: results,
+              errors
+            };
+
+            fs.writeFileSync(
+              "verification/hyperevm-token-verification.json",
+              JSON.stringify(report, null, 2)
+            );
+
+            console.log("\nVerification report created.");
+
+            if (errors.length > 0) {
+              process.exitCode = 1;
+            }
+          }
+
+          main().catch(error => {
+            console.error(error);
+            process.exitCode = 1;
+          });
           NODE
 
+      - name: Upload verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hyperevm-read-only-token-verification
+          path: verification/hyperevm-token-verification.json
+          if-no-files-found: warn
           
