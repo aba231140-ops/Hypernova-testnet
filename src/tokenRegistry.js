@@ -7,7 +7,7 @@ import deployedHyperEvm from "./deployedTokens/hyperevm-testnet-998.json";
 // et le contrat officiel du token.
 
 export const TOKEN_REGISTRY = {
-    hyperevm: Object.entries(deployedHyperEvm.tokens || {}).map(
+    hyperevm: Object.entries(deployedHyperEvm.tokens || deployedHyperEvm || {}).map(
     ([symbol, entry]) => {
       const tokenData = typeof entry === "string"
         ? { address: entry }
