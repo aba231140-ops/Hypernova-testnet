@@ -80,6 +80,9 @@ const [errors, setErrors] = useState([]);
   const [tokenRoleStatus, setTokenRoleStatus] = useState({});
   const [tokenSupplyStatus, setTokenSupplyStatus] = useState({});
   const [mintEvents, setMintEvents] = useState([]);
+  const [mintScanBusy, setMintScanBusy] = useState(false);
+const [mintScanResults, setMintScanResults] = useState([]);
+const [mintScanError, setMintScanError] = useState("");
 const [tokenRoleLoading, setTokenRoleLoading] = useState(false);
   const TOKEN_ROLE_SYMBOLS = ["HN-USDT", "HN-ETH", "HNOVA"];
   const checkTokenRoles = useCallback(async () => {
