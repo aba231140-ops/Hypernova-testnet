@@ -335,13 +335,6 @@ if (!Number.isSafeInteger(eventIndex) || eventIndex < 0) {
 ) {
   throw new Error("Horodatage du bloc Mint invalide.");
         }
-        if (
-  typeof block.hash !== "string" ||
-  !/^0x[a-fA-F0-9]{64}$/.test(block.hash) ||
-  block.hash.toLowerCase() !== log.blockHash.toLowerCase()
-) {
-  throw new Error("Le bloc source de l'événement Mint ne correspond pas.");
-        }
 
         blockCache.set(blockNumber, block);
       }
