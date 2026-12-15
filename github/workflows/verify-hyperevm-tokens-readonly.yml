@@ -34,3 +34,122 @@ jobs:
           }
           EOF
           
+      - name: Read-only contract verification
+        env:
+          RPC_URL: https://rpc.hyperliquid-testnet.xyz/evm
+          ADMIN: "0x7E9fe04B3317322BB26aEa93E058328304E28508"
+        run: |
+          node <<'NODE'
+          const fs = require("fs");
+
+          const tokens = JSON.parse(
+            fs.readFileSync("verification/tokens.json", "utf8")
+          );
+
+          const rpc = process.env.RPC_URL;
+          const admin = process.env.ADMIN.toLowerCase();
+
+          async function call(method, params) {
+            const response = await fetch(rpc, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                jsonrpc: "2.0",
+                id: 1,
+                method,
+                params
+              })
+            });
+
+            const data = await response.json();
+            if (data.error) throw new Error(data.error.message);
+            return data.result;
+          }
+
+          function word(value) {
+            return value.replace(/^0x/, "").padStart(64, "0");
+          }
+
+          function decodeUint(value) {
+            return BigInt(value).toString();
+          }
+
+          function decodeText(value) {
+            const hex = value.slice(2);
+            const offset = Number(BigInt("0x" + hex.slice(0, 64))) * 2;
+            const length = Number(BigInt("0x" + hex.slice(offset, offset + 64)));
+            return Buffer.from(
+              hex.slice(offset + 64, offset + 64 + length * 2),
+              "hex"
+            ).toString("utf8");
+          }
+
+          async function read(address, data) {
+            return call("eth_call", [{ to: address, data }, "latest"]);
+          }
+
+          async function verify(name, address) {
+            console.log(`\nChecking ${name}: ${address}`);
+
+            const code = await call("eth_getCode", [address, "latest"]);
+            if (!code || code === "0x") {
+              throw new Error(`${name}: contract code missing`);
+            }
+
+            const tokenName = decodeText(await read(address, "0x06fdde03"));
+            const symbol = decodeText(await read(address, "0x95d89b41"));
+            const decimals = Number(decodeUint(
+              await read(address, "0x313ce567")
+            ));
+            const supply = decodeUint(
+              await read(address, "0x18160ddd")
+            );
+            const cap = decodeUint(
+              await read(address, "0x355274ea")
+            );
+
+            const adminRole = await read(
+              address,
+              "0x91d14854" + word("0x" + "0".repeat(64)) + word(admin)
+            );
+
+            const minterRole = await read(
+              address,
+              "0x91d14854" +
+              word("0x" + "0".repeat(64)) +
+              word(admin)
+            );
+
+            const minterRoleHash = process.env.MINTER_ROLE;
+            const minter = await read(
+              address,
+              "0x91d14854" + word(minterRoleHash) + word(admin)
+            );
+
+            const adminOk = BigInt(adminRole) === 1n;
+            const minterOk = BigInt(minter) === 1n;
+
+            const result = {
+              name,
+              address,
+              codePresent: true,
+              tokenName,
+              symbol,
+              decimals,
+              totalSupplyRaw: supply,
+              capRaw: cap,
+              adminRole: adminOk,
+              minterRole: minterOk
+            };
+
+            console.log(JSON.stringify(result, null, 2));
+
+            if (!adminOk || !minterOk) {
+              throw new Error(`${name}: admin or minter role missing`);
+            }
+
+            return result;
+          }
+
+          NODE
+          
