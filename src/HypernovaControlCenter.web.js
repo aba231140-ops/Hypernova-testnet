@@ -674,12 +674,16 @@ const activeModule = MODULES.find(item => item.id === active);
       <p>
         Contrats disponibles :{" "}
         {getTokens("hyperevm").filter(token => token.verified).length}
-      </p>
       <p className="hn-muted">
-        {getTokens("hyperevm").some(token => token.verified)
-          Trois contrats vérifiés et blocs de déploiement configurés. Chaque passage analyse jusqu'à 10 blocs par contrat.
-          : "EN ATTENTE : aucun contrat vérifié n'est enregistré. Le scanner reste désactivé."}
-      </p>
+  {getTokens("hyperevm").filter(
+    token =>
+      token.verified &&
+      Number.isSafeInteger(token.deploymentBlock) &&
+      token.deploymentBlock > 0
+  ).length === 3
+    ? "Trois contrats vérifiés et blocs de déploiement configurés. Chaque passage analyse jusqu'à 10 blocs par contrat."
+    : "EN ATTENTE : les trois contrats vérifiés et leurs blocs de déploiement sont nécessaires."}
+</p>
       <button
   type="button"
   onClick={scanVerifiedTokens}
