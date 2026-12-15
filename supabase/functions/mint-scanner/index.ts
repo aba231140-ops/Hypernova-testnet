@@ -336,9 +336,18 @@ if (!Number.isSafeInteger(eventIndex) || eventIndex < 0) {
   throw new Error("Horodatage du bloc Mint invalide.");
         }
 
-        blockCache.set(blockNumber, block);
+                blockCache.set(blockNumber, block);
       }
-          const recipientAddress = "0x" + log.topics[2].slice(-40);
+
+      if (
+        typeof block.hash !== "string" ||
+        !/^0x[a-fA-F0-9]{64}$/.test(block.hash) ||
+        block.hash.toLowerCase() !== log.blockHash.toLowerCase()
+      ) {
+        throw new Error("Le bloc source de l'événement Mint ne correspond pas.");
+      }
+
+      const recipientAddress = "0x" + log.topics[2].slice(-40);
 
 if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
   throw new Error("Adresse du destinataire Mint invalide.");
