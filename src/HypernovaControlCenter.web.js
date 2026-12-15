@@ -680,9 +680,32 @@ const activeModule = MODULES.find(item => item.id === active);
           ? "Contrat vérifié disponible. Le bloc de déploiement doit encore être configuré avant le premier scan."
           : "EN ATTENTE : aucun contrat vérifié n'est enregistré. Le scanner reste désactivé."}
       </p>
-      <button type="button" disabled>
-        ANALYSE DES MINTS — INDISPONIBLE
-      </button>
+      <button
+  type="button"
+  onClick={scanVerifiedTokens}
+  disabled={
+    mintScanBusy ||
+    getTokens("hyperevm").filter(
+      token =>
+        token.verified &&
+        Number.isSafeInteger(token.deploymentBlock) &&
+        token.deploymentBlock > 0
+    ).length !== 3
+  }
+>
+  {mintScanBusy ? "ANALYSE EN COURS..." : "SCANNER LES 3 TOKENS"}
+</button>
+
+{mintScanError ? (
+  <p className="hn-muted">{mintScanError}</p>
+) : null}
+
+{mintScanResults.map(result => (
+  <div key={result.token_address}>
+    <p><strong>{result.symbol}</strong></p>
+    <pre>{JSON.stringify(result, null, 2)}</pre>
+  </div>
+))}
       <p className="hn-muted">
         Aucun scan ni appel RPC ne sera lancé avant l'enregistrement du contrat vérifié et de son bloc de déploiement.
       </p>
