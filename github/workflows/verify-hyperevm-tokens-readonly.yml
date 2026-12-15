@@ -1,0 +1,36 @@
+
+name: Verify HYPERNOVA Tokens (Read Only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Verify HyperEVM network
+        env:
+          RPC_URL: https://rpc.hyperliquid-testnet.xyz/evm
+        run: |
+          CHAIN_ID=$(cast chain-id --rpc-url "$RPC_URL")
+          echo "Detected Chain ID: $CHAIN_ID"
+          test "$CHAIN_ID" = "998"
+
+      - name: Prepare token addresses
+        run: |
+          mkdir -p verification
+          cat > verification/tokens.json <<'EOF'
+          {
+            "HN-ETH": "0xF9159dC3A82d56A0Ddd6601D024C41774448C13b",
+            "HN-USDT": "0x6307C381D75a594B1fdE68b3a805CE3ea68E6548",
+            "HNOVA": "0x887001502Ac14a1D1844E704Cc55D09e9B0CCA4D"
+          }
+          EOF
+          
