@@ -32,6 +32,7 @@ export default function useWalletGuardian({
         .from("security_alerts")
         .select("id, description, alert_type, created_at")
         .eq("user_id", userId)
+        .neq("alert_type", "network_changed")
         .order("created_at", { ascending: false })
         .limit(20);
 
