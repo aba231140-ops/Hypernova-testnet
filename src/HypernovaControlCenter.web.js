@@ -322,11 +322,11 @@ const { count, error } = await countQuery;
 
   if (isResolved && alert.resolved_at) {
     const resolvedAt = new Date(alert.resolved_at).getTime();
-    const sevenDays = 7 * 24 * 60 * 60 * 1000;
+    const tenMinutes = 10 * 60 * 1000;
 
     if (
       Number.isFinite(resolvedAt) &&
-      Date.now() - resolvedAt >= sevenDays
+      Date.now() - resolvedAt >= tenMinutes
     ) {
       return false;
     }
