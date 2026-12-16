@@ -588,6 +588,7 @@ Deno.serve(async (req) => {
       mode: scheduled ? "scheduled" : "manual",
       wallets_networks_processed: results.length,
       results,
+      token_transfer_scans: tokenTransferScanResults,
     });
   } catch (error) {
     console.error("[super-worker] Erreur :", error);
