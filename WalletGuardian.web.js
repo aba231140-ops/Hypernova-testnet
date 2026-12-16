@@ -243,20 +243,7 @@ walletAddress: item.wallet_address
 
       const oldChainId = previous.current.chainId;
 
-      if (
-        oldChainId != null &&
-        Number(oldChainId) !== parsedChainId
-      ) {
-        previous.current.chainId = parsedChainId;
-
-        recordAlert(
-          "Changement de réseau détecté",
-          "network_changed",
-          "low",
-          previous.current.address || address,
-          parsedChainId
-        );
-      }
+            previous.current.chainId = parsedChainId;
     };
 
     walletProvider.on("chainChanged", handleChainChanged);
