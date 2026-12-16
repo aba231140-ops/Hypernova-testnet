@@ -771,6 +771,12 @@ const activeModule = MODULES.find(item => item.id === active);
         );
       })}
     </div>
+      <TokenMintForm
+  walletProvider={walletProvider}
+  address={address}
+  chainId={chainId}
+  onSelectNetwork={onSelectNetwork}
+/>
 
     <div className="hn-info-panel">
       <h3>COMMANDES ADMINISTRATEUR</h3>
