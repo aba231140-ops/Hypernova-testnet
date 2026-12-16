@@ -1346,7 +1346,14 @@ if (tab === "Administration") {
     );
   }
 
-  return <HypernovaControlCenter />;
+  return (
+  <HypernovaControlCenter
+    walletProvider={walletProvider}
+    address={address}
+    chainId={chainId}
+    onSelectNetwork={changeNetwork}
+  />
+);
 }
 
     return panel(
