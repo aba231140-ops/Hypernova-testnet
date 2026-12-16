@@ -43,7 +43,7 @@ const previousConnection = useRef(Boolean(isConnected));
       }
 
       const now = Date.now();
-const sevenDays = 7 * 24 * 60 * 60 * 1000;
+const tenMinutes = 10 * 60 * 1000;
 
 const visibleAlerts = data.filter(item => {
   if ((item.status || "ACTIVE").toUpperCase() !== "RESOLVED") {
