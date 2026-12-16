@@ -72,6 +72,29 @@ if (active && visibleAlerts) {
     walletAddress: item.wallet_address
   })));
 }
+        useEffect(() => {
+    const interval = setInterval(() => {
+      const now = Date.now();
+      const tenMinutes = 10 * 60 * 1000;
+
+      setEvents(current =>
+        current.filter(event => {
+          if ((event.status || "ACTIVE").toUpperCase() !== "RESOLVED") {
+            return true;
+          }
+
+          if (!event.resolvedAt) return true;
+
+          const resolvedAt = new Date(event.resolvedAt).getTime();
+
+          return !Number.isFinite(resolvedAt) ||
+            now - resolvedAt < tenMinutes;
+        })
+      );
+    }, 30 * 1000);
+
+    return () => clearInterval(interval);
+  }, []);
     }
 
     loadAlerts();
