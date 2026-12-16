@@ -63,7 +63,12 @@ function ModuleCard({ item }) {
   );
 }
 
-export default function HypernovaControlCenter() {
+export default function HypernovaControlCenter({
+  walletProvider,
+  address,
+  chainId,
+  onSelectNetwork
+}) {
   const [authorized, setAuthorized] = useState(false);
   const [checking, setChecking] = useState(true);
   const [active, setActive] = useState("command");
