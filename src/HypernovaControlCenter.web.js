@@ -612,9 +612,8 @@ const activeModule = MODULES.find(item => item.id === active);
   <p>MINTER_ROLE : autorisation de créer des tokens.</p>
   <p>Le wallet administrateur pourra posséder les deux rôles.</p>
   <p className="hn-muted">
-    Gestion des permissions désactivée jusqu'au déploiement
-    et à la vérification des contrats.
-  </p>
+  Contrats déployés et vérifiés. La gestion des permissions reste en lecture seule depuis ce panneau.
+</p>
 </div>
                 <h3>GESTION DU SYSTÈME</h3>
                 <p>
