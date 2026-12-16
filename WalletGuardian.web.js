@@ -34,7 +34,6 @@ const previousConnection = useRef(Boolean(isConnected));
   .from("security_alerts")
   .select("id, wallet_address, description, alert_type, created_at, status, resolved_at")
   .eq("user_id", userId)
-        .neq("alert_type", "network_changed")
   .order("created_at", { ascending: false })
   .limit(50);
 
