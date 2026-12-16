@@ -72,7 +72,23 @@ if (active && visibleAlerts) {
     walletAddress: item.wallet_address
   })));
 }
-        useEffect(() => {
+    }
+
+    loadAlerts();
+
+    const { data: authListener } =
+      supabase.auth.onAuthStateChange((event, session) => {
+        if (session?.user?.id) {
+          loadAlerts();
+        }
+      });
+
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
+    useEffect(() => {
     const interval = setInterval(() => {
       const now = Date.now();
       const tenMinutes = 10 * 60 * 1000;
@@ -94,22 +110,6 @@ if (active && visibleAlerts) {
     }, 30 * 1000);
 
     return () => clearInterval(interval);
-  }, []);
-    }
-
-    loadAlerts();
-
-    const { data: authListener } =
-      supabase.auth.onAuthStateChange((event, session) => {
-        if (session?.user?.id) {
-          loadAlerts();
-        }
-      });
-
-    return () => {
-      active = false;
-      authListener.subscription.unsubscribe();
-    };
   }, []);
 
   async function recordAlert(event, alertType, severity, walletAddress, eventChainId) {
