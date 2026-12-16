@@ -783,10 +783,6 @@ const activeModule = MODULES.find(item => item.id === active);
       <p>Gestion des permissions MINTER.</p>
       <p>Attribution et révocation des rôles.</p>
       <p>Contrôle des émissions et des plafonds.</p>
-      <p className="hn-muted">
-        Toutes les transactions sont désactivées pour le moment.
-        Aucune émission réelle ne peut être déclenchée depuis cet écran.
-      </p>
     </div>
             <div className="hn-section-heading">
       <h2>HISTORIQUE DES MINTS</h2>
