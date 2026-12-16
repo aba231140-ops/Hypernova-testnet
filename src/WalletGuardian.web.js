@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "./src/supabase";
 
@@ -13,7 +14,8 @@ export default function useWalletGuardian({
   });
 
   const [events, setEvents] = useState([]);
-    useEffect(() => {
+
+  useEffect(() => {
     let active = true;
 
     async function loadAlerts() {
@@ -65,7 +67,13 @@ export default function useWalletGuardian({
     };
   }, []);
 
-  async function recordAlert(event, alertType, severity, walletAddress, eventChainId) {
+  async function recordAlert(
+    event,
+    alertType,
+    severity,
+    walletAddress,
+    eventChainId
+  ) {
     const alert = {
       id: Date.now(),
       message: event,
@@ -76,7 +84,9 @@ export default function useWalletGuardian({
 
     if (!walletAddress || !eventChainId) return;
 
-    const { data, error: userError } = await supabase.auth.getUser();
+    const { data, error: userError } =
+      await supabase.auth.getUser();
+
     const userId = data?.user?.id;
 
     if (userError || !userId) {
@@ -121,13 +131,6 @@ export default function useWalletGuardian({
       event = "Changement de portefeuille détecté";
       alertType = "wallet_changed";
       severity = "high";
-    } else if (
-      old.chainId != null &&
-      nextChainId != null &&
-      Number(old.chainId) !== Number(nextChainId)
-    ) {
-      event = "Changement de réseau détecté";
-      alertType = "network_changed";
     }
 
     previous.current = {
@@ -145,47 +148,6 @@ export default function useWalletGuardian({
       );
     }
   }, [address, chainId]);
-
-  useEffect(() => {
-    if (!walletProvider?.on) return;
-
-    const handleChainChanged = (newChainId) => {
-      const parsedChainId =
-        typeof newChainId === "string"
-          ? Number.parseInt(newChainId, 16)
-          : Number(newChainId);
-
-      if (!Number.isFinite(parsedChainId)) return;
-
-      const oldChainId = previous.current.chainId;
-
-      if (
-        oldChainId != null &&
-        Number(oldChainId) !== parsedChainId
-      ) {
-        previous.current.chainId = parsedChainId;
-
-        recordAlert(
-          "Changement de réseau détecté",
-          "network_changed",
-          "low",
-          previous.current.address || address,
-          parsedChainId
-        );
-      }
-    };
-
-    walletProvider.on("chainChanged", handleChainChanged);
-
-    return () => {
-      if (walletProvider.removeListener) {
-        walletProvider.removeListener(
-          "chainChanged",
-          handleChainChanged
-        );
-      }
-    };
-  }, [walletProvider, address]);
 
   return {
     status: isConnected
