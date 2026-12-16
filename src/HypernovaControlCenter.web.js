@@ -263,9 +263,15 @@ setSecurityAlerts(alertsData || []);
 
       const results = await Promise.all(
         TABLES.map(async item => {
-          const { count, error } = await supabase
-            .from(item.table)
-            .select("*", { count: "exact", head: true });
+          let countQuery = supabase
+  .from(item.table)
+  .select("*", { count: "exact", head: true });
+
+if (item.key === "alerts") {
+  countQuery = countQuery.neq("alert_type", "network_changed");
+}
+
+const { count, error } = await countQuery;
 
           if (error) {
             return {
