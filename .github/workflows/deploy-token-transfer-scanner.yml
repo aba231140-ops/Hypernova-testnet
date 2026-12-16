@@ -1,0 +1,28 @@
+
+name: Deploy HYPERNOVA token transfer scanner
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-token-transfer-scanner:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_ID: knoenrgxdegsqmhlxobx
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: ^2
+
+      - name: Deploy token-transfer-scanner
+        run: supabase functions deploy token-transfer-scanner --project-ref "$SUPABASE_PROJECT_ID" --use-api --yes
+        
