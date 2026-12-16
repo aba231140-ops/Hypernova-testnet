@@ -3,6 +3,13 @@ name: Deploy HYPERNOVA token transfer scanner
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/control-center-clean
+    paths:
+      - "supabase/functions/token-transfer-scanner/**"
+      - "supabase/config.toml"
+      - ".github/workflows/deploy-token-transfer-scanner.yml"
 
 permissions:
   contents: read
