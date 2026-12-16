@@ -488,6 +488,100 @@ Deno.serve(async (req) => {
         });
       }
     }
+    
+  // HYPERNOVA AUTOMATIC TOKEN TRANSFER SCANNER
+  const tokenTransferScanResults: any[] = [];
+
+  if (scheduled) {
+    const cronSecret = Deno.env.get("HYPERNOVA_CRON_SECRET");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+
+    if (!cronSecret || !serviceKey || !supabaseUrl) {
+      tokenTransferScanResults.push({
+        success: false,
+        error: "Scanner configuration missing",
+      });
+    } else {
+      const { data: tokens, error } = await supabase
+        .from("hypernova_token_registry")
+        .select("chain_id, token_address, token_symbol, verified")
+        .eq("chain_id", 998)
+        .eq("verified", true);
+
+      if (error) {
+        tokenTransferScanResults.push({
+          success: false,
+          error: error.message,
+        });
+      } else {
+        for (const token of tokens ?? []) {
+          const address = String(token.token_address ?? "").toLowerCase();
+
+          if (!/^0x[a-f0-9]{40}$/.test(address)) continue;
+
+          const body = JSON.stringify({
+            chain_id: 998,
+            token_address: address,
+          });
+
+          const timestamp = Math.floor(Date.now() / 1000).toString();
+          const encoder = new TextEncoder();
+
+          const key = await crypto.subtle.importKey(
+            "raw",
+            encoder.encode(cronSecret),
+            { name: "HMAC", hash: "SHA-256" },
+            false,
+            ["sign"],
+          );
+
+          const signatureBuffer = await crypto.subtle.sign(
+            "HMAC",
+            key,
+            encoder.encode(`${timestamp}.${body}`),
+          );
+
+          const signature = Array.from(new Uint8Array(signatureBuffer))
+            .map((byte) => byte.toString(16).padStart(2, "0"))
+            .join("");
+
+          try {
+            const response = await fetch(
+              `${supabaseUrl}/functions/v1/token-transfer-scanner`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "apikey": serviceKey,
+                  "Authorization": `Bearer ${serviceKey}`,
+                  "x-hypernova-timestamp": timestamp,
+                  "x-hypernova-signature": signature,
+                },
+                body,
+              },
+            );
+
+            const result = await response.json();
+
+            tokenTransferScanResults.push({
+              token_address: address,
+              token_symbol: token.token_symbol,
+              success: response.ok && result.success === true,
+              result,
+            });
+          } catch (error) {
+            tokenTransferScanResults.push({
+              token_address: address,
+              success: false,
+              error: error instanceof Error ? error.message : String(error),
+            });
+          }
+        }
+      }
+    }
+                 }
+    
 
     return json({
       success: true,
