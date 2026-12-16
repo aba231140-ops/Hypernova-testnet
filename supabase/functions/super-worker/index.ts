@@ -503,7 +503,7 @@ Deno.serve(async (req) => {
         error: "Scanner configuration missing",
       });
     } else {
-      const { data: tokens, error } = await supabase
+      const { data: tokens, error } = await admin
         .from("hypernova_token_registry")
         .select("chain_id, token_address, token_symbol, verified")
         .eq("chain_id", 998)
