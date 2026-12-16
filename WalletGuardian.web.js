@@ -55,7 +55,7 @@ const visibleAlerts = data.filter(item => {
   const resolvedAt = new Date(item.resolved_at).getTime();
 
   return Number.isFinite(resolvedAt) &&
-    now - resolvedAt < sevenDays;
+    now - resolvedAt < tenMinutes;
 });
 
 if (active && visibleAlerts) {
@@ -157,7 +157,7 @@ walletAddress: item.wallet_address
   if (alertsError || !data) return;
 
   const now = Date.now();
-  const sevenDays = 7 * 24 * 60 * 60 * 1000;
+  const tenMinutes = 10 * 60 * 1000;
 
   const visibleAlerts = data.filter(item => {
     if ((item.status || "ACTIVE").toUpperCase() !== "RESOLVED") {
@@ -169,7 +169,7 @@ walletAddress: item.wallet_address
     const resolvedAt = new Date(item.resolved_at).getTime();
 
     return Number.isFinite(resolvedAt) &&
-      now - resolvedAt < sevenDays;
+      now - resolvedAt < tenMinutes;
   });
 
   setEvents(visibleAlerts.map(item => ({
