@@ -334,7 +334,7 @@ const { count, error } = await countQuery;
 
     if (
       Number.isFinite(resolvedAt) &&
-      Date.now() - resolvedAt >= tenMinutes
+      alertClock - resolvedAt >= tenMinutes
     ) {
       return false;
     }
