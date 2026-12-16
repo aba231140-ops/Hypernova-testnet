@@ -34,7 +34,8 @@ const previousConnection = useRef(Boolean(isConnected));
   .from("security_alerts")
   .select("id, wallet_address, description, alert_type, created_at, status, resolved_at")
   .eq("user_id", userId)
-  .order("created_at", { ascending: false })
+.neq("alert_type", "network_changed")
+.order("created_at", { ascending: false })
   .limit(50);
 
       if (error) {
@@ -175,7 +176,8 @@ if (active && visibleAlerts) {
     .from("security_alerts")
     .select("id, wallet_address, description, alert_type, created_at, status, resolved_at")
     .eq("user_id", userId)
-    .order("created_at", { ascending: false })
+.neq("alert_type", "network_changed")
+.order("created_at", { ascending: false })
     .limit(50);
 
   if (alertsError || !data) return;
