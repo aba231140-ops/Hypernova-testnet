@@ -209,14 +209,6 @@ walletAddress: item.wallet_address
       event = "Changement de portefeuille détecté";
       alertType = "wallet_changed";
       severity = "high";
-    } else if (
-      old.chainId != null &&
-      nextChainId != null &&
-      Number(old.chainId) !== Number(nextChainId)
-    ) {
-      event = "Changement de réseau détecté";
-      alertType = "network_changed";
-    }
 
     previous.current = {
       address: nextAddress,
