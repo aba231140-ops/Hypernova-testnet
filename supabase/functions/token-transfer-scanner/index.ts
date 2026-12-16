@@ -17,6 +17,52 @@ const TRANSFER_TOPIC =
 
 // Plage limitée pour éviter les réponses RPC trop volumineuses.
 const BATCH_SIZE = 100;
+function hexToBytes(value: string): Uint8Array {
+  const clean = value.startsWith("0x") ? value.slice(2) : value;
+
+  if (!/^[0-9a-f]+$/i.test(clean) || clean.length % 2 !== 0) {
+    throw new Error("Signature invalide.");
+  }
+
+  return Uint8Array.from(
+    clean.match(/.{2}/g) || [],
+    (byte) => parseInt(byte, 16),
+  );
+}
+
+async function verifyScheduledRequest(req: Request, rawBody: string) {
+  const secret = Deno.env.get("HYPERNOVA_CRON_SECRET");
+  const timestamp = req.headers.get("x-hypernova-timestamp") || "";
+  const signature = req.headers.get("x-hypernova-signature") || "";
+
+  if (!secret || !/^\d+$/.test(timestamp) || !signature) {
+    return false;
+  }
+
+  const requestTime = Number(timestamp);
+
+  if (
+    !Number.isSafeInteger(requestTime) ||
+    Math.abs(Math.floor(Date.now() / 1000) - requestTime) > 300
+  ) {
+    return false;
+  }
+
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["verify"],
+  );
+
+  return await crypto.subtle.verify(
+    "HMAC",
+    key,
+    hexToBytes(signature),
+    new TextEncoder().encode(`${timestamp}.${rawBody}`),
+  );
+}
 
 async function rpc(method: string, params: unknown[]) {
   const response = await fetch(RPC_URL, {
