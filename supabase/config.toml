@@ -8,4 +8,4 @@ verify_jwt = false
 [functions.mint-scanner]
 verify_jwt = true
 [functions.token-transfer-scanner]
-verify_jwt = true
+verify_jwt = false
