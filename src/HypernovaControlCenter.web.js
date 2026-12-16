@@ -315,6 +315,13 @@ const { count, error } = await countQuery;
   useEffect(() => {
     loadControlCenter();
   }, [loadControlCenter]);
+  useEffect(() => {
+  const interval = setInterval(() => {
+    setAlertClock(Date.now());
+  }, 30 * 1000);
+
+  return () => clearInterval(interval);
+}, []);
 
   const metric = key => counts[key] ?? "—";
   const filteredSecurityAlerts = securityAlerts.filter(alert => {
