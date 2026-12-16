@@ -164,33 +164,58 @@ Deno.serve(async (req) => {
       throw new Error("Configuration Supabase incomplète.");
     }
 
-    // Authentification de l'utilisateur.
-    const authorization = req.headers.get("Authorization");
+    
+    // Les appels planifiés utilisent une signature HMAC horodatée.
+    // Les appels manuels conservent l'authentification administrateur.
+    const rawBody = await req.text();
+    const timestampHeader = req.headers.get("x-hypernova-timestamp");
+    const signatureHeader = req.headers.get("x-hypernova-signature");
+    const hasScheduledHeaders = Boolean(timestampHeader || signatureHeader);
+    let isScheduledRequest = false;
 
-    if (!authorization) {
-      return json({ error: "Connexion requise." }, 401);
+    if (hasScheduledHeaders) {
+      try {
+        isScheduledRequest = await verifyScheduledRequest(req, rawBody);
+      } catch {
+        isScheduledRequest = false;
+      }
+
+      if (!isScheduledRequest) {
+        return json({ error: "Signature du déclenchement automatique invalide." }, 401);
+      }
+    } else {
+      const authorization = req.headers.get("Authorization");
+
+      if (!authorization) {
+        return json({ error: "Connexion requise." }, 401);
+      }
+
+      const authClient = createClient(supabaseUrl, anonKey, {
+        global: { headers: { Authorization: authorization } },
+      });
+
+      const { data: authData, error: authError } =
+        await authClient.auth.getUser();
+
+      if (authError || !authData.user) {
+        return json({ error: "Session utilisateur invalide." }, 401);
+      }
+
+      const { data: isAdmin, error: adminError } =
+        await authClient.rpc("is_hypernova_admin");
+
+      if (adminError || isAdmin !== true) {
+        return json({ error: "Accès administrateur refusé." }, 403);
+      }
     }
 
-    const authClient = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: authorization } },
-    });
-
-    const { data: authData, error: authError } =
-      await authClient.auth.getUser();
-
-    if (authError || !authData.user) {
-      return json({ error: "Session utilisateur invalide." }, 401);
+    let body: Record<string, unknown>;
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return json({ error: "Corps JSON invalide." }, 400);
     }
-
-    // Vérification du statut administrateur.
-    const { data: isAdmin, error: adminError } =
-      await authClient.rpc("is_hypernova_admin");
-
-    if (adminError || isAdmin !== true) {
-      return json({ error: "Accès administrateur refusé." }, 403);
-    }
-
-    const body = await req.json();
+    
 
     const chainId = Number(body.chain_id);
     const tokenAddress = String(body.token_address || "").toLowerCase();
