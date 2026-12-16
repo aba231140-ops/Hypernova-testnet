@@ -760,8 +760,8 @@ const activeModule = MODULES.find(item => item.id === active);
                 : "NON VÉRIFIÉ"}
             </p>
             <p className="hn-muted">
-              Mint désactivé jusqu'au déploiement et à la vérification.
-            </p>
+  Contrat déployé et vérifié. Le mint reste désactivé : aucune émission n'est autorisée depuis ce panneau.
+</p>
           </div>
         );
       })}
