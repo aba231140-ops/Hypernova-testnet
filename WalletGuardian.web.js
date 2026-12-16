@@ -231,9 +231,10 @@ if (active && visibleAlerts) {
       nextAddress &&
       old.address.toLowerCase() !== nextAddress.toLowerCase()
     ) {
-      event = "Changement de portefeuille détecté";
+            event = "Changement de portefeuille détecté";
       alertType = "wallet_changed";
       severity = "high";
+    }
 
     previous.current = {
       address: nextAddress,
