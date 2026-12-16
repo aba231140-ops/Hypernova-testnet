@@ -156,7 +156,7 @@ Deno.serve(async (req) => {
       .from("hypernova_token_registry")
       .select("token_symbol, token_address, deployment_block, verified")
       .eq("chain_id", chainId)
-      .eq("token_address", tokenAddress)
+      .ilike("token_address", tokenAddress)
       .eq("verified", true)
       .maybeSingle();
 
