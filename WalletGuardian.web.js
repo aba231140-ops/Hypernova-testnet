@@ -64,11 +64,12 @@ if (active && visibleAlerts) {
     message: item.description || item.alert_type,
     date: new Date(item.created_at).toLocaleString("fr-FR"),
     status: (item.status || "ACTIVE").toUpperCase(),
-    resolvedDate: item.resolved_at
+        resolvedDate: item.resolved_at
       ? new Date(item.resolved_at).toLocaleString("fr-FR")
       : null,
+    resolvedAt: item.resolved_at || null,
     alertType: item.alert_type,
-walletAddress: item.wallet_address
+    walletAddress: item.wallet_address
   })));
 }
     }
