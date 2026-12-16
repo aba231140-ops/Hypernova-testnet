@@ -580,6 +580,7 @@ Deno.serve(async (req) => {
         }
       }
     }
+  }
     
 
     return json({
