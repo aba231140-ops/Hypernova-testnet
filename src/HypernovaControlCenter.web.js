@@ -69,7 +69,8 @@ export default function HypernovaControlCenter() {
   const [active, setActive] = useState("command");
   const [counts, setCounts] = useState({});
   const [securityAlerts, setSecurityAlerts] = useState([]);
-  const [securityFilter, setSecurityFilter] = useState("ALL");
+const [alertClock, setAlertClock] = useState(Date.now());
+const [securityFilter, setSecurityFilter] = useState("ALL");
 const [statusFilter, setStatusFilter] = useState("ALL");
   const [walletSearch, setWalletSearch] = useState("");
 const [resolvingId, setResolvingId] = useState(null);
