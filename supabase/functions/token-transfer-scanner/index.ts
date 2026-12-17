@@ -68,7 +68,7 @@ async function verifyScheduledRequest(req: Request, rawBody: string) {
 async function rpc(method: string, params: unknown[]) {
   const rpcUrls = [
     RPC_URL,
-    "https://hyperliquid-rpc.enigma-validator.com/evm",
+    "https://rpcs.chain.link/hyperevm/testnet",
   ];
 
   const errors: string[] = [];
