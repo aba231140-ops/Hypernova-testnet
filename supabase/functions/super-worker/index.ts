@@ -297,6 +297,7 @@ const { data: pendingDeposits, error: pendingError } = await admin
 if (pendingError) throw pendingError;
 
 const checkedReceipts = new Map<string, any>();
+              let reorgDetectedAt: number | null = null;
 
 for (const deposit of pendingDeposits || []) {
   const txHash = String(deposit.transaction_hash || "").toLowerCase();
