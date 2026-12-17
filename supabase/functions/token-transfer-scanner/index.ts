@@ -79,7 +79,7 @@ async function rpcRequest(
       method,
       params,
     }),
-    signal: AbortSignal.timeout(2200),
+    signal: AbortSignal.timeout(8000),
   });
 
   if (!response.ok) {
