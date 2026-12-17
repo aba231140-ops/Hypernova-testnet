@@ -364,6 +364,16 @@ for (const deposit of pendingDeposits || []) {
     if (updateError) throw updateError;
     continue;
   }
+  if (
+  deposit.block_hash &&
+  String(deposit.block_hash).toLowerCase() !==
+    String(canonicalBlock.hash).toLowerCase()
+) {
+  const oldBlock = Number(deposit.block_number);
+  reorgDetectedAt = reorgDetectedAt === null
+    ? oldBlock
+    : Math.min(reorgDetectedAt, oldBlock);
+  }
 
   const confirmations = Math.max(
     0,
