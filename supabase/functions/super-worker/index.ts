@@ -285,6 +285,33 @@ Deno.serve(async (req) => {
       );
 
       const latestBlock = hexNumber(latestHex);
+              // Actualise les dépôts déjà détectés.
+const { data: pendingDeposits, error: pendingError } = await admin
+  .from("wallet_deposits")
+  .select("id,block_number")
+  .eq("user_id", target.user_id)
+  .eq("wallet_address", target.address)
+  .eq("chain_id", target.chain_id)
+  .eq("status", "pending");
+
+if (pendingError) throw pendingError;
+
+for (const deposit of pendingDeposits || []) {
+  const confirmations = Math.max(
+    0,
+    latestBlock - Number(deposit.block_number) + 1,
+  );
+
+  const status = confirmations >= 12 ? "confirmed" : "pending";
+
+  const { error: updateError } = await admin
+    .from("wallet_deposits")
+    .update({ confirmations, status })
+    .eq("id", deposit.id)
+    .eq("status", "pending");
+
+  if (updateError) throw updateError;
+}
 
       const { data: scan, error: scanError } = await admin
         .from("wallet_deposit_scans")
