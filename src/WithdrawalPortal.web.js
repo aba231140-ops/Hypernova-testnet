@@ -501,7 +501,14 @@ if (selectedToken) {
       if (!receipt || receipt.status !== 1) {
         throw new Error("La transaction n'a pas été confirmée.");
       }
-    const { error: historyError } = await supabase
+    const latestBlockNumber = await balanceProvider.getBlockNumber();
+
+const confirmations = Math.max(
+  1,
+  latestBlockNumber - receipt.blockNumber + 1
+);
+
+const { error: historyError } = await supabase
   .from("withdrawal_history")
   .insert({
     user_id: userId,
@@ -512,6 +519,9 @@ if (selectedToken) {
     token_symbol: selectedToken ? selectedToken.symbol : symbol,
     amount: amount,
     transaction_hash: transaction.hash,
+    block_number: receipt.blockNumber,
+    block_hash: receipt.blockHash,
+    confirmations: confirmations,
     status: "confirmed",
   });
 
