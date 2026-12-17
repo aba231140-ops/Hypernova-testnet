@@ -583,10 +583,24 @@ Deno.serve(async (req) => {
   }
     
 
+        const walletScansSucceeded = results.every(
+      (item) => item.success === true,
+    );
+    const tokenScansSucceeded = tokenTransferScanResults.every(
+      (item) => item.success === true,
+    );
+    const overallSuccess = walletScansSucceeded && tokenScansSucceeded;
+
     return json({
-      success: true,
+      success: overallSuccess,
       mode: scheduled ? "scheduled" : "manual",
       wallets_networks_processed: results.length,
+      wallet_scan_failures: results.filter(
+        (item) => item.success !== true,
+      ).length,
+      token_transfer_scan_failures: tokenTransferScanResults.filter(
+        (item) => item.success !== true,
+      ).length,
       results,
       token_transfer_scans: tokenTransferScanResults,
     });
