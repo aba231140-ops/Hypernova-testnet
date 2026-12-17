@@ -411,11 +411,17 @@ for (const deposit of pendingDeposits || []) {
         : Number(scan.last_scanned_block);
 
       // Avance par lots. Aucun bloc en attente n'est abandonné.
-      const startBlock = previousBlock + 1;
-      const endBlock = Math.min(
-        latestBlock,
-        previousBlock + BATCH_SIZE,
-      );
+      const REORG_SAFETY_WINDOW = 64;
+
+const startBlock = Math.max(
+  0,
+  previousBlock - REORG_SAFETY_WINDOW,
+);
+
+const endBlock = Math.min(
+  latestBlock,
+  previousBlock + BATCH_SIZE,
+);
 
       const deposits: Record<string, unknown>[] = [];
       const tokenCache = new Map<
