@@ -65,7 +65,37 @@ async function verifyScheduledRequest(req: Request, rawBody: string) {
 }
 
 
-async function rpc(method: string, params: unknown[]) {
+async function rpcRequest(
+  rpcUrl: string,
+  method: string,
+  params: unknown[],
+) {
+  const response = await fetch(rpcUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method,
+      params,
+    }),
+    signal: AbortSignal.timeout(2200),
+  });
+
+  if (!response.ok) {
+    throw new Error(`RPC HTTP ${response.status}`);
+  }
+
+  const result = await response.json();
+
+  if (result.error) {
+    throw new Error(result.error.message || "Erreur RPC");
+  }
+
+  return result.result;
+}
+
+async function createRpcClient() {
   const rpcUrls = [
     RPC_URL,
     "https://rpcs.chain.link/hyperevm/testnet",
@@ -75,29 +105,11 @@ async function rpc(method: string, params: unknown[]) {
 
   for (const rpcUrl of rpcUrls) {
     try {
-      const response = await fetch(rpcUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: 1,
-          method,
-          params,
-        }),
-        signal: AbortSignal.timeout(2200),
-      });
+      await rpcRequest(rpcUrl, "eth_blockNumber", []);
 
-      if (!response.ok) {
-        throw new Error(`RPC HTTP ${response.status}`);
-      }
-
-      const result = await response.json();
-
-      if (result.error) {
-        throw new Error(result.error.message || "Erreur RPC");
-      }
-
-      return result.result;
+      // Le même fournisseur sera utilisé pendant toute l'analyse.
+      return (method: string, params: unknown[]) =>
+        rpcRequest(rpcUrl, method, params);
     } catch (error) {
       errors.push(
         error instanceof Error ? error.message : String(error),
@@ -106,7 +118,7 @@ async function rpc(method: string, params: unknown[]) {
   }
 
   throw new Error(
-    `Tous les RPC HyperEVM ont échoué : ${errors.join(" | ")}`,
+    `Aucun RPC HyperEVM disponible : ${errors.join(" | ")}`,
   );
 }
 
