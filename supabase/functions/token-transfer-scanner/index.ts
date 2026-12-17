@@ -288,6 +288,7 @@ Deno.serve(async (req) => {
     if (!Number.isSafeInteger(deploymentBlock) || deploymentBlock < 1) {
       throw new Error("Bloc de déploiement invalide.");
     }
+    const rpc = await createRpcClient();
 
     // Vérification de l'existence du contrat.
     const contractCode = await rpc("eth_getCode", [
