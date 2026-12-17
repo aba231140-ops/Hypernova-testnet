@@ -296,19 +296,78 @@ const { data: pendingDeposits, error: pendingError } = await admin
 
 if (pendingError) throw pendingError;
 
+const checkedReceipts = new Map<string, any>();
+
 for (const deposit of pendingDeposits || []) {
+  const txHash = String(deposit.transaction_hash || "").toLowerCase();
+  if (!txHash) continue;
+
+  let receipt = checkedReceipts.get(txHash);
+
+  if (receipt === undefined) {
+    receipt = await rpc(
+      network.rpc,
+      "eth_getTransactionReceipt",
+      [txHash],
+    );
+    checkedReceipts.set(txHash, receipt ?? null);
+  }
+
+  if (!receipt || !receipt.blockNumber || !receipt.blockHash) {
+    const { error: updateError } = await admin
+      .from("wallet_deposits")
+      .update({
+        confirmations: 0,
+        status: "pending",
+        block_hash: null,
+      })
+      .eq("id", deposit.id);
+
+    if (updateError) throw updateError;
+    continue;
+  }
+
+  const receiptBlockNumber = hexNumber(receipt.blockNumber);
+
+  const canonicalBlock = await rpc(
+    network.rpc,
+    "eth_getBlockByNumber",
+    [receipt.blockNumber, false],
+  );
+
+  if (
+    !canonicalBlock?.hash ||
+    canonicalBlock.hash.toLowerCase() !== receipt.blockHash.toLowerCase()
+  ) {
+    const { error: updateError } = await admin
+      .from("wallet_deposits")
+      .update({
+        confirmations: 0,
+        status: "pending",
+        block_hash: null,
+      })
+      .eq("id", deposit.id);
+
+    if (updateError) throw updateError;
+    continue;
+  }
+
   const confirmations = Math.max(
     0,
-    latestBlock - Number(deposit.block_number) + 1,
+    latestBlock - receiptBlockNumber + 1,
   );
 
   const status = confirmations >= 12 ? "confirmed" : "pending";
 
   const { error: updateError } = await admin
     .from("wallet_deposits")
-    .update({ confirmations, status })
-    .eq("id", deposit.id)
-    .eq("status", "pending");
+    .update({
+      block_number: receiptBlockNumber,
+      block_hash: canonicalBlock.hash,
+      confirmations,
+      status,
+    })
+    .eq("id", deposit.id);
 
   if (updateError) throw updateError;
 }
