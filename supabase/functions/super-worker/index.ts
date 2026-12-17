@@ -288,11 +288,11 @@ Deno.serve(async (req) => {
               // Actualise les dépôts déjà détectés.
 const { data: pendingDeposits, error: pendingError } = await admin
   .from("wallet_deposits")
-  .select("id,block_number")
-  .eq("user_id", target.user_id)
-  .eq("wallet_address", target.address)
-  .eq("chain_id", target.chain_id)
-  .eq("status", "pending");
+  .select("id,block_number,block_hash,transaction_hash,status")
+.eq("user_id", target.user_id)
+.eq("wallet_address", target.address)
+.eq("chain_id", target.chain_id)
+.in("status", ["pending", "confirmed"]);
 
 if (pendingError) throw pendingError;
 
