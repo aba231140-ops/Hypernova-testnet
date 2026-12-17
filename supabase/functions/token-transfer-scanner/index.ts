@@ -64,30 +64,52 @@ async function verifyScheduledRequest(req: Request, rawBody: string) {
   );
 }
 
+
 async function rpc(method: string, params: unknown[]) {
-  const response = await fetch(RPC_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      id: 1,
-      method,
-      params,
-    }),
-  });
+  const rpcUrls = [
+    RPC_URL,
+    "https://hyperliquid-rpc.enigma-validator.com/evm",
+  ];
 
-  if (!response.ok) {
-    throw new Error(`RPC HTTP ${response.status}`);
+  const errors: string[] = [];
+
+  for (const rpcUrl of rpcUrls) {
+    try {
+      const response = await fetch(rpcUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method,
+          params,
+        }),
+        signal: AbortSignal.timeout(2200),
+      });
+
+      if (!response.ok) {
+        throw new Error(`RPC HTTP ${response.status}`);
+      }
+
+      const result = await response.json();
+
+      if (result.error) {
+        throw new Error(result.error.message || "Erreur RPC");
+      }
+
+      return result.result;
+    } catch (error) {
+      errors.push(
+        error instanceof Error ? error.message : String(error),
+      );
+    }
   }
 
-  const result = await response.json();
-
-  if (result.error) {
-    throw new Error(result.error.message || "Erreur RPC");
-  }
-
-  return result.result;
+  throw new Error(
+    `Tous les RPC HyperEVM ont échoué : ${errors.join(" | ")}`,
+  );
 }
+
 
 function hexNumber(value: string): number {
   return Number(BigInt(value || "0x0"));
