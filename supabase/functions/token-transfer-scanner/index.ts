@@ -16,7 +16,7 @@ const TRANSFER_TOPIC =
   "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
 // Plage limitée pour éviter les réponses RPC trop volumineuses.
-const BATCH_SIZE = 100;
+const BATCH_SIZE = 50;
 function hexToBytes(value: string): Uint8Array {
   const clean = value.startsWith("0x") ? value.slice(2) : value;
 
