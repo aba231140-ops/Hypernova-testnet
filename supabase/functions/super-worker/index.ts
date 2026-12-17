@@ -315,6 +315,12 @@ for (const deposit of pendingDeposits || []) {
   }
 
   if (!receipt || !receipt.blockNumber || !receipt.blockHash) {
+        if (deposit.block_hash) {
+      const oldBlock = Number(deposit.block_number);
+      reorgDetectedAt = reorgDetectedAt === null
+        ? oldBlock
+        : Math.min(reorgDetectedAt, oldBlock);
+        }
     const { error: updateError } = await admin
       .from("wallet_deposits")
       .update({
