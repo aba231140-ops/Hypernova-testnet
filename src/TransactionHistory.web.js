@@ -210,10 +210,32 @@ export default function TransactionHistory({
                 : "Date indisponible"}
             </Text>
 
+            
             <Text style={styles.small}>
-              {item.direction === "Entrée" ? "Expéditeur" : "Destinataire"} :
-              {" "}{item.wallet || "Indisponible"}
+              Expéditeur : {item.from || "Indisponible"}
             </Text>
+
+            <Text style={styles.small}>
+              Destinataire : {item.to || "Indisponible"}
+            </Text>
+
+            <Text style={styles.small} selectable>
+              Hash complet : {item.hash || "Indisponible"}
+            </Text>
+
+            <Text style={styles.small}>
+              Bloc : {item.blockNumber ?? "Indisponible"}
+            </Text>
+
+            <Text style={styles.small}>
+              Confirmations : {item.confirmations ?? "Indisponibles"}
+            </Text>
+
+            {item.blockHash ? (
+              <Text style={styles.small} selectable>
+                Hash du bloc : {item.blockHash}
+              </Text>
+            ) : null}
 
             {item.hash ? (
               <TouchableOpacity onPress={() => openTransaction(item)}>
@@ -222,6 +244,7 @@ export default function TransactionHistory({
                 </Text>
               </TouchableOpacity>
             ) : null}
+
           </View>
         ))}
       </ScrollView>
