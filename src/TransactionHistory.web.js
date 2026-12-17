@@ -61,6 +61,7 @@ export default function TransactionHistory({
       if (depositsResult.error) throw depositsResult.error;
       if (withdrawalsResult.error) throw withdrawalsResult.error;
 
+      
       const incoming = (depositsResult.data || []).map(item => {
         let amount = item.amount_raw || "0";
 
@@ -82,8 +83,12 @@ export default function TransactionHistory({
           chainId: item.chain_id,
           date: item.block_timestamp || item.created_at,
           status: item.status || "détecté",
-          wallet: item.from_address || "",
-          hash: item.transaction_hash
+          from: item.from_address || "",
+          to: item.to_address || address.toLowerCase(),
+          hash: item.transaction_hash,
+          blockNumber: item.block_number ?? null,
+          blockHash: item.block_hash || "",
+          confirmations: item.confirmations ?? null
         };
       });
 
@@ -96,9 +101,14 @@ export default function TransactionHistory({
         chainId: item.chain_id,
         date: item.created_at,
         status: item.status || "confirmée",
-        wallet: item.destination_address || "",
-        hash: item.transaction_hash
+        from: item.wallet_address || address,
+        to: item.destination_address || "",
+        hash: item.transaction_hash,
+        blockNumber: item.block_number ?? null,
+        blockHash: item.block_hash || "",
+        confirmations: item.confirmations ?? null
       }));
+      
 
       const combined = [...incoming, ...outgoing].sort(
         (a, b) => new Date(b.date || 0) - new Date(a.date || 0)
