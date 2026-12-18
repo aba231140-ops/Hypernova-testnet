@@ -804,9 +804,16 @@ const activeModule = MODULES.find(item => item.id === active);
             <p>Montant : {event.amount_formatted || "Non renseigné"}</p>
             <p>Destinataire : {event.recipient_address}</p>
             <p>Minter : {event.minter_address || "Non renseigné"}</p>
-            <p>Bloc : {event.block_number}</p>
+                        <p>Bloc : {event.block_number}</p>
+            <p>Hash du bloc : {event.block_hash || "Non renseigné"}</p>
             <p>Contrat : {event.token_address}</p>
             <p>Transaction : {event.transaction_hash}</p>
+            <p>Allocation : {event.allocation || "Non renseignée"}</p>
+            <p>Gas utilisé : {event.gas_used || "Non renseigné"}</p>
+            <p>Prix du gas (wei) : {event.gas_price_wei || "Non renseigné"}</p>
+            <p>Frais : {event.transaction_fee_wei || "Non renseignés"} {event.fee_currency || ""}</p>
+            <p>Confirmations : {event.confirmations ?? "Non renseignées"}</p>
+            <p>Statut : {event.transaction_status || "Non renseigné"}</p>
             <small>
               Date : {event.block_timestamp
                 ? new Date(event.block_timestamp).toLocaleString("fr-FR")
