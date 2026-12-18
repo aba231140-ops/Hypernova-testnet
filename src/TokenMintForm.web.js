@@ -75,6 +75,7 @@ export default function TokenMintForm({
   async function prepareAndMint() {
     setStatus("");
     setTxHash("");
+    setTxDetails(null);
 
     try {
       if (!walletProvider || !address) {
