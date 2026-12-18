@@ -272,7 +272,6 @@ Deno.serve(async (request) => {
           token_symbol: symbol,
           amount_raw: amountRaw,
           token_decimals: decimals,
-          amount,
           confirmations,
           status,
           block_timestamp: blockTimestamp,
