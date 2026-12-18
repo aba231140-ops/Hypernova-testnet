@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   BrowserProvider,
-  Contract,
+  Interface,
   encodeBytes32String,
   isAddress,
   parseUnits
