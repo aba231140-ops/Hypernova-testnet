@@ -416,9 +416,6 @@ if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
         );
                 }
 
-      if (calldata.length < 192) {
-        throw new Error("Calldata Mint incomplet.");
-      }
 
       const recipientWord = calldata.slice(0, 64);
       const amountWord = calldata.slice(64, 128);
