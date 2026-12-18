@@ -53,6 +53,7 @@ export default function TokenMintForm({
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [txHash, setTxHash] = useState("");
+  const [txDetails, setTxDetails] = useState(null);
 
   useEffect(() => {
     if (!selectedKey && availableTokens.length > 0) {
