@@ -370,17 +370,20 @@ if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
         throw new Error("Transaction ou reçu Mint indisponible.");
       }
 
-      if (
+            if (
         typeof transaction.from !== "string" ||
         !/^0x[a-fA-F0-9]{40}$/.test(transaction.from) ||
         typeof receipt.status !== "string" ||
+        hexNumber(receipt.status) !== 1 ||
         typeof receipt.gasUsed !== "string" ||
         typeof receipt.effectiveGasPrice !== "string" ||
         typeof receipt.blockHash !== "string" ||
-        receipt.blockHash.toLowerCase() !== log.blockHash.toLowerCase()
+        receipt.blockHash.toLowerCase() !== log.blockHash.toLowerCase() ||
+        typeof receipt.blockNumber !== "string" ||
+        hexNumber(receipt.blockNumber) !== blockNumber
       ) {
-        throw new Error("Détails du reçu Mint invalides.");
-      }
+        throw new Error("Détails du reçu Mint invalides ou incohérents.");
+            }
                 if (
         typeof transaction.to !== "string" ||
         transaction.to.toLowerCase() !== tokenAddress ||
