@@ -487,7 +487,7 @@ if (selectedToken) {
   );
 
   transaction = await writeToken.transfer(
-    destination,
+  normalizedDestination,
     tokenValue,
     {
       gasLimit: (estimatedGas * 120n) / 100n,
