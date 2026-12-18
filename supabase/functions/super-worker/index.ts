@@ -567,7 +567,6 @@ from_address: "0x" + log.topics[1].slice(-40),
             wallet_address: target.address,
             chain_id: target.chain_id,
             last_scanned_block: endBlock,
-updated_at: new Date().toISOString(),
           }, {
             onConflict: "user_id,wallet_address,chain_id",
           });
