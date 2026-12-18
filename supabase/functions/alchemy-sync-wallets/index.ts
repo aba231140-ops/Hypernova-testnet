@@ -1,13 +1,14 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
+
 const NETWORKS = [
-  { chainId: 998, name: "HyperEVM Testnet", secret: "ALCHEMY_WEBHOOK_ID_HYPEREVM_TESTNET" },
   { chainId: 11155111, name: "Ethereum Sepolia", secret: "ALCHEMY_WEBHOOK_ID_ETH_SEPOLIA" },
   { chainId: 97, name: "BNB Testnet", secret: "ALCHEMY_WEBHOOK_ID_BNB_TESTNET" },
   { chainId: 80002, name: "Polygon Amoy", secret: "ALCHEMY_WEBHOOK_ID_POLYGON_AMOY" },
   { chainId: 421614, name: "Arbitrum Sepolia", secret: "ALCHEMY_WEBHOOK_ID_ARB_SEPOLIA" },
 ];
+
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
