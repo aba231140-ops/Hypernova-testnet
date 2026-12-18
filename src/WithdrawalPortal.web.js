@@ -444,9 +444,8 @@ if (selectedTokenAddress) {
   };
 }
 
-// Estimation des frais depuis le portefeuille connecté.
-const walletFeeProvider = new BrowserProvider(walletProvider, "any");
-const feeData = await walletFeeProvider.getFeeData();
+// Estimation des frais depuis le RPC public du réseau.
+const feeData = await balanceProvider.getFeeData();
 const feePerGas = feeData.maxFeePerGas ?? feeData.gasPrice;
 
 if (feePerGas == null || feePerGas <= 0n) {
