@@ -3,14 +3,6 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const NETWORKS = [
   {
-    chainId: 998,
-    name: "HyperEVM Testnet",
-    webhook: "ALCHEMY_WEBHOOK_ID_HYPEREVM_TESTNET",
-    signing: "ALCHEMY_WEBHOOK_SIGNING_KEY_HYPEREVM_TESTNET",
-    rpc: "ALCHEMY_HYPERLIQUID_TESTNET_RPC_URL",
-    symbol: "HYPE",
-  },
-  {
     chainId: 11155111,
     name: "Ethereum Sepolia",
     webhook: "ALCHEMY_WEBHOOK_ID_ETH_SEPOLIA",
