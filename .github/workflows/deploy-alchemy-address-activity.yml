@@ -1,14 +1,14 @@
 
-name: Deploy HYPERNOVA Alchemy wallet sync
+name: Deploy HYPERNOVA Alchemy Address Activity
 
 on:
   push:
     branches:
       - feature/control-center-clean
     paths:
-      - "supabase/functions/alchemy-sync-wallets/**"
+      - "supabase/functions/alchemy-address-activity/**"
       - "supabase/config.toml"
-      - ".github/workflows/deploy-alchemy-sync-wallets.yml"
+      - ".github/workflows/deploy-alchemy-address-activity.yml"
 
 jobs:
   deploy:
@@ -25,6 +25,6 @@ jobs:
         with:
           version: 2.67.1
 
-      - name: Deploy Alchemy wallet sync
-        run: supabase functions deploy alchemy-sync-wallets --project-ref knoenrgxdegsqmhlxobx --use-api --yes
+      - name: Deploy Alchemy Address Activity
+        run: supabase functions deploy alchemy-address-activity --project-ref knoenrgxdegsqmhlxobx --use-api --yes
         
