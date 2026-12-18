@@ -381,6 +381,48 @@ if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
       ) {
         throw new Error("Détails du reçu Mint invalides.");
       }
+                if (
+        typeof transaction.to !== "string" ||
+        transaction.to.toLowerCase() !== tokenAddress ||
+        typeof transaction.input !== "string" ||
+        !/^0x[0-9a-fA-F]+$/.test(transaction.input)
+      ) {
+        throw new Error("Données de transaction Mint invalides.");
+      }
+
+      const calldata = transaction.input.slice(10);
+
+      if (calldata.length < 192) {
+        throw new Error("Calldata Mint incomplet.");
+      }
+
+      const recipientWord = calldata.slice(0, 64);
+      const amountWord = calldata.slice(64, 128);
+      const allocationWord = calldata.slice(128, 192);
+
+      const decodedRecipient =
+        "0x" + recipientWord.slice(-40);
+
+      const decodedAmount = BigInt("0x" + amountWord);
+
+      if (
+        decodedRecipient.toLowerCase() !==
+          recipientAddress.toLowerCase() ||
+        decodedAmount !== amountRaw
+      ) {
+        throw new Error(
+          "Les paramètres Mint ne correspondent pas à l'événement."
+        );
+      }
+
+      const allocationHex = allocationWord.replace(/(00)+$/, "");
+
+      const allocation = new TextDecoder().decode(
+        Uint8Array.from(
+          allocationHex.match(/.{2}/g) || [],
+          byte => parseInt(byte, 16)
+        )
+      );
 
       const gasUsed = BigInt(receipt.gasUsed);
       const gasPrice = BigInt(receipt.effectiveGasPrice);
