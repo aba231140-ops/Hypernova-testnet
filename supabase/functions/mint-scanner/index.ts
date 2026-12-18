@@ -393,6 +393,21 @@ if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
       ) {
         throw new Error("Données de transaction Mint invalides.");
       }
+                const mintInterface = new Interface([
+        "function mint(address recipient,uint256 amount,bytes32 allocation)"
+      ]);
+
+      const expectedSelector =
+        mintInterface.getFunction("mint")!.selector;
+
+      if (
+        transaction.input.slice(0, 10).toLowerCase() !==
+        expectedSelector.toLowerCase()
+      ) {
+        throw new Error(
+          "La transaction n'appelle pas la fonction Mint attendue."
+        );
+      }
 
       const calldata = transaction.input.slice(10);
 
