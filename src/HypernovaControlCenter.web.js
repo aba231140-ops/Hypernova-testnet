@@ -137,7 +137,7 @@ const [tokenRoleLoading, setTokenRoleLoading] = useState(false);
 
     const { data: events, error: eventsError } = await supabase
       .from("hypernova_mint_events")
-      .select("id, chain_id, token_symbol, token_address, transaction_hash, event_index, block_number, minter_address, recipient_address, amount_formatted, block_timestamp, created_at")
+      .select("id, chain_id, token_symbol, token_address, transaction_hash, event_index, block_number, block_hash, minter_address, recipient_address, amount_raw, amount_formatted, allocation, gas_used, gas_price_wei, transaction_fee_wei, fee_currency, confirmations, transaction_status, block_timestamp, created_at")
       .order("block_number", { ascending: false })
       .limit(20);
 
@@ -224,7 +224,7 @@ const [tokenRoleLoading, setTokenRoleLoading] = useState(false);
   const loadMintEvents = async () => {
     const { data, error } = await supabase
       .from("hypernova_mint_events")
-      .select("id, chain_id, token_symbol, token_address, transaction_hash, event_index, block_number, minter_address, recipient_address, amount_formatted, block_timestamp, created_at")
+      .select("id, chain_id, token_symbol, token_address, transaction_hash, event_index, block_number, block_hash, minter_address, recipient_address, amount_raw, amount_formatted, allocation, gas_used, gas_price_wei, transaction_fee_wei, fee_currency, confirmations, transaction_status, block_timestamp, created_at")
       .order("block_number", { ascending: false })
       .limit(20);
 
