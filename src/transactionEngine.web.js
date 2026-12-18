@@ -46,6 +46,7 @@ export async function sendWalletTransaction({
   delete request.gasPrice;
   delete request.maxFeePerGas;
   delete request.maxPriorityFeePerGas;
+  delete request.gasLimit;
 
   const transaction = await signer.sendTransaction(request);
 
