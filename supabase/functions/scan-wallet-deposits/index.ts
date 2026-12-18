@@ -311,10 +311,13 @@ for (const deposit of pendingDeposits || []) {
       deposits_detected: deposits.length,
       message: "Analyse terminée.",
     });
-  } catch (error) {
+    } catch (error) {
+    const rawMessage = error instanceof Error ? error.message : String(error);
+    const safeMessage = rawMessage.replace(/https?:\/\/\S+/g, "[URL masquée]");
+    console.error("scan-wallet-deposits failed:", safeMessage);
+
     return json({
-      error: error instanceof Error ? error.message : "Erreur pendant l'analyse.",
+      error: safeMessage || "Erreur pendant l'analyse.",
     }, 500);
   }
 });
-                
