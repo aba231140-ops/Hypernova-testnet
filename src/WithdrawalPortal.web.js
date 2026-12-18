@@ -156,7 +156,7 @@ if (selectedTokenAddress) {
   );
 
   gas = await tokenContract.transfer.estimateGas(
-    destination,
+    normalizedDestination,
     tokenValue,
     { from: address }
   );
@@ -165,7 +165,7 @@ if (selectedTokenAddress) {
 
   gas = await provider.estimateGas({
     from: address,
-    to: destination,
+    to: normalizedDestination,
     value: 0n,
   });
 }
@@ -418,7 +418,7 @@ if (selectedTokenAddress) {
   }
 
   estimatedGas = await readToken.transfer.estimateGas(
-    destination,
+    normalizedDestination,
     tokenValue,
     { from: sender }
   );
@@ -427,7 +427,7 @@ if (selectedTokenAddress) {
 
   estimatedGas = await balanceProvider.estimateGas({
     from: sender,
-    to: destination,
+    to: normalizedDestination,
     value
   });
 }
