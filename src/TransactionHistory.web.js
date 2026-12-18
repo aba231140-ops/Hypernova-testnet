@@ -42,76 +42,132 @@ export default function TransactionHistory({
         throw new Error("Profil HYPERNOVA non synchronisé.");
       }
 
-      const [depositsResult, withdrawalsResult] = await Promise.all([
-        supabase
-          .from("wallet_deposits")
-          .select("*")
-          .eq("wallet_address", address.toLowerCase())
-          .order("created_at", { ascending: false })
-          .limit(50),
+      const walletAddress = address.toLowerCase();
 
-        supabase
-          .from("withdrawal_history")
-          .select("*")
-          .eq("user_id", userId)
-          .order("created_at", { ascending: false })
-          .limit(50)
-      ]);
+      const [activityResult, depositsResult, withdrawalsResult] =
+        await Promise.all([
+          supabase
+            .from("wallet_activity")
+            .select("*")
+            .eq("wallet_address", walletAddress)
+            .order("created_at", { ascending: false })
+            .limit(100),
 
+          supabase
+            .from("wallet_deposits")
+            .select("*")
+            .eq("wallet_address", walletAddress)
+            .order("created_at", { ascending: false })
+            .limit(100),
+
+          supabase
+            .from("withdrawal_history")
+            .select("*")
+            .eq("user_id", userId)
+            .order("created_at", { ascending: false })
+            .limit(100)
+        ]);
+
+      if (activityResult.error) throw activityResult.error;
       if (depositsResult.error) throw depositsResult.error;
       if (withdrawalsResult.error) throw withdrawalsResult.error;
 
-      
-      const incoming = (depositsResult.data || []).map(item => {
-        let amount = item.amount_raw || "0";
+      const activityRows = activityResult.data || [];
+      const activityKeys = new Set(
+        activityRows.map(item =>
+          `${String(item.transaction_hash).toLowerCase()}:${item.direction}`
+        )
+      );
 
+      const formatAmount = (raw, decimals) => {
         try {
-          amount = formatUnits(
-            BigInt(item.amount_raw || "0"),
-            Number(item.token_decimals ?? 18)
+          return formatUnits(
+            BigInt(raw || "0"),
+            Number(decimals ?? 18)
           );
-        } catch (_) {}
+        } catch (_) {
+          return raw || "0";
+        }
+      };
 
-        return {
-          id: `in-${item.id || item.transaction_hash}`,
-          direction: "Entrée",
-          amount,
-          symbol: item.token_symbol || "",
-          network: networks.find(
-            n => Number(n.id) === Number(item.chain_id)
-          )?.name || `Réseau ${item.chain_id}`,
-          chainId: item.chain_id,
-          date: item.block_timestamp || item.created_at,
-          status: item.status || "détecté",
-          from: item.from_address || "",
-          to: item.to_address || address.toLowerCase(),
-          hash: item.transaction_hash,
-          blockNumber: item.block_number ?? null,
-          blockHash: item.block_hash || "",
-          confirmations: item.confirmations ?? null
-        };
-      });
+      const getNetworkName = chainId =>
+        networks.find(n => Number(n.id) === Number(chainId))?.name ||
+        `Réseau ${chainId}`;
 
-      const outgoing = (withdrawalsResult.data || []).map(item => ({
-        id: `out-${item.id || item.transaction_hash}`,
-        direction: "Sortie",
-        amount: item.amount,
+      // Activités Alchemy : entrées ET sorties.
+      const activityTransactions = activityRows.map(item => ({
+        id: `activity-${item.id}`,
+        direction: item.direction === "incoming" ? "Entrée" : "Sortie",
+        amount: formatAmount(item.amount_raw, item.token_decimals),
         symbol: item.token_symbol || "",
-        network: item.network_name || `Réseau ${item.chain_id}`,
+        network: getNetworkName(item.chain_id),
         chainId: item.chain_id,
-        date: item.created_at,
-        status: item.status || "confirmée",
-        from: item.wallet_address || address,
-        to: item.destination_address || "",
+        date: item.block_timestamp || item.created_at,
+        status: item.status || "détectée",
+        from: item.from_address || "",
+        to: item.to_address || "",
         hash: item.transaction_hash,
         blockNumber: item.block_number ?? null,
         blockHash: item.block_hash || "",
         confirmations: item.confirmations ?? null
       }));
-      
 
-      const combined = [...incoming, ...outgoing].sort(
-        (a, b) => new Date(b.date || 0) - new Date(a.date || 0)
+      // Anciens dépôts : conservés pour l'historique antérieur à Alchemy.
+      const legacyIncoming = (depositsResult.data || [])
+        .filter(item =>
+          !activityKeys.has(
+            `${String(item.transaction_hash).toLowerCase()}:incoming`
+          )
+        )
+        .map(item => ({
+          id: `deposit-${item.id || item.transaction_hash}`,
+          direction: "Entrée",
+          amount: formatAmount(item.amount_raw, item.token_decimals),
+          symbol: item.token_symbol || "",
+          network: getNetworkName(item.chain_id),
+          chainId: item.chain_id,
+          date: item.block_timestamp || item.created_at,
+          status: item.status || "détecté",
+          from: item.from_address || "",
+          to: item.to_address || walletAddress,
+          hash: item.transaction_hash,
+          blockNumber: item.block_number ?? null,
+          blockHash: item.block_hash || "",
+          confirmations: item.confirmations ?? null
+        }));
+
+      // Anciens retraits : évite les doublons avec les sorties Alchemy.
+      const legacyOutgoing = (withdrawalsResult.data || [])
+        .filter(item =>
+          !activityKeys.has(
+            `${String(item.transaction_hash).toLowerCase()}:outgoing`
+          )
+        )
+        .map(item => ({
+          id: `withdrawal-${item.id || item.transaction_hash}`,
+          direction: "Sortie",
+          amount: item.amount || "0",
+          symbol: item.token_symbol || "",
+          network: item.network_name || getNetworkName(item.chain_id),
+          chainId: item.chain_id,
+          date: item.created_at,
+          status: item.status || "confirmée",
+          from: item.wallet_address || walletAddress,
+          to: item.destination_address || "",
+          hash: item.transaction_hash,
+          blockNumber: item.block_number ?? null,
+          blockHash: item.block_hash || "",
+          confirmations: item.confirmations ?? null
+        }));
+
+      const combined = [
+        ...activityTransactions,
+        ...legacyIncoming,
+        ...legacyOutgoing
+      ].sort(
+        (a, b) =>
+          new Date(b.date || 0).getTime() -
+          new Date(a.date || 0).getTime()
       );
 
       setTransactions(combined);
@@ -126,14 +182,16 @@ export default function TransactionHistory({
     loadHistory();
   }, [loadHistory]);
 
-  const openTransaction = (item) => {
+  const openTransaction = item => {
     const network = networks.find(
       n => Number(n.id) === Number(item.chainId)
     );
     const explorer = network?.blockExplorers?.default?.url;
 
     if (explorer && item.hash) {
-      Linking.openURL(`${explorer.replace(/\/$/, "")}/tx/${item.hash}`);
+      Linking.openURL(
+        `${explorer.replace(/\/$/, "")}/tx/${item.hash}`
+      );
     }
   };
 
@@ -152,7 +210,7 @@ export default function TransactionHistory({
     <View style={styles.container}>
       <Text style={styles.title}>HISTORIQUE DES TRANSACTIONS</Text>
       <Text style={styles.subtitle}>
-        Dépôts reçus et retraits envoyés · Tous les réseaux testnet
+        Entrées et sorties · Tous les réseaux testnet
       </Text>
 
       <TouchableOpacity
@@ -163,13 +221,9 @@ export default function TransactionHistory({
         <Text style={styles.refreshText}>ACTUALISER</Text>
       </TouchableOpacity>
 
-      {loading ? (
-        <ActivityIndicator color="#00D5FF" />
-      ) : null}
+      {loading ? <ActivityIndicator color="#00D5FF" /> : null}
 
-      {error ? (
-        <Text style={styles.error}>{error}</Text>
-      ) : null}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
 
       {!loading && !error && transactions.length === 0 ? (
         <Text style={styles.text}>
@@ -181,36 +235,38 @@ export default function TransactionHistory({
         {transactions.map(item => (
           <View key={item.id} style={styles.card}>
             <View style={styles.header}>
-              <Text style={[
-                styles.direction,
-                item.direction === "Entrée"
-                  ? styles.incoming
-                  : styles.outgoing
-              ]}>
+              <Text
+                style={[
+                  styles.direction,
+                  item.direction === "Entrée"
+                    ? styles.incoming
+                    : styles.outgoing
+                ]}
+              >
                 {item.direction}
               </Text>
               <Text style={styles.status}>{item.status}</Text>
             </View>
 
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-  <TokenIcon
-    symbol={item.symbol}
-    chainId={item.chainId}
-    size={28}
-  />
-  <Text style={styles.amount}>
-    {item.amount} {item.symbol}
-  </Text>
-</View>
+            <View style={styles.amountRow}>
+              <TokenIcon
+                symbol={item.symbol}
+                chainId={item.chainId}
+                size={28}
+              />
+              <Text style={styles.amount}>
+                {item.amount} {item.symbol}
+              </Text>
+            </View>
 
             <Text style={styles.text}>{item.network}</Text>
+
             <Text style={styles.small}>
               {item.date
                 ? new Date(item.date).toLocaleString()
                 : "Date indisponible"}
             </Text>
 
-            
             <Text style={styles.small}>
               Expéditeur : {item.from || "Indisponible"}
             </Text>
@@ -244,7 +300,6 @@ export default function TransactionHistory({
                 </Text>
               </TouchableOpacity>
             ) : null}
-
           </View>
         ))}
       </ScrollView>
@@ -307,6 +362,11 @@ const styles = StyleSheet.create({
     color: "#A8B8CC",
     fontSize: 12
   },
+  amountRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10
+  },
   amount: {
     color: "#FFFFFF",
     fontSize: 20,
@@ -332,4 +392,3 @@ const styles = StyleSheet.create({
     marginVertical: 10
   }
 });
-          
