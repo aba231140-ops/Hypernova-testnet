@@ -134,6 +134,7 @@ const balanceSufficient =
         if (Number(network.chainId) !== chainId) {
           throw new Error("Le RPC ne correspond pas au réseau sélectionné.");
         }
+        const normalizedDestination = getAddress(destination.trim());
 
         let value = 0n;
 let gas;
