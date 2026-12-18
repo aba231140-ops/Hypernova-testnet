@@ -15,3 +15,5 @@ verify_jwt = false
 
 [functions.alchemy-address-activity]
 verify_jwt = false
+[functions.alchemy-sync-wallets]
+verify_jwt = false
