@@ -461,8 +461,39 @@ setTxDetails({
       ) : null}
 
       {txHash ? (
-        <p>Hash de transaction : {txHash}</p>
-      ) : null}
+  <p>Hash de transaction : {txHash}</p>
+) : null}
+
+{txDetails ? (
+  <div className="hn-alert-item">
+    <h4>DÉTAILS COMPLETS DU MINT CONFIRMÉ</h4>
+    <p>Statut : {txDetails.status}</p>
+    <p>Réseau : {txDetails.networkName}</p>
+    <p>Chain ID : {txDetails.chainId}</p>
+    <p>Token : {txDetails.tokenSymbol}</p>
+    <p>Contrat : {txDetails.tokenAddress}</p>
+    <p>Expéditeur : {txDetails.sender}</p>
+    <p>Destinataire : {txDetails.recipient}</p>
+    <p>Montant : {txDetails.amount} {txDetails.tokenSymbol}</p>
+    <p>Allocation : {txDetails.allocation}</p>
+    <p>Hash : {txDetails.hash}</p>
+    <p>Bloc : {txDetails.blockNumber}</p>
+    <p>Hash du bloc : {txDetails.blockHash}</p>
+    <p>Confirmations : {txDetails.confirmations}</p>
+    <p>Date : {txDetails.timestamp}</p>
+    <p>Gas utilisé : {txDetails.gasUsed}</p>
+    <p>Prix du gas (wei) : {txDetails.gasPrice}</p>
+    <p>Frais totaux (wei) : {txDetails.totalFee}</p>
+    <p>Devise des frais : {txDetails.feeCurrency}</p>
+    <a
+      href={txDetails.explorerUrl}
+      target="_blank"
+      rel="noreferrer"
+    >
+      Voir la transaction sur l'explorateur
+    </a>
+  </div>
+) : null}
 
       <p className="hn-muted">
         Chaque émission exige la vérification on-chain des
