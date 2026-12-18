@@ -1,5 +1,6 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { Interface } from "npm:ethers@6.13.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
