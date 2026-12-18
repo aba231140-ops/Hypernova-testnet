@@ -347,26 +347,15 @@ const normalizedDestination = getAddress(destination.trim());
       throw new Error("Connecte et synchronise ton profil HYPERNOVA avant le retrait.");
     }
 
-    const provider = new BrowserProvider(walletProvider);
-      const network = await provider.getNetwork();
+    
+const sender = getAddress(address);
 
-      if (Number(network.chainId) !== chainId) {
-        throw new Error("Change de réseau dans ton portefeuille avant le retrait.");
-      }
-
-      const signer = await provider.getSigner();
-      const sender = await signer.getAddress();
-
-      if (sender.toLowerCase() !== address.toLowerCase()) {
-        throw new Error("Le portefeuille connecté ne correspond pas à l'adresse affichée.");
-      }
-
-      
 let value = 0n;
 let tokenValue = 0n;
 let selectedToken = null;
 let estimatedGas;
 let transaction;
+let receipt;
 
 const rpcUrls = {
   998: "https://rpc.hyperliquid-testnet.xyz/evm",
@@ -390,6 +379,8 @@ if (Number(rpcNetwork.chainId) !== chainId) {
 }
 
 const currentBalance = await balanceProvider.getBalance(sender);
+
+let transactionRequest;
 
 if (selectedTokenAddress) {
   selectedToken = tokenBalances.find(
@@ -425,6 +416,19 @@ if (selectedTokenAddress) {
     tokenValue,
     { from: sender }
   );
+
+  const tokenInterface = new Interface([
+    "function transfer(address to, uint256 amount) returns (bool)"
+  ]);
+
+  transactionRequest = {
+    to: getAddress(selectedTokenAddress),
+    data: tokenInterface.encodeFunctionData("transfer", [
+      normalizedDestination,
+      tokenValue
+    ]),
+    value: 0n
+  };
 } else {
   value = parseEther(amount);
 
@@ -433,33 +437,21 @@ if (selectedTokenAddress) {
     to: normalizedDestination,
     value
   });
-}
 
-const feeData = await balanceProvider.getFeeData();
-const latestBlock = await balanceProvider.getBlock("latest");
-
-let transactionFees = {};
-
-if (latestBlock?.baseFeePerGas != null) {
-  const priorityFee = feeData.maxPriorityFeePerGas ?? 1000000n;
-  const maxFeePerGas = latestBlock.baseFeePerGas * 2n + priorityFee;
-
-  transactionFees = {
-    maxFeePerGas,
-    maxPriorityFeePerGas: priorityFee
+  transactionRequest = {
+    to: normalizedDestination,
+    value
   };
-} else {
-  const gasPrice = feeData.gasPrice;
-
-  if (gasPrice == null) {
-    throw new Error("Impossible d'estimer les frais de réseau.");
-  }
-
-  transactionFees = { gasPrice };
 }
 
-const feePerGas =
-  transactionFees.maxFeePerGas ?? transactionFees.gasPrice;
+// Estimation des frais depuis le portefeuille connecté.
+const walletFeeProvider = new BrowserProvider(walletProvider, "any");
+const feeData = await walletFeeProvider.getFeeData();
+const feePerGas = feeData.maxFeePerGas ?? feeData.gasPrice;
+
+if (feePerGas == null || feePerGas <= 0n) {
+  throw new Error("Le portefeuille ne fournit pas une estimation de frais valide.");
+}
 
 const estimatedFee = estimatedGas * feePerGas;
 const feeWithMargin = (estimatedFee * 120n) / 100n;
@@ -478,44 +470,23 @@ if (requiredNativeBalance > currentBalance) {
 
 setMessage("Confirme la transaction dans ton portefeuille.");
 
-if (selectedToken) {
-  const tokenAbi = [
-    "function transfer(address to, uint256 amount) returns (bool)"
-  ];
+const submitted = await sendWalletTransaction({
+  walletProvider,
+  expectedAddress: sender,
+  expectedChainId: chainId,
+  transactionRequest,
+  onSubmitted: (submittedTransaction) => {
+    transaction = submittedTransaction;
+    setMessage("Transaction envoyée. Attente de confirmation...");
+  }
+});
 
-  const writeToken = new Contract(
-    selectedTokenAddress,
-    tokenAbi,
-    signer
-  );
+transaction = submitted.transaction;
+receipt = submitted.receipt;
 
-  transaction = await writeToken.transfer(
-  normalizedDestination,
-    tokenValue,
-    {
-      gasLimit: (estimatedGas * 120n) / 100n,
-      ...transactionFees
-    }
-  );
-} else {
-  transaction = await signer.sendTransaction({
-    to: normalizedDestination,
-    value,
-    gasLimit: (estimatedGas * 120n) / 100n,
-    ...transactionFees
-  });
-}
-    
-      
+const latestBlock = await balanceProvider.getBlock("latest");
 
-
-      setMessage("Transaction envoyée. Attente de confirmation...");
-
-      const receipt = await transaction.wait();
-
-      if (!receipt || receipt.status !== 1) {
-        throw new Error("La transaction n'a pas été confirmée.");
-      }
+let t
     const latestBlockNumber = await balanceProvider.getBlockNumber();
 
 const confirmations = Math.max(
