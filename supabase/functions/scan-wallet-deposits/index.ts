@@ -240,15 +240,52 @@ Deno.serve(async (req) => {
         }
       }
 
-      // Dépôts de tokens ERC-20.
-      const paddedAddress = "0x" + walletAddress.slice(2).padStart(64, "0");
-      const logs = await rpc(network.rpc, "eth_getLogs", [{
-        fromBlock: "0x" + blockNumber.toString(16),
-        toBlock: "0x" + blockNumber.toString(16),
-        topics: [TRANSFER_TOPIC, null, paddedAddress],
-      }]);
+            // Dépôts ERC-20 : une seule requête pour les 100 blocs.
+      if (blockNumber === startBlock) {
+        const paddedAddress =
+          "0x" + walletAddress.slice(2).padStart(64, "0");
 
-      for (const log of logs || []) {
+        const logs = await rpc(network.rpc, "eth_getLogs", [{
+          fromBlock: "0x" + startBlock.toString(16),
+          toBlock: "0x" + endBlock.toString(16),
+          topics: [TRANSFER_TOPIC, null, paddedAddress],
+        }]);
+
+        for (const log of logs || []) {
+          const logBlockNumber = hexNumber(log.blockNumber);
+          const logBlock = await getBlock(logBlockNumber);
+          if (!logBlock) continue;
+
+          const logConfirmations =
+            Math.max(0, latestBlock - logBlockNumber + 1);
+
+          const logTimestamp = new Date(
+            hexNumber(logBlock.timestamp) * 1000
+          ).toISOString();
+
+          const tokenAddress = log.address;
+          const info = await getTokenInfo(tokenAddress);
+
+          deposits.push({
+            user_id: user.id,
+            wallet_address: walletAddress,
+            chain_id: chainId,
+            transaction_hash: log.transactionHash,
+            event_index: hexNumber(log.logIndex),
+            block_number: logBlockNumber,
+            from_address: "0x" + log.topics[1].slice(-40),
+            to_address: walletAddress,
+            asset_type: "erc20",
+            token_address: tokenAddress,
+            token_symbol: info.symbol,
+            amount_raw: BigInt(log.data || "0x0").toString(),
+            token_decimals: info.decimals,
+            confirmations: logConfirmations,
+            status: logConfirmations >= 12 ? "confirmed" : "pending",
+            block_timestamp: logTimestamp,
+          });
+        }
+      }
         const tokenAddress = log.address;
         const info = await getTokenInfo(tokenAddress);
         const amountRaw = BigInt(log.data || "0x0").toString();
