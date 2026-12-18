@@ -1,6 +1,16 @@
 
 import React, { useState, useEffect } from "react";
-import { BrowserProvider, JsonRpcProvider, Contract, isAddress, parseEther, formatEther, parseUnits, formatUnits } from "ethers";
+import {
+  BrowserProvider,
+  JsonRpcProvider,
+  Contract,
+  isAddress,
+  getAddress,
+  parseEther,
+  formatEther,
+  parseUnits,
+  formatUnits
+} from "ethers";
 import { supabase } from "./supabase";
 import TokenIcon from "./TokenIcon";
 
