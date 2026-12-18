@@ -286,30 +286,6 @@ Deno.serve(async (req) => {
           });
         }
       }
-        const tokenAddress = log.address;
-        const info = await getTokenInfo(tokenAddress);
-        const amountRaw = BigInt(log.data || "0x0").toString();
-
-        deposits.push({
-          user_id: user.id,
-          wallet_address: walletAddress,
-          chain_id: chainId,
-          transaction_hash: log.transactionHash,
-          event_index: hexNumber(log.logIndex),
-          block_number: blockNumber,
-          from_address: "0x" + log.topics[1].slice(-40),
-          to_address: walletAddress,
-          asset_type: "erc20",
-          token_address: tokenAddress,
-          token_symbol: info.symbol,
-          amount_raw: amountRaw,
-          token_decimals: info.decimals,
-          confirmations,
-          status,
-          block_timestamp: timestamp,
-        });
-      }
-    }
     // Actualise les confirmations des dépôts déjà enregistrés.
 const { data: pendingDeposits, error: pendingError } = await admin
   .from("wallet_deposits")
