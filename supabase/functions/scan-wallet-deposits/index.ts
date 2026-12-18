@@ -286,6 +286,7 @@ Deno.serve(async (req) => {
           });
         }
       }
+    }
     // Actualise les confirmations des dépôts déjà enregistrés.
 const { data: pendingDeposits, error: pendingError } = await admin
   .from("wallet_deposits")
