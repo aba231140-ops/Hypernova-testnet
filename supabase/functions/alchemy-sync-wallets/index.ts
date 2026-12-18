@@ -1,6 +1,14 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
+const NETWORKS = [
+  { chainId: 998, name: "HyperEVM Testnet", secret: "ALCHEMY_WEBHOOK_ID_HYPEREVM_TESTNET" },
+  { chainId: 11155111, name: "Ethereum Sepolia", secret: "ALCHEMY_WEBHOOK_ID_ETH_SEPOLIA" },
+  { chainId: 97, name: "BNB Testnet", secret: "ALCHEMY_WEBHOOK_ID_BNB_TESTNET" },
+  { chainId: 80002, name: "Polygon Amoy", secret: "ALCHEMY_WEBHOOK_ID_POLYGON_AMOY" },
+  { chainId: 421614, name: "Arbitrum Sepolia", secret: "ALCHEMY_WEBHOOK_ID_ARB_SEPOLIA" },
+];
+
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -8,7 +16,7 @@ function json(data: unknown, status = 200) {
   });
 }
 
-function safeEqual(a: string, b: string): boolean {
+function safeEqual(a: string, b: string) {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) {
@@ -23,89 +31,106 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const expectedSecret = Deno.env.get("ALCHEMY_WALLET_SYNC_SECRET");
-    const suppliedSecret =
-      req.headers.get("x-hypernova-sync-secret") || "";
+    const expected = Deno.env.get("ALCHEMY_WALLET_SYNC_SECRET") || "";
+    const supplied = req.headers.get("x-hypernova-sync-secret") || "";
 
-    if (!expectedSecret || !safeEqual(suppliedSecret, expectedSecret)) {
+    if (!expected || !safeEqual(expected, supplied)) {
       return json({ error: "Authentification invalide." }, 401);
     }
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const url = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const alchemyToken = Deno.env.get("ALCHEMY_NOTIFY_AUTH_TOKEN");
-    const webhookId = Deno.env.get("ALCHEMY_WEBHOOK_ID_ETH_SEPOLIA");
 
-    if (!supabaseUrl || !serviceRoleKey || !alchemyToken || !webhookId) {
+    if (!url || !serviceKey || !alchemyToken) {
       throw new Error("Secrets Supabase ou Alchemy manquants.");
     }
 
-    const supabase = createClient(supabaseUrl, serviceRoleKey, {
+    const supabase = createClient(url, serviceKey, {
       auth: { persistSession: false },
     });
 
-    // Première intégration : Ethereum Sepolia.
-    const chainId = 11155111;
-    const pageSize = 1000;
-    const addresses = new Set<string>();
+    const results = [];
 
-    for (let offset = 0; ; offset += pageSize) {
-      const { data, error } = await supabase
-        .from("wallets")
-        .select("address")
-        .eq("chain_id", chainId)
-        .range(offset, offset + pageSize - 1);
+    for (const network of NETWORKS) {
+      const webhookId = Deno.env.get(network.secret);
 
-      if (error) throw error;
+      if (!webhookId) {
+        results.push({
+          chain_id: network.chainId,
+          network: network.name,
+          status: "webhook_not_configured",
+        });
+        continue;
+      }
 
-      for (const row of data || []) {
-        const address = String(row.address || "").trim().toLowerCase();
-        if (/^0x[a-f0-9]{40}$/.test(address)) {
-          addresses.add(address);
+      const addresses = new Set<string>();
+
+      for (let offset = 0; ; offset += 1000) {
+        const { data, error } = await supabase
+          .from("wallets")
+          .select("address")
+          .eq("chain_id", network.chainId)
+          .range(offset, offset + 999);
+
+        if (error) throw error;
+
+        for (const row of data || []) {
+          const address = String(row.address || "").trim().toLowerCase();
+          if (/^0x[a-f0-9]{40}$/.test(address)) {
+            addresses.add(address);
+          }
         }
+
+        if (!data || data.length < 1000) break;
       }
 
-      if (!data || data.length < pageSize) break;
-    }
+      const all = Array.from(addresses);
 
-    const allAddresses = Array.from(addresses);
-    let batchesSent = 0;
+      if (all.length > 100000) {
+        throw new Error(`${network.name}: limite de 100000 adresses dépassée.`);
+      }
 
-    for (let i = 0; i < allAddresses.length; i += 500) {
-      const batch = allAddresses.slice(i, i + 500);
+      let batches = 0;
 
-      const response = await fetch(
-        "https://dashboard.alchemy.com/api/update-webhook-addresses",
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Alchemy-Token": alchemyToken,
+      for (let i = 0; i < all.length; i += 500) {
+        const response = await fetch(
+          "https://dashboard.alchemy.com/api/update-webhook-addresses",
+          {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Alchemy-Token": alchemyToken,
+            },
+            body: JSON.stringify({
+              webhook_id: webhookId,
+              addresses_to_add: all.slice(i, i + 500),
+              addresses_to_remove: [],
+            }),
           },
-          body: JSON.stringify({
-            webhook_id: webhookId,
-            addresses_to_add: batch,
-            addresses_to_remove: [],
-          }),
-        },
-      );
-
-      if (!response.ok) {
-        const detail = await response.text();
-        throw new Error(
-          `Alchemy HTTP ${response.status}: ${detail.slice(0, 300)}`,
         );
+
+        if (!response.ok) {
+          throw new Error(
+            `${network.name}: Alchemy HTTP ${response.status}: ${(await response.text()).slice(0, 250)}`,
+          );
+        }
+
+        batches++;
       }
 
-      batchesSent++;
+      results.push({
+        chain_id: network.chainId,
+        network: network.name,
+        status: "synchronized",
+        unique_wallet_addresses: all.length,
+        batches_sent: batches,
+      });
     }
 
     return json({
-      success: true,
-      chain_id: chainId,
-      unique_wallet_addresses: allAddresses.length,
-      batches_sent: batchesSent,
-      message: "Adresses Sepolia synchronisées avec Alchemy.",
+      success: results.every((r) => r.status === "synchronized"),
+      networks: results,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -113,4 +138,4 @@ Deno.serve(async (req: Request) => {
     return json({ error: message }, 500);
   }
 });
-          
+
