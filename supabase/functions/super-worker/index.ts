@@ -387,13 +387,8 @@ for (const deposit of pendingDeposits || []) {
         ? Math.max(0, latestBlock - 100)
         : Number(scan.last_scanned_block);
 
-      // Avance par lots. Aucun bloc en attente n'est abandonné.
-      const REORG_SAFETY_WINDOW = 64;
-
-const startBlock = Math.max(
-  0,
-  previousBlock - REORG_SAFETY_WINDOW,
-);
+      // Alchemy Free : maximum 10 blocs par eth_getLogs.
+const startBlock = previousBlock + 1;
 
 const endBlock = Math.min(
   latestBlock,
