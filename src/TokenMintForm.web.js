@@ -7,6 +7,7 @@ import {
   isAddress,
   parseUnits
 } from "ethers";
+import { sendWalletTransaction } from "./transactionEngine.web";
 
 import { getTokens } from "./tokenRegistry";
 import { NETWORKS } from "./networks";
