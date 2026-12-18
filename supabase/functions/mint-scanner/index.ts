@@ -410,6 +410,11 @@ if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
       }
 
       const calldata = transaction.input.slice(10);
+                if (calldata.length !== 192) {
+        throw new Error(
+          "Longueur des paramètres Mint invalide."
+        );
+                }
 
       if (calldata.length < 192) {
         throw new Error("Calldata Mint incomplet.");
