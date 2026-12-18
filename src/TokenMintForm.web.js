@@ -230,31 +230,81 @@ export default function TokenMintForm({
         "En attente de la signature dans le wallet..."
       );
 
-      const contract = new Contract(
-        selectedToken.address,
-        MINT_ABI,
-        signer
-      );
+      const mintInterface = new Interface(MINT_ABI);
 
-      const transaction = await contract.mint(
-        recipient,
-        amountRaw,
-        allocationBytes32
-      );
+const transactionRequest = {
+  to: selectedToken.address,
+  data: mintInterface.encodeFunctionData("mint", [
+    recipient,
+    amountRaw,
+    allocationBytes32
+  ]),
+  value: 0n
+};
 
-      setTxHash(transaction.hash);
+const submitted = await sendWalletTransaction({
+  walletProvider,
+  expectedAddress: address,
+  expectedChainId: Number(selectedToken.network.chainId),
+  transactionRequest,
+  onSubmitted: submittedTransaction => {
+    setTxHash(submittedTransaction.hash);
+    setStatus(
+      "Transaction envoyée. Attente de confirmation..."
+    );
+  }
+});
 
-      setStatus(
-        "Transaction envoyée. Attente de confirmation..."
-      );
+const transaction = submitted.transaction;
+const receipt = submitted.receipt;
 
-      const receipt = await transaction.wait();
+const feePerGas =
+  receipt.effectiveGasPrice ??
+  transaction.gasPrice ??
+  0n;
 
-      if (!receipt || receipt.status !== 1) {
-        throw new Error(
-          "La transaction n'a pas été confirmée avec succès."
-        );
-      }
+const totalFee = receipt.gasUsed * feePerGas;
+
+const latestBlock = await provider.getBlock(
+  receipt.blockNumber
+);
+
+const confirmations = Math.max(
+  1,
+  (await provider.getBlockNumber()) -
+    receipt.blockNumber + 1
+);
+
+const explorerUrl =
+  selectedToken.network.explorer.replace(/\/$/, "") +
+  "/tx/" +
+  transaction.hash;
+
+setTxDetails({
+  hash: transaction.hash,
+  sender: submitted.sender,
+  recipient,
+  tokenSymbol: selectedToken.symbol,
+  tokenAddress: selectedToken.address,
+  networkName: selectedToken.network.name,
+  chainId: submitted.chainId,
+  amount: amount.trim(),
+  allocation: allocation.trim(),
+  blockNumber: receipt.blockNumber,
+  blockHash: receipt.blockHash,
+  timestamp: latestBlock?.timestamp
+    ? new Date(
+        latestBlock.timestamp * 1000
+      ).toLocaleString("fr-FR")
+    : "Date indisponible",
+  gasUsed: receipt.gasUsed.toString(),
+  gasPrice: feePerGas.toString(),
+  totalFee: totalFee.toString(),
+  feeCurrency: selectedToken.network.currency,
+  confirmations,
+  status: "confirmed",
+  explorerUrl
+});
 
       setStatus(
         "Mint confirmé sur le réseau testnet."
