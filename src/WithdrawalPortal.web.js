@@ -3,7 +3,8 @@ import React, { useState, useEffect } from "react";
 import {
   BrowserProvider,
   JsonRpcProvider,
-  Contract,
+    Contract,
+  Interface,
   isAddress,
   getAddress,
   parseEther,
