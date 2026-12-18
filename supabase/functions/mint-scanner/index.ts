@@ -445,7 +445,7 @@ if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
         block_timestamp: new Date(
           hexNumber(block.timestamp) * 1000
         ).toISOString(),
-        allocation: null,
+        allocation,
         gas_used: gasUsed.toString(),
         gas_price_wei: gasPrice.toString(),
         transaction_fee_wei: transactionFee.toString(),
