@@ -36,15 +36,44 @@ const TRANSFER_TOPIC =
   "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
 async function rpc(url: string, method: string, params: unknown[]) {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-  });
-  if (!response.ok) throw new Error(`RPC HTTP ${response.status}`);
-  const data = await response.json();
-  if (data.error) throw new Error(data.error.message || "RPC error");
-  return data.result;
+  let lastError = "RPC indisponible";
+
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      });
+
+      if (response.status === 429 || response.status >= 500) {
+        lastError = `RPC HTTP ${response.status}`;
+        if (attempt < 3) {
+          await new Promise((resolve) =>
+            setTimeout(resolve, 700 * (2 ** attempt))
+          );
+          continue;
+        }
+        throw new Error(lastError);
+      }
+
+      if (!response.ok) throw new Error(`RPC HTTP ${response.status}`);
+
+      const data = await response.json();
+      if (data.error) throw new Error(data.error.message || "RPC error");
+      return data.result;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (attempt === 3 || !/429|fetch|temporar|timeout/i.test(lastError)) {
+        throw error;
+      }
+      await new Promise((resolve) =>
+        setTimeout(resolve, 700 * (2 ** attempt))
+      );
+    }
+  }
+
+  throw new Error(lastError);
 }
 
 function hexNumber(value: string): number {
