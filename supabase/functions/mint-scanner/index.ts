@@ -361,6 +361,33 @@ if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
   throw new Error("Nombre de décimales du token invalide.");
           }
 
+            const [transaction, receipt] = await Promise.all([
+        rpc("eth_getTransactionByHash", [log.transactionHash]),
+        rpc("eth_getTransactionReceipt", [log.transactionHash]),
+      ]);
+
+      if (!transaction || !receipt) {
+        throw new Error("Transaction ou reçu Mint indisponible.");
+      }
+
+      if (
+        typeof transaction.from !== "string" ||
+        !/^0x[a-fA-F0-9]{40}$/.test(transaction.from) ||
+        typeof receipt.status !== "string" ||
+        typeof receipt.gasUsed !== "string" ||
+        typeof receipt.effectiveGasPrice !== "string" ||
+        typeof receipt.blockHash !== "string" ||
+        receipt.blockHash.toLowerCase() !== log.blockHash.toLowerCase()
+      ) {
+        throw new Error("Détails du reçu Mint invalides.");
+      }
+
+      const gasUsed = BigInt(receipt.gasUsed);
+      const gasPrice = BigInt(receipt.effectiveGasPrice);
+      const transactionFee = gasUsed * gasPrice;
+      const status = hexNumber(receipt.status);
+      const confirmations = Math.max(0, latestBlock - blockNumber + 1);
+
       events.push({
         chain_id: chainId,
         token_symbol: symbol,
@@ -368,11 +395,21 @@ if (!/^0x[a-f0-9]{40}$/.test(recipientAddress)) {
         transaction_hash: log.transactionHash,
         event_index: eventIndex,
         block_number: blockNumber,
-        minter_address: null,
+        block_hash: log.blockHash,
+        minter_address: transaction.from.toLowerCase(),
         recipient_address: recipientAddress,
         amount_raw: amountRaw.toString(),
         amount_formatted: formatAmount(amountRaw, decimals),
-                block_timestamp: new Date(hexNumber(block.timestamp) * 1000).toISOString(),
+        block_timestamp: new Date(
+          hexNumber(block.timestamp) * 1000
+        ).toISOString(),
+        allocation: null,
+        gas_used: gasUsed.toString(),
+        gas_price_wei: gasPrice.toString(),
+        transaction_fee_wei: transactionFee.toString(),
+        fee_currency: "HYPE",
+        confirmations,
+        transaction_status: status === 1 ? "success" : "failed",
       });
     }
 
