@@ -483,9 +483,6 @@ const submitted = await sendWalletTransaction({
 transaction = submitted.transaction;
 receipt = submitted.receipt;
 
-const latestBlock = await balanceProvider.getBlock("latest");
-
-let t
     const latestBlockNumber = await balanceProvider.getBlockNumber();
 
 const confirmations = Math.max(
