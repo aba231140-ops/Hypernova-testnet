@@ -1,6 +1,49 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
+const NETWORKS = [
+  {
+    chainId: 998,
+    name: "HyperEVM Testnet",
+    webhook: "ALCHEMY_WEBHOOK_ID_HYPEREVM_TESTNET",
+    signing: "ALCHEMY_WEBHOOK_SIGNING_KEY_HYPEREVM_TESTNET",
+    rpc: "ALCHEMY_HYPERLIQUID_TESTNET_RPC_URL",
+    symbol: "HYPE",
+  },
+  {
+    chainId: 11155111,
+    name: "Ethereum Sepolia",
+    webhook: "ALCHEMY_WEBHOOK_ID_ETH_SEPOLIA",
+    signing: "ALCHEMY_WEBHOOK_SIGNING_KEY",
+    rpc: "ALCHEMY_ETH_SEPOLIA_RPC_URL",
+    symbol: "ETH",
+  },
+  {
+    chainId: 97,
+    name: "BNB Testnet",
+    webhook: "ALCHEMY_WEBHOOK_ID_BNB_TESTNET",
+    signing: "ALCHEMY_WEBHOOK_SIGNING_KEY_BNB_TESTNET",
+    rpc: "ALCHEMY_BNB_TESTNET_RPC_URL",
+    symbol: "tBNB",
+  },
+  {
+    chainId: 80002,
+    name: "Polygon Amoy",
+    webhook: "ALCHEMY_WEBHOOK_ID_POLYGON_AMOY",
+    signing: "ALCHEMY_WEBHOOK_SIGNING_KEY_POLYGON_AMOY",
+    rpc: "ALCHEMY_POLYGON_AMOY_RPC_URL",
+    symbol: "POL",
+  },
+  {
+    chainId: 421614,
+    name: "Arbitrum Sepolia",
+    webhook: "ALCHEMY_WEBHOOK_ID_ARB_SEPOLIA",
+    signing: "ALCHEMY_WEBHOOK_SIGNING_KEY_ARB_SEPOLIA",
+    rpc: "ALCHEMY_ARB_SEPOLIA_RPC_URL",
+    symbol: "ETH",
+  },
+];
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "content-type, x-alchemy-signature",
@@ -38,22 +81,16 @@ async function verifySignature(
     .join("");
 
   const received = signature.toLowerCase().trim();
-
   if (expected.length !== received.length) return false;
 
-  let difference = 0;
+  let diff = 0;
   for (let i = 0; i < expected.length; i++) {
-    difference |= expected.charCodeAt(i) ^ received.charCodeAt(i);
+    diff |= expected.charCodeAt(i) ^ received.charCodeAt(i);
   }
-
-  return difference === 0;
+  return diff === 0;
 }
 
-async function rpc(
-  url: string,
-  method: string,
-  params: unknown[],
-) {
+async function rpc(url: string, method: string, params: unknown[]) {
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -70,15 +107,13 @@ async function rpc(
   }
 
   const result = await response.json();
-
   if (result.error) {
     throw new Error(result.error.message || "Alchemy RPC error");
   }
-
   return result.result;
 }
 
-Deno.serve(async (request) => {
+Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -88,48 +123,46 @@ Deno.serve(async (request) => {
   }
 
   try {
-    const signingKey = Deno.env.get("ALCHEMY_WEBHOOK_SIGNING_KEY");
-    const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    const rpcUrl = Deno.env.get("ALCHEMY_ETH_SEPOLIA_RPC_URL");
-
-    if (!signingKey || !supabaseUrl || !serviceRoleKey || !rpcUrl) {
-      throw new Error("Configuration serveur incomplète.");
-    }
-
     const rawBody = await request.text();
-    const signature = request.headers.get("x-alchemy-signature") || "";
-
-    const valid = await verifySignature(
-      rawBody,
-      signature,
-      signingKey,
-    );
-
-    if (!valid) {
-      return json({ error: "Signature Alchemy invalide." }, 401);
-    }
-
     const payload = JSON.parse(rawBody);
 
     if (payload.type !== "ADDRESS_ACTIVITY") {
       return json({ received: true, ignored: "Type non pris en charge." });
     }
 
-    const network = payload.event?.network;
-
-    if (network !== "ETH_SEPOLIA") {
-      return json({ received: true, ignored: "Réseau non pris en charge." });
-    }
-
-    const activities = payload.event?.activity || [];
-
-    const supabase = createClient(
-      supabaseUrl,
-      serviceRoleKey,
-      { auth: { persistSession: false } },
+    const network = NETWORKS.find(
+      (item) =>
+        Deno.env.get(item.webhook) &&
+        Deno.env.get(item.webhook) === payload.webhookId,
     );
 
+    if (!network) {
+      return json({
+        error: "Webhook inconnu ou réseau non configuré.",
+      }, 400);
+    }
+
+    const signingKey = Deno.env.get(network.signing);
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const rpcUrl = Deno.env.get(network.rpc);
+
+    if (!signingKey || !supabaseUrl || !serviceRoleKey || !rpcUrl) {
+      throw new Error(`Configuration incomplète : ${network.name}`);
+    }
+
+    const signature = request.headers.get("x-alchemy-signature") || "";
+    const valid = await verifySignature(rawBody, signature, signingKey);
+
+    if (!valid) {
+      return json({ error: "Signature Alchemy invalide." }, 401);
+    }
+
+    const supabase = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false },
+    });
+
+    const activities = payload.event?.activity || [];
     let saved = 0;
     let ignored = 0;
 
@@ -140,9 +173,10 @@ Deno.serve(async (request) => {
       }
 
       const category = String(activity.category || "").toLowerCase();
-
       const isNative = category === "external";
-      const isToken = category === "erc20" || category === "token";
+      const isToken =
+        (category === "erc20" || category === "token") &&
+        activity.rawContract?.decimals !== undefined;
 
       if (!isNative && !isToken) {
         ignored++;
@@ -152,7 +186,8 @@ Deno.serve(async (request) => {
       const toAddress = String(activity.toAddress || "").toLowerCase();
       const txHash = String(activity.hash || "");
 
-      if (!toAddress || !txHash) {
+      if (!/^0x[a-f0-9]{40}$/.test(toAddress) ||
+          !/^0x[a-f0-9]{64}$/i.test(txHash)) {
         ignored++;
         continue;
       }
@@ -160,18 +195,16 @@ Deno.serve(async (request) => {
       const { data: wallets, error: walletError } = await supabase
         .from("wallets")
         .select("user_id,address")
-        .eq("chain_id", 11155111)
+        .eq("chain_id", network.chainId)
         .ilike("address", toAddress)
         .limit(1);
 
       if (walletError) throw walletError;
 
-      if (!wallets || wallets.length === 0) {
+      if (!wallets?.length) {
         ignored++;
         continue;
       }
-
-      const wallet = wallets[0];
 
       const transaction = await rpc(
         rpcUrl,
@@ -191,18 +224,16 @@ Deno.serve(async (request) => {
       }
 
       const blockNumber = Number.parseInt(
-        activity.blockNum || receipt.blockNumber,
+        receipt.blockNumber,
         16,
       );
 
-      const latestBlockHex = await rpc(
-        rpcUrl,
-        "eth_blockNumber",
-        [],
+      const latestHex = await rpc(rpcUrl, "eth_blockNumber", []);
+      const latestBlock = Number.parseInt(latestHex, 16);
+      const confirmations = Math.max(
+        0,
+        latestBlock - blockNumber + 1,
       );
-
-      const latestBlock = Number.parseInt(latestBlockHex, 16);
-      const confirmations = Math.max(0, latestBlock - blockNumber + 1);
 
       const block = await rpc(
         rpcUrl,
@@ -223,24 +254,30 @@ Deno.serve(async (request) => {
       let eventIndex: number;
 
       if (isNative) {
+        if (
+          String(transaction.to || "").toLowerCase() !== toAddress
+        ) {
+          ignored++;
+          continue;
+        }
+
         amountRaw = BigInt(transaction.value || "0x0").toString();
         decimals = 18;
-        symbol = "ETH";
+        symbol = network.symbol;
         tokenAddress = null;
         eventIndex = -1;
       } else {
         const rawValue = activity.rawContract?.rawValue;
-
         if (!rawValue) {
           ignored++;
           continue;
         }
 
         amountRaw = BigInt(rawValue).toString();
-        decimals = Number(activity.rawContract?.decimals ?? 18);
+        decimals = Number(activity.rawContract.decimals);
         symbol = String(activity.asset || "TOKEN");
         tokenAddress = String(
-          activity.rawContract?.address || "",
+          activity.rawContract.address || "",
         ).toLowerCase() || null;
 
         eventIndex = Number.parseInt(
@@ -249,23 +286,21 @@ Deno.serve(async (request) => {
         );
       }
 
-      const amount = (
-        Number(amountRaw) / Math.pow(10, decimals)
-      ).toString();
-
       const status = confirmations >= 12 ? "confirmed" : "pending";
 
       const { error: saveError } = await supabase
         .from("wallet_deposits")
         .upsert({
-          user_id: wallet.user_id,
-          wallet_address: wallet.address,
-          chain_id: 11155111,
+          user_id: wallets[0].user_id,
+          wallet_address: wallets[0].address,
+          chain_id: network.chainId,
           transaction_hash: txHash,
           event_index: eventIndex,
           block_number: blockNumber,
           block_hash: receipt.blockHash,
-          from_address: String(activity.fromAddress || transaction.from || "").toLowerCase(),
+          from_address: String(
+            activity.fromAddress || transaction.from || "",
+          ).toLowerCase(),
           to_address: toAddress,
           asset_type: isNative ? "native" : "erc20",
           token_address: tokenAddress,
@@ -280,13 +315,13 @@ Deno.serve(async (request) => {
         });
 
       if (saveError) throw saveError;
-
       saved++;
     }
 
     return json({
       success: true,
-      network,
+      chain_id: network.chainId,
+      network: network.name,
       activities_received: activities.length,
       deposits_saved: saved,
       activities_ignored: ignored,
@@ -297,8 +332,6 @@ Deno.serve(async (request) => {
       : String(error);
 
     console.error("alchemy-address-activity failed:", message);
-
     return json({ error: message }, 500);
   }
 });
-  
