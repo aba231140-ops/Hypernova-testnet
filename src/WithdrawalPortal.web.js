@@ -13,6 +13,7 @@ import {
 } from "ethers";
 import { supabase } from "./supabase";
 import TokenIcon from "./TokenIcon";
+import { sendWalletTransaction } from "./transactionEngine.web";
 
 export default function WithdrawalPortal({
   address,
