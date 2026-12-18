@@ -318,10 +318,12 @@ if (selectedTokenAddress) {
     return;
   }
 
-  if (!isAddress(destination)) {
-    setError("L'adresse de destination est invalide.");
-    return;
-  }
+  if (!isAddress(destination.trim())) {
+  setError("L'adresse de destination est invalide.");
+  return;
+}
+
+const normalizedDestination = getAddress(destination.trim());
 
   if (!amount || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
     setError("Saisis un montant valide.");
