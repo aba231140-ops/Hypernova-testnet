@@ -3,9 +3,15 @@ project_id = "knoenrgxdegsqmhlxobx"
 
 [functions.super-worker]
 verify_jwt = false
+
 [functions.market-data-worker]
 verify_jwt = false
+
 [functions.mint-scanner]
 verify_jwt = true
+
 [functions.token-transfer-scanner]
+verify_jwt = false
+
+[functions.alchemy-address-activity]
 verify_jwt = false
