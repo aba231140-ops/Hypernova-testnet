@@ -496,7 +496,7 @@ if (selectedToken) {
   );
 } else {
   transaction = await signer.sendTransaction({
-    to: destination,
+    to: normalizedDestination,
     value,
     gasLimit: (estimatedGas * 120n) / 100n,
     ...transactionFees
