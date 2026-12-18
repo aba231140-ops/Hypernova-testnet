@@ -7,15 +7,30 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+
 const NETWORKS: Record<number, { rpc: string; symbol: string }> = {
-  998: { rpc: "https://rpc.hyperliquid-testnet.xyz/evm", symbol: "HYPE" },
-  
-  11155111: { rpc: "https://ethereum-sepolia-rpc.publicnode.com", symbol: "ETH" },
-  
-  97: { rpc: "https://bsc-testnet-dataseed.bnbchain.org", symbol: "tBNB" },
-  80002: { rpc: "https://polygon-amoy.g.alchemy.com/v2/demo", symbol: "POL" },
-  421614: { rpc: "https://sepolia-rollup.arbitrum.io/rpc", symbol: "ETH" },
+  998: {
+    rpc: Deno.env.get("ALCHEMY_HYPERLIQUID_TESTNET_RPC_URL") || "https://rpc.hyperliquid-testnet.xyz/evm",
+    symbol: "HYPE",
+  },
+  11155111: {
+    rpc: Deno.env.get("ALCHEMY_ETH_SEPOLIA_RPC_URL") || "https://rpc.sepolia.ethpandaops.io",
+    symbol: "ETH",
+  },
+  97: {
+    rpc: Deno.env.get("ALCHEMY_BNB_TESTNET_RPC_URL") || "https://bsc-prebsc-dataseed.bnbchain.org",
+    symbol: "tBNB",
+  },
+  80002: {
+    rpc: Deno.env.get("ALCHEMY_POLYGON_AMOY_RPC_URL") || "https://polygon-amoy.gateway.tenderly.co",
+    symbol: "POL",
+  },
+  421614: {
+    rpc: Deno.env.get("ALCHEMY_ARB_SEPOLIA_RPC_URL") || "https://sepolia-rollup.arbitrum.io/rpc",
+    symbol: "ETH",
+  },
 };
+
 
 const TRANSFER_TOPIC =
   "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
