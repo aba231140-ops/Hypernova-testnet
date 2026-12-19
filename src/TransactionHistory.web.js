@@ -220,10 +220,11 @@ const mintHashes = new Set(
 });
 
       const combined = [
-        ...activityTransactions,
-        ...legacyIncoming,
-        ...legacyOutgoing
-      ].sort(
+  ...mintTransactions,
+  ...activityTransactions,
+  ...legacyIncoming,
+  ...legacyOutgoing
+].sort(
         (a, b) =>
           new Date(b.date || 0).getTime() -
           new Date(a.date || 0).getTime()
