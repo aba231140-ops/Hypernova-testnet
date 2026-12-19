@@ -114,7 +114,11 @@ const mintHashes = new Set(
         `Réseau ${chainId}`;
 
       // Activités Alchemy : entrées ET sorties.
-      const activityTransactions = activityRows.map(item => ({
+      const activityTransactions = activityRows
+  .filter(item =>
+    !mintHashes.has(String(item.transaction_hash).toLowerCase())
+  )
+  .map(item => ({
         id: `activity-${item.id}`,
         direction: item.direction === "incoming" ? "Entrée" : "Sortie",
         amount: formatAmount(item.amount_raw, item.token_decimals),
