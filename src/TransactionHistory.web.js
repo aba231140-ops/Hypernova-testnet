@@ -298,9 +298,11 @@ const mintHashes = new Set(
               <Text
                 style={[
                   styles.direction,
-                  item.direction === "Entrée"
-                    ? styles.incoming
-                    : styles.outgoing
+                  item.direction === "Entrée" ||
+item.direction.startsWith("Mint reçu") ||
+item.direction === "Mint effectué / reçu"
+  ? styles.incoming
+  : styles.outgoing
                 ]}
               >
                 {item.direction}
