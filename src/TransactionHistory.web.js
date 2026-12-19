@@ -182,6 +182,42 @@ const mintHashes = new Set(
           blockHash: item.block_hash || "",
           confirmations: item.confirmations ?? null
         }));
+      const mintTransactions = mintRows.map(item => {
+  const isMinter =
+    String(item.minter_address || "").toLowerCase() === walletAddress;
+
+  const isRecipient =
+    String(item.recipient_address || "").toLowerCase() === walletAddress;
+
+  return {
+    id: `mint-${item.chain_id}-${item.transaction_hash}-${item.event_index}`,
+    direction: isMinter && isRecipient
+      ? "Mint effectué / reçu"
+      : isRecipient
+        ? "Mint reçu"
+        : "Mint effectué",
+    amount: item.amount_formatted || formatAmount(
+      item.amount_raw,
+      item.token_decimals ?? 18
+    ),
+    symbol: item.token_symbol || "",
+    network: getNetworkName(item.chain_id),
+    chainId: item.chain_id,
+    date: item.block_timestamp || item.created_at,
+    status: item.transaction_status || "confirmé",
+    from: item.minter_address || "",
+    to: item.recipient_address || "",
+    hash: item.transaction_hash,
+    blockNumber: item.block_number ?? null,
+    blockHash: item.block_hash || "",
+    confirmations: item.confirmations ?? null,
+    allocation: item.allocation || "",
+    gasUsed: item.gas_used || "",
+    gasPriceWei: item.gas_price_wei || "",
+    transactionFeeWei: item.transaction_fee_wei || "",
+    feeCurrency: item.fee_currency || ""
+  };
+});
 
       const combined = [
         ...activityTransactions,
