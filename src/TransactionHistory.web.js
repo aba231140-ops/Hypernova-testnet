@@ -44,29 +44,53 @@ export default function TransactionHistory({
 
       const walletAddress = address.toLowerCase();
 
-      const [activityResult, depositsResult, withdrawalsResult] =
-        await Promise.all([
-          supabase
-            .from("wallet_activity")
-            .select("*")
-            .eq("wallet_address", walletAddress)
-            .order("created_at", { ascending: false })
-            .limit(100),
+      const [activityResult, depositsResult, withdrawalsResult, mintEventsResult] =
+  await Promise.all([
+    supabase
+      .from("wallet_activity")
+      .select("*")
+      .eq("wallet_address", walletAddress)
+      .order("created_at", { ascending: false })
+      .limit(100),
 
-          supabase
-            .from("wallet_deposits")
-            .select("*")
-            .eq("wallet_address", walletAddress)
-            .order("created_at", { ascending: false })
-            .limit(100),
+    supabase
+      .from("wallet_deposits")
+      .select("*")
+      .eq("wallet_address", walletAddress)
+      .order("created_at", { ascending: false })
+      .limit(100),
 
-          supabase
-            .from("withdrawal_history")
-            .select("*")
-            .eq("user_id", userId)
-            .order("created_at", { ascending: false })
-            .limit(100)
-        ]);
+    supabase
+      .from("withdrawal_history")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(100),
+
+    supabase
+      .from("hypernova_mint_events")
+      .select("*")
+      .eq("chain_id", 998)
+      .or(
+        `minter_address.eq.${walletAddress},recipient_address.eq.${walletAddress}`
+      )
+      .order("block_timestamp", { ascending: false })
+      .limit(100)
+  ]);
+
+if (activityResult.error) throw activityResult.error;
+if (depositsResult.error) throw depositsResult.error;
+if (withdrawalsResult.error) throw withdrawalsResult.error;
+if (mintEventsResult.error) throw mintEventsResult.error;
+
+const activityRows = activityResult.data || [];
+const mintRows = mintEventsResult.data || [];
+
+const mintHashes = new Set(
+  mintRows.map(item =>
+    String(item.transaction_hash).toLowerCase()
+  )
+);
 
       if (activityResult.error) throw activityResult.error;
       if (depositsResult.error) throw depositsResult.error;
