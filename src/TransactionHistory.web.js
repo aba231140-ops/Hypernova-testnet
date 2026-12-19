@@ -354,6 +354,29 @@ item.direction === "Mint effectué / reçu"
                 Hash du bloc : {item.blockHash}
               </Text>
             ) : null}
+              {item.allocation ? (
+  <Text style={styles.small}>
+    Allocation : {item.allocation}
+  </Text>
+) : null}
+
+{item.gasUsed ? (
+  <Text style={styles.small}>
+    Gas utilisé : {item.gasUsed}
+  </Text>
+) : null}
+
+{item.gasPriceWei ? (
+  <Text style={styles.small}>
+    Prix du gas : {item.gasPriceWei} wei
+  </Text>
+) : null}
+
+{item.transactionFeeWei ? (
+  <Text style={styles.small}>
+    Frais : {item.transactionFeeWei} wei {item.feeCurrency}
+  </Text>
+) : null}
 
             {item.hash ? (
               <TouchableOpacity onPress={() => openTransaction(item)}>
