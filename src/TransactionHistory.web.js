@@ -98,10 +98,10 @@ const mintHashes = new Set(
 
       const activityRows = activityResult.data || [];
       const activityKeys = new Set(
-        activityRows.map(item =>
-          `${String(item.transaction_hash).toLowerCase()}:${item.direction}`
-        )
-      );
+  activityRows.map(item =>
+    `${String(item.transaction_hash).toLowerCase()}:${item.direction}`
+  )
+);
 
       const formatAmount = (raw, decimals) => {
         try {
