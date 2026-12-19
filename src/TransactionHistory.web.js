@@ -92,11 +92,11 @@ const mintHashes = new Set(
   )
 );
 
-      if (activityResult.error) throw activityResult.error;
-      if (depositsResult.error) throw depositsResult.error;
-      if (withdrawalsResult.error) throw withdrawalsResult.error;
-
-      const activityRows = activityResult.data || [];
+      const activityKeys = new Set(
+  activityRows.map(item =>
+    `${String(item.transaction_hash).toLowerCase()}:${item.direction}`
+  )
+);
       const activityKeys = new Set(
   activityRows.map(item =>
     `${String(item.transaction_hash).toLowerCase()}:${item.direction}`
