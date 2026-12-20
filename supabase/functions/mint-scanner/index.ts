@@ -115,42 +115,51 @@ Deno.serve(async (req) => {
       throw new Error("Configuration Supabase incomplète.");
     }
 
-    const authorization = req.headers.get("Authorization");
+    const rawBody = await req.text();
 
-    if (!authorization) {
-      return json({ error: "Connexion requise." }, 401);
-    }
+let body: Record<string, unknown>;
 
-    const authClient = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: authorization } },
-    });
+try {
+  body = JSON.parse(rawBody);
+} catch {
+  return json({ error: "Corps JSON invalide." }, 400);
+}
 
-    const { data: authData, error: authError } =
-      await authClient.auth.getUser();
+const scheduled = body.mode === "scheduled";
 
-    if (authError || !authData.user) {
-      return json({ error: "Session utilisateur invalide." }, 401);
-    }
+const admin = createClient(supabaseUrl, serviceKey);
 
-    const { data: isAdmin, error: adminError } =
-      await authClient.rpc("is_hypernova_admin");
+if (scheduled) {
+  const validSignature = await verifyScheduledRequest(req, rawBody);
 
-    if (adminError || isAdmin !== true) {
-      return json({ error: "Accès administrateur refusé." }, 403);
-    }
+  if (!validSignature) {
+    return json({ error: "Signature serveur invalide ou expirée." }, 401);
+  }
+} else {
+  const authorization = req.headers.get("Authorization");
 
-    const body = await req.json();
+  if (!authorization) {
+    return json({ error: "Connexion requise." }, 401);
+  }
 
-    const chainId = Number(body.chain_id);
-    const tokenAddress = String(body.token_address || "").toLowerCase();
+  const authClient = createClient(supabaseUrl, anonKey, {
+    global: { headers: { Authorization: authorization } },
+  });
 
-    if (chainId !== CHAIN_ID) {
-      return json({ error: "Seul HyperEVM Testnet (998) est pris en charge." }, 400);
-    }
+  const { data: authData, error: authError } =
+    await authClient.auth.getUser();
 
-    if (!/^0x[a-f0-9]{40}$/.test(tokenAddress)) {
-      return json({ error: "Adresse du token invalide." }, 400);
-    }
+  if (authError || !authData.user) {
+    return json({ error: "Session utilisateur invalide." }, 401);
+  }
+
+  const { data: isAdmin, error: adminError } =
+    await authClient.rpc("is_hypernova_admin");
+
+  if (adminError || isAdmin !== true) {
+    return json({ error: "Accès administrateur refusé." }, 403);
+  }
+}
 
     const admin = createClient(supabaseUrl, serviceKey);
         const { data: registeredToken, error: registryError } = await admin
