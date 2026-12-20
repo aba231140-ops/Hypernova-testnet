@@ -563,6 +563,20 @@ const signature = await walletProvider.request({
 
       if (walletError) throw walletError;
     }
+    // 7.1 Validation sécurisée du portefeuille signé
+currentStep = "Validation du portefeuille";
+setProfileStatus(currentStep + "...");
+
+const { data: verifiedWallet, error: verifyWalletError } =
+  await supabase.rpc("faucet_verify_my_wallet", {
+    p_wallet_address: normalizedAddress
+  });
+
+if (verifyWalletError) throw verifyWalletError;
+
+if (verifiedWallet !== true) {
+  throw new Error("La vérification du portefeuille a échoué.");
+}
 
     // 8. Lecture du profil
     currentStep = "Lecture du profil";
