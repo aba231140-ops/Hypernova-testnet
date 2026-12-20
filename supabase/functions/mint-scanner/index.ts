@@ -161,7 +161,6 @@ if (scheduled) {
   }
 }
 
-    const admin = createClient(supabaseUrl, serviceKey);
         const { data: registeredToken, error: registryError } = await admin
       .from("hypernova_token_registry")
       .select("token_symbol, token_address, deployment_block, verified")
